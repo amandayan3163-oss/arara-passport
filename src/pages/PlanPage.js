@@ -1,8 +1,7 @@
 /**
- * Tab 1 (默认首页): 首页 (HomePage = 全球身份与护照规划主页)
- * - 1:1 Replicated Explorer Arara Sky Banner + White Pill Search Box
+ * Tab 2: 规划 (PlanPage = 全球身份与护照规划中心)
+ * - 1:1 Explorer Arara Sky Banner + Search Box
  * - 4-Item Segmented Card: 身份概览 | 多籍叠加 | 居留方案 | 税籍自测
- * - 身份概览: 3-column pastel Identity cards (Blue / Lavender / Peach) + Borderless Visa World Map + 1:1 Glowing Earth 身份洞察
  */
 
 import { esc, renderPassportBook } from '../components/PassportBook.js';
@@ -28,8 +27,8 @@ function getTaxTagMeta(taxScore) {
   return { label: '全球综合征税', cls: 'cost-high' };
 }
 
-function renderIdentitySearchDropdown(state) {
-  const q = (state.homeIdentitySearch || '').trim().toLowerCase();
+function renderPlanSearchDropdown(state) {
+  const q = (state.planSearch || '').trim().toLowerCase();
   if (!q) return '';
 
   const hits = state.ranked
@@ -43,7 +42,7 @@ function renderIdentitySearchDropdown(state) {
     return `
       <div class="quick-search-results">
         <div style="padding:8px 10px;font-size:12.5px;color:#5B718F;font-weight:700;">
-          未在 50 核心身份库中找到“${esc(state.homeIdentitySearch)}”，可前往「探索 → 护照智能」检索 199 国家与地区全索引。
+          未在 50 核心身份库中找到“${esc(state.planSearch)}”，可前往「首页 → 护照地图」检索 199 区域全索引。
         </div>
       </div>
     `;
@@ -62,7 +61,7 @@ function renderIdentitySearchDropdown(state) {
                 <div style="font-size:11px;color:#5B718F;">免签 ${metrics.mobilityTotal} 地 · 身份综合 ${metrics.overall}/100 · 税务效率 ${metrics.sub.tax}</div>
               </div>
             </div>
-            <span class="pill pill-blue">查看身份卡 →</span>
+            <span class="pill pill-blue">查看档案 →</span>
           </div>
         `
         )
@@ -71,7 +70,7 @@ function renderIdentitySearchDropdown(state) {
   `;
 }
 
-function renderIdentityOverviewTab(state) {
+function renderPlanOverviewTab(state) {
   const codes = (state.identityTrioCodes || ['CN', 'PT', 'SG']).filter((c) => state.rankedMap[c]).slice(0, 3);
   while (codes.length < 3) {
     const fb = ['CN', 'PT', 'SG', 'BR', 'AE'].find((c) => !codes.includes(c) && state.rankedMap[c]);
@@ -131,9 +130,9 @@ function renderIdentityOverviewTab(state) {
   const topRes = [...entries].sort((a, b) => (b.metrics.sub.residency || 0) - (a.metrics.sub.residency || 0))[0];
 
   const bullets = [
-    `${shortZh(topMob.country)}护照免签/落地签覆盖 ${topMob.metrics.mobilityTotal} 个目的地，全球商务与旅居通行自由度最高`,
-    `${shortZh(topRes.country)}居留与入籍路径友好度达 ${topRes.metrics.sub.residency}/100，适合作为中长期海外身份支点`,
-    `${shortZh(topTax.country)}合法税制效率评分 ${topTax.metrics.sub.tax}/100（资本利得 ${topTax.country.tax.capGains}），跨境留存优势显著`,
+    `${shortZh(topMob.country)}护照免签/落地签覆盖 ${topMob.metrics.mobilityTotal} 个目的地，全球通行自由度最高`,
+    `${shortZh(topRes.country)}居留与入籍路径友好度达 ${topRes.metrics.sub.residency}/100，适合作为长期海外支点`,
+    `${shortZh(topTax.country)}合法税制效率评分 ${topTax.metrics.sub.tax}/100（资本利得 ${topTax.country.tax.capGains}），留存优势突出`,
   ];
 
   const anchor = state.mapAnchorCode || codes[0] || 'CN';
@@ -155,15 +154,8 @@ function renderIdentityOverviewTab(state) {
 
     <section class="white-card" style="padding:12px;">
       <div class="section-head" style="margin-bottom:8px;flex-wrap:wrap;">
-        <span class="section-title">🗺️ 全球免签分布图</span>
-        <select id="wall-map-anchor-select" class="select-pill" style="padding:5px 9px;font-size:12px;">
-          ${state.coreCountries
-            .map(
-              (c) =>
-                `<option value="${esc(c.code)}" ${c.code === anchor ? 'selected' : ''}>持 ${esc(c.nameZh)} (${esc(c.code)}) 护照 · ${c.mobility.vf + c.mobility.voa + c.mobility.eta} 地</option>`
-            )
-            .join('')}
-        </select>
+        <span class="section-title">🗺️ 航线免签地图预览</span>
+        <button type="button" class="section-link" data-go-explore-sub="passport">进入完整护照地图 →</button>
       </div>
       <div id="slot-wall-map">
         ${renderWorldMapSvg({
@@ -171,14 +163,15 @@ function renderIdentityOverviewTab(state) {
           selectedCode: state.drawerCountryCode,
           countries: state.coreCountries,
           statusResolver: (destCode) => getVisaStatus(anchor, destCode, state.visaMatrix),
-          title: `${anchorCountry.nameZh} (${anchorCountry.code}) 护照全球通达色块`,
+          title: `${anchorCountry.nameZh} (${anchorCountry.code}) 护照航线与免签分布`,
           showIslandFallback: true,
+          showFlightArcs: true,
         })}
       </div>
     </section>
 
     ${renderEarthInsightCard({
-      title: '身份洞察',
+      title: '身份规划洞察',
       bullets,
       moreLabel: '多籍叠加模拟 →',
       moreAction: 'go-combo',
@@ -274,8 +267,9 @@ function renderComboOptimizerBody(state) {
       selectedCode: state.drawerCountryCode,
       countries: state.coreCountries,
       statusResolver: (destCode) => res.combinedRow[destCode]?.status || 'UNVERIFIED',
-      title: `组合护照 (${res.codes.join(' + ')}) 联合通达色块图`,
+      title: `组合护照 (${res.codes.join(' + ')}) 联合通达航线图`,
       showIslandFallback: true,
+      showFlightArcs: true,
     })}
 
     <section class="white-card">
@@ -332,38 +326,38 @@ function renderComboOptimizerBody(state) {
   `;
 }
 
-export function renderHomePage(state) {
-  const sub = state.identitySubtab || 'overview';
+export function renderPlanPage(state) {
+  const sub = state.planSubtab || 'overview';
 
   let bodyHtml = '';
   if (sub === 'combo') bodyHtml = renderComboOptimizerBody(state);
   else if (sub === 'residency') bodyHtml = renderResidencyPage(state, { hideHero: true });
   else if (sub === 'tax') bodyHtml = renderTaxPage(state, { hideHero: true });
-  else bodyHtml = renderIdentityOverviewTab(state);
+  else bodyHtml = renderPlanOverviewTab(state);
 
   return `
     ${renderSkyHeroBanner({
-      titleHtml: '全球身份<br/>与护照规划',
-      subtitle: '护照 · 免签 · 叠加 · 居留，一目了然',
-      searchId: 'home-identity-search',
-      searchValue: state.homeIdentitySearch || '',
+      titleHtml: '全球身份<br/>与路线规划',
+      subtitle: '身份 · 叠加 · 居留 · 税籍，一站规划',
+      searchId: 'plan-search-input',
+      searchValue: state.planSearch || '',
       searchPlaceholder: '搜索国家、护照、免签地或居留方案...',
-      searchSubmitAction: 'home',
+      searchSubmitAction: 'plan',
     })}
 
-    ${renderIdentitySearchDropdown(state)}
+    ${renderPlanSearchDropdown(state)}
 
-    <div class="seg-4-card" role="tablist" aria-label="身份首页功能切换">
-      <button type="button" class="seg-tab ${sub === 'overview' ? 'active' : ''}" data-identity-sub="overview">
+    <div class="seg-4-card" role="tablist" aria-label="规划页功能切换">
+      <button type="button" class="seg-tab ${sub === 'overview' ? 'active' : ''}" data-plan-sub="overview">
         <span class="seg-ico">${UI_ICONS.idCardBlue}</span><span>身份概览</span>
       </button>
-      <button type="button" class="seg-tab ${sub === 'combo' ? 'active' : ''}" data-identity-sub="combo">
+      <button type="button" class="seg-tab ${sub === 'combo' ? 'active' : ''}" data-plan-sub="combo">
         <span class="seg-ico">${UI_ICONS.comboBlue}</span><span>多籍叠加</span>
       </button>
-      <button type="button" class="seg-tab ${sub === 'residency' ? 'active' : ''}" data-identity-sub="residency">
+      <button type="button" class="seg-tab ${sub === 'residency' ? 'active' : ''}" data-plan-sub="residency">
         <span class="seg-ico">${UI_ICONS.homeRouteBlue}</span><span>居留方案</span>
       </button>
-      <button type="button" class="seg-tab ${sub === 'tax' ? 'active' : ''}" data-identity-sub="tax">
+      <button type="button" class="seg-tab ${sub === 'tax' ? 'active' : ''}" data-plan-sub="tax">
         <span class="seg-ico">${UI_ICONS.calcBlue}</span><span>税籍自测</span>
       </button>
     </div>

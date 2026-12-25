@@ -1,23 +1,24 @@
 /**
- * Bright Sky-Pastel Pentagon 5-Axis Radar Chart (Matches "护照对比台 · 综合评分对比"!)
+ * Bright Sky-Pastel Pentagon 5-Axis Radar Chart (v4.2: Large High-Legibility 5-Axis Labels + Smooth Morphing!)
  */
 
 import { esc } from './PassportBook.js';
 
 export const COMPARE_SERIES_PALETTE = [
-  { stroke: '#1992FF', fill: 'rgba(25, 146, 255, 0.16)', bar: '#2596FF' },
-  { stroke: '#2FB344', fill: 'rgba(47, 179, 68, 0.15)', bar: '#34B752' },
-  { stroke: '#F59E0B', fill: 'rgba(245, 158, 11, 0.16)', bar: '#F59F0B' },
-  { stroke: '#8B5CF6', fill: 'rgba(139, 92, 246, 0.15)', bar: '#8B5CF6' },
+  { stroke: '#1992FF', fill: 'rgba(25, 146, 255, 0.17)', bar: '#2596FF' },
+  { stroke: '#2FB344', fill: 'rgba(47, 179, 68, 0.16)', bar: '#34B752' },
+  { stroke: '#F59E0B', fill: 'rgba(245, 158, 11, 0.17)', bar: '#F59F0B' },
+  { stroke: '#8B5CF6', fill: 'rgba(139, 92, 246, 0.16)', bar: '#8B5CF6' },
 ];
 
-export function renderRadarSvg({ axes, series, size = 250 }) {
-  const padX = 34;
+export function renderRadarSvg({ axes, series, size = 310 }) {
+  const padX = 68;
+  const padY = 26;
   const vbW = size + padX * 2;
-  const vbH = size + 16;
+  const vbH = size + padY * 2;
   const cx = vbW / 2;
-  const cy = vbH / 2 + 4;
-  const rMax = size * 0.33;
+  const cy = vbH / 2 + 6;
+  const rMax = size * 0.34;
   const n = axes.length;
   const angleAt = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
   const pointAt = (i, pct) => {
@@ -29,7 +30,7 @@ export function renderRadarSvg({ axes, series, size = 250 }) {
   const rings = [100, 75, 50, 25]
     .map((lvl) => {
       const pts = axes.map((_, i) => pointAt(i, lvl).map((v) => v.toFixed(1)).join(',')).join(' ');
-      return `<polygon points="${pts}" fill="${lvl === 100 ? '#F2F8FF' : 'none'}" stroke="#CFE2F6" stroke-width="1.2" />`;
+      return `<polygon points="${pts}" fill="${lvl === 100 ? '#F2F8FF' : 'none'}" stroke="#C7DFF8" stroke-width="1.4" />`;
     })
     .join('');
 
@@ -37,12 +38,25 @@ export function renderRadarSvg({ axes, series, size = 250 }) {
     .map((ax, i) => {
       const [x, y] = pointAt(i, 100);
       const isTop = i === 0;
-      const [lx, ly] = pointAt(i, isTop ? 124 : 122);
-      const anchor = Math.abs(lx - cx) < 12 ? 'middle' : lx > cx ? 'start' : 'end';
-      const dy = isTop ? -3 : ly > cy + 16 ? 10 : 4;
+      const [lx, ly] = pointAt(i, isTop ? 123 : 121);
+      const anchor = Math.abs(lx - cx) < 14 ? 'middle' : lx > cx ? 'start' : 'end';
+      const dy = isTop ? -4 : ly > cy + 20 ? 14 : 5;
+      const weightBadge = ax.weightPct !== undefined ? ` ${ax.weightPct}%` : '';
       return `
-        <line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#CFE2F6" stroke-width="1.1" />
-        <text x="${lx.toFixed(1)}" y="${(ly + dy).toFixed(1)}" text-anchor="${anchor}" fill="#334155" font-size="11.5" font-weight="700">${esc(ax.label)}</text>
+        <line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#C7DFF8" stroke-width="1.2" />
+        <text
+          class="radar-axis-label"
+          x="${lx.toFixed(1)}"
+          y="${(ly + dy).toFixed(1)}"
+          text-anchor="${anchor}"
+          fill="#0F1F38"
+          font-size="16"
+          font-weight="900"
+          paint-order="stroke"
+          stroke="#FFFFFF"
+          stroke-width="4"
+          stroke-linejoin="round"
+        >${esc(ax.label)}${weightBadge ? `<tspan fill="#1379F0" font-size="13.5" font-weight="800">${esc(weightBadge)}</tspan>` : ''}</text>
       `;
     })
     .join('');
@@ -50,24 +64,24 @@ export function renderRadarSvg({ axes, series, size = 250 }) {
   const polygons = series
     .map((s, idx) => {
       const pal = s.color
-        ? { stroke: s.color, fill: s.fill || 'rgba(25, 146, 255, 0.16)' }
+        ? { stroke: s.color, fill: s.fill || 'rgba(25, 146, 255, 0.17)' }
         : COMPARE_SERIES_PALETTE[idx % COMPARE_SERIES_PALETTE.length];
       const pts = axes.map((ax, i) => pointAt(i, s.values[ax.key] ?? 0).map((v) => v.toFixed(1)).join(',')).join(' ');
       const dots = axes
         .map((ax, i) => {
           const [px, py] = pointAt(i, s.values[ax.key] ?? 0);
-          return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.4" fill="#FFFFFF" stroke="${pal.stroke}" stroke-width="2.1" />`;
+          return `<circle class="radar-dot-anim" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.4" fill="#FFFFFF" stroke="${pal.stroke}" stroke-width="2.5" />`;
         })
         .join('');
       return `
-        <polygon points="${pts}" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="2.2" stroke-linejoin="round" />
+        <polygon class="radar-poly-anim" points="${pts}" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="2.6" stroke-linejoin="round" />
         ${dots}
       `;
     })
     .join('');
 
   return `
-    <svg viewBox="0 0 ${vbW} ${vbH}" style="width:100%;max-width:${vbW}px;height:auto;display:block;margin:0 auto;" role="img" aria-label="综合五维雷达图">
+    <svg viewBox="0 0 ${vbW} ${vbH}" class="radar-svg-hero" role="img" aria-label="综合五维雷达图">
       ${rings}
       ${spokes}
       ${polygons}

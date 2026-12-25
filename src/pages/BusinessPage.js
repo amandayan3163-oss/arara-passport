@@ -26,7 +26,7 @@ export function renderBusinessPage(state) {
       titleHtml: '全球商业机会评估',
       subtitle: '10 大重点赛道 · 12 大全球商业枢纽透明规则评分',
       mascot: 'arara_compare_hd.png',
-      backAction: 'explore',
+      backAction: 'home',
       compact: true,
     })}
 

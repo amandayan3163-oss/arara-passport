@@ -27,7 +27,7 @@ export function renderRiskPage(state) {
       titleHtml: '全球风险与政策动态',
       subtitle: '国家五维安全韧性 · 签证税制变更预警 · 官方来源时间线',
       mascot: 'arara_navigator_hd.png',
-      backAction: 'explore',
+      backAction: 'home',
       compact: true,
     })}
 

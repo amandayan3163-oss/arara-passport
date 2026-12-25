@@ -1,10 +1,10 @@
 /**
- * Arara Passport v4.1.0 — Main SPA Controller
+ * Arara Passport v4.2.0 — Main SPA Controller
  * 5 Bottom Navigation Tabs in exact requested order:
- *   1. 首页 (home)     — 全球身份与护照规划主页（把身份当首页，1:1 探险鸟天空地标 Banner + 搜索框）
- *   2. 探索 (explore)  — 六大智能模块总览与子中心
- *   3. 国情 (national) — 全球购买力与生活质量（置于导航栏第三位）
- *   4. 比较 (compare)  — 护照对比台（2–4 国 3D 护照本 + 正五边形雷达 + 免签进度）
+ *   1. 首页 (home)     — 探索全球总览（突出动效「护照地图」主推板块 + 六大智能入口 + 全球护照对比 + 全球动态）
+ *   2. 规划 (plan)     — 全球身份与路线规划（身份概览 / 多籍叠加 / 居留方案 / 税籍自测）
+ *   3. 国情 (national) — 全球购买力与生活质量（全球概览 / 对比分析 / 幸福排名 / 生活成本）
+ *   4. 比较 (compare)  — 护照对比台（突出内嵌动效「自选权重实验室」+ 大字五维雷达 + 免签进度）
  *   5. 我的 (my)       — 收藏夹、30 秒偏好测验、分享海报与数据隐私
  */
 
@@ -14,7 +14,7 @@ import { renderVisaStepBar } from './components/VisaStepBar.js';
 import { renderPosterToCanvas } from './components/PosterCanvas.js';
 import { tweenNumber } from './components/Motion.js';
 import { loadCoreBootstrapShards, loadShard } from './services/dataLoader.js';
-import { ASSET_VER, rankCoreCountries } from './services/scoreService.js';
+import { ASSET_VER, rankCoreCountries, normalizeWeights } from './services/scoreService.js';
 import { getInitialFxState, loadFxRates, convertAmount } from './services/fx.js';
 import {
   loadPersistedState,
@@ -23,10 +23,15 @@ import {
   parseInitialUrlParams,
   buildShareUrl,
 } from './services/storage.js';
-import { renderHomePage } from './pages/HomePage.js';
 import { renderExplorePage } from './pages/ExplorePage.js';
+import { renderPlanPage } from './pages/PlanPage.js';
 import { renderNationalPage } from './pages/NationalPage.js';
-import { renderComparePage } from './pages/ComparePage.js';
+import {
+  renderComparePage,
+  renderCompareWeightBarInner,
+  renderCompareRadarAndLegendInner,
+  renderCompareConclusionInner,
+} from './pages/ComparePage.js';
 import { renderMyPage } from './pages/MyPage.js';
 import { renderWallMapInner, renderWallGridInner, filterWallList } from './pages/PassportPage.js';
 import { renderResidencyPlanOutput } from './pages/ResidencyPage.js';
@@ -40,9 +45,9 @@ const BOTTOM_TABS = [
     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>',
   },
   {
-    id: 'explore',
-    label: '探索',
-    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="16.6" y1="16.6" x2="21" y2="21"/></svg>',
+    id: 'plan',
+    label: '规划',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.2,7.8 14,14 7.8,16.2 10,10" fill="currentColor" stroke="none"/></svg>',
   },
   {
     id: 'national',
@@ -111,13 +116,6 @@ async function ensureShardLoaded(key, relPath) {
 
 function ensureShardsForCurrentView() {
   if (state.activeTab === 'home') {
-    if (state.identitySubtab === 'residency') ensureShardLoaded('residency', 'residency/programs.json');
-    if (state.identitySubtab === 'tax') ensureShardLoaded('tax', 'tax/rules.json');
-  }
-  if (state.activeTab === 'national' && state.nationalSubtab === 'cost') {
-    ensureShardLoaded('cities', 'cities/cities_18.json');
-  }
-  if (state.activeTab === 'explore') {
     if (!state.exploreSub) ensureShardLoaded('risk', 'risk/assessments.json');
     if (state.exploreSub === 'passport') ensureShardLoaded('visaSummary', 'visas/summary_199.json');
     if (state.exploreSub === 'residency') ensureShardLoaded('residency', 'residency/programs.json');
@@ -125,6 +123,13 @@ function ensureShardsForCurrentView() {
     if (state.exploreSub === 'lifestyle') ensureShardLoaded('cities', 'cities/cities_18.json');
     if (state.exploreSub === 'business') ensureShardLoaded('business', 'business/industries.json');
     if (state.exploreSub === 'risk') ensureShardLoaded('risk', 'risk/assessments.json');
+  }
+  if (state.activeTab === 'plan') {
+    if (state.planSubtab === 'residency') ensureShardLoaded('residency', 'residency/programs.json');
+    if (state.planSubtab === 'tax') ensureShardLoaded('tax', 'tax/rules.json');
+  }
+  if (state.activeTab === 'national' && state.nationalSubtab === 'cost') {
+    ensureShardLoaded('cities', 'cities/cities_18.json');
   }
 }
 
@@ -157,11 +162,11 @@ function patchMain() {
   const activeId = activeEl && activeEl.id ? activeEl.id : null;
   const selStart = activeEl && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
 
-  if (state.activeTab === 'explore') main.innerHTML = renderExplorePage(state);
+  if (state.activeTab === 'plan') main.innerHTML = renderPlanPage(state);
   else if (state.activeTab === 'national') main.innerHTML = renderNationalPage(state);
   else if (state.activeTab === 'compare') main.innerHTML = renderComparePage(state);
   else if (state.activeTab === 'my') main.innerHTML = renderMyPage(state);
-  else main.innerHTML = renderHomePage(state);
+  else main.innerHTML = renderExplorePage(state);
 
   if (activeId) {
     const nextEl = document.getElementById(activeId);
@@ -181,6 +186,25 @@ function patchMain() {
     const canvas = document.getElementById('arara-poster-canvas');
     if (canvas) renderPosterToCanvas(canvas, state);
   }
+}
+
+/**
+ * Live smooth patching for inline Custom Weights Lab on ComparePage (zero slider focus loss!)
+ */
+function patchCompareWeightsLive() {
+  const norm = normalizeWeights(state.weights);
+  ['mobility', 'tax', 'money', 'living', 'residency'].forEach((k) => {
+    const pill = document.getElementById(`ws-pct-${k}`);
+    if (pill) pill.textContent = `${Math.round((norm[k] || 0) * 100)}%`;
+  });
+  const bar = document.getElementById('compare-weight-bar');
+  if (bar) bar.innerHTML = renderCompareWeightBarInner(state);
+
+  const radarWrap = document.getElementById('compare-radar-wrap');
+  if (radarWrap) radarWrap.innerHTML = renderCompareRadarAndLegendInner(state);
+
+  const concl = document.getElementById('compare-conclusion-box');
+  if (concl) concl.innerHTML = renderCompareConclusionInner(state);
 }
 
 function renderPickerModalHtml() {
@@ -203,7 +227,7 @@ function renderPickerModalHtml() {
   });
 
   const titleMap = {
-    identityTrio: '选择首页身份概览对比国（3 个）',
+    identityTrio: '选择规划页身份概览对比国（3 个）',
     national: '选择国情页对比国家（3–4 个）',
     compare: '添加对比护照（2–4 个）',
     combo: '添加叠加护照（2–5 本）',
@@ -252,53 +276,6 @@ function renderPickerModalHtml() {
   `;
 }
 
-function renderWeightsModalHtml() {
-  const sliders = [
-    { key: 'mobility', label: '✈️ 出行自由度' },
-    { key: 'tax', label: '🏛️ 合法税务效率' },
-    { key: 'money', label: '💼 赚钱与留存速度' },
-    { key: 'living', label: '🏠 生活质量与物价' },
-    { key: 'residency', label: '🌱 移居与入籍友好度' },
-  ];
-
-  return `
-    <div class="modal-backdrop">
-      <div class="modal-sheet" role="dialog" aria-label="调整综合评分权重">
-        <div class="modal-head">
-          <h3>⚙️ 自定义综合评分权重</h3>
-          <button type="button" class="close-x" data-close-modal-btn="1" aria-label="关闭">×</button>
-        </div>
-
-        <div class="chip-row" style="margin-bottom:12px;">
-          ${state.meta.weightPresets
-            .map(
-              (p) => `<button type="button" class="chip" data-weight-preset="${esc(p.id)}">${esc(p.icon)} ${esc(p.label)}</button>`
-            )
-            .join('')}
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
-          ${sliders
-            .map(
-              (s) => `
-              <div style="background:#F6FAFF;border:1px solid #E2EFFC;border-radius:13px;padding:9px 12px;">
-                <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:4px;">
-                  <span>${s.label}</span>
-                  <span class="mono" style="color:#1379F0;">${state.weights[s.key]}%</span>
-                </div>
-                <input type="range" min="0" max="60" step="1" value="${state.weights[s.key]}" data-weight-slider="${s.key}" style="width:100%;accent-color:#1379F0;" />
-              </div>
-            `
-            )
-            .join('')}
-        </div>
-
-        <button type="button" class="btn btn-primary" style="width:100%;" data-close-modal-btn="1">完成并更新评分</button>
-      </div>
-    </div>
-  `;
-}
-
 function patchModal() {
   const slot = document.getElementById('slot-modal');
   if (!slot) return;
@@ -309,10 +286,6 @@ function patchModal() {
   }
   if (state.modal?.type === 'picker') {
     slot.innerHTML = renderPickerModalHtml();
-    return;
-  }
-  if (state.modal?.type === 'weights') {
-    slot.innerHTML = renderWeightsModalHtml();
     return;
   }
   slot.innerHTML = '';
@@ -357,7 +330,7 @@ function updateUrlQuery(paramsObj) {
 
 function switchTab(nextTab) {
   state.activeTab = nextTab;
-  if (nextTab === 'explore') state.exploreSub = null;
+  if (nextTab === 'home') state.exploreSub = null;
   state.drawerCountryCode = null;
   state.modal = null;
   updateUrlQuery({ tab: nextTab });
@@ -380,7 +353,7 @@ function bindEvents() {
     }
 
     const target = e.target.closest(
-      '[data-nav], [data-hero-back], [data-open-quiz], [data-open-favs], [data-identity-sub], [data-identity-trio], [data-national-sub], [data-national-focus], [data-national-preset], [data-national-region], [data-fx-base], [data-insight-more], [data-go-explore-sub], [data-passport-sub], [data-atlas-status], [data-my-sub], [data-open-country], [data-map-select], [data-map-anchor], [data-visa-step], [data-wall-cover], [data-wall-region], [data-reset-wall-filters], [data-open-picker], [data-pick-country], [data-toggle-compare], [data-remove-compare], [data-clear-compare], [data-compare-radar], [data-toggle-compare-detail], [data-toggle-compare-diff], [data-open-weights-modal], [data-weight-preset], [data-close-modal-btn], [data-detail-subtab], [data-detail-visa-filter], [data-toggle-bookmark], [data-combo-add], [data-combo-remove], [data-combo-preset], [data-save-current-compare], [data-save-current-combo], [data-load-saved-combo], [data-delete-saved-combo], [data-poster-compare], [data-poster-mode], [data-download-poster], [data-copy-compare-link], [data-quiz-q], [data-res-cat], [data-res-select], [data-tax-cmp-remove], [data-city-remove], [data-city-toggle], [data-biz-ind], [data-biz-remove], [data-clear-local-data], [data-search-go]'
+      '[data-nav], [data-hero-back], [data-open-quiz], [data-open-favs], [data-plan-sub], [data-go-plan-combo], [data-identity-trio], [data-national-sub], [data-national-focus], [data-national-preset], [data-national-region], [data-fx-base], [data-insight-more], [data-go-explore-sub], [data-passport-sub], [data-atlas-status], [data-my-sub], [data-open-country], [data-map-select], [data-map-anchor], [data-visa-step], [data-wall-cover], [data-wall-region], [data-reset-wall-filters], [data-open-picker], [data-pick-country], [data-toggle-compare], [data-remove-compare], [data-clear-compare], [data-compare-radar], [data-toggle-compare-detail], [data-toggle-compare-diff], [data-weight-preset], [data-close-modal-btn], [data-detail-subtab], [data-detail-visa-filter], [data-toggle-bookmark], [data-combo-add], [data-combo-remove], [data-combo-preset], [data-save-current-compare], [data-save-current-combo], [data-load-saved-combo], [data-delete-saved-combo], [data-poster-compare], [data-poster-mode], [data-download-poster], [data-copy-compare-link], [data-quiz-q], [data-res-cat], [data-res-select], [data-tax-cmp-remove], [data-city-remove], [data-city-toggle], [data-biz-ind], [data-biz-remove], [data-clear-local-data], [data-search-go]'
     );
     if (!target) return;
 
@@ -395,8 +368,8 @@ function bindEvents() {
       return;
     }
     if (target.dataset.heroBack) {
-      if (target.dataset.heroBack === 'explore') {
-        state.activeTab = 'explore';
+      if (target.dataset.heroBack === 'home' || target.dataset.heroBack === 'explore') {
+        state.activeTab = 'home';
         state.exploreSub = null;
         patchTabBar();
         patchMain();
@@ -426,10 +399,18 @@ function bindEvents() {
       patchMain();
       return;
     }
-    if (target.dataset.identitySub) {
-      state.identitySubtab = target.dataset.identitySub;
+    if (target.dataset.planSub) {
+      state.planSubtab = target.dataset.planSub;
       patchMain();
       ensureShardsForCurrentView();
+      return;
+    }
+    if (target.dataset.goPlanCombo) {
+      state.activeTab = 'plan';
+      state.planSubtab = 'combo';
+      patchTabBar();
+      patchMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (target.dataset.identityTrio) {
@@ -475,8 +456,8 @@ function bindEvents() {
     }
     if (target.dataset.insightMore) {
       if (target.dataset.insightMore === 'go-combo') {
-        state.activeTab = 'home';
-        state.identitySubtab = 'combo';
+        state.activeTab = 'plan';
+        state.planSubtab = 'combo';
         patchTabBar();
         patchMain();
       } else if (target.dataset.insightMore === 'go-national-analysis') {
@@ -490,7 +471,7 @@ function bindEvents() {
       return;
     }
     if (target.dataset.goExploreSub) {
-      state.activeTab = 'explore';
+      state.activeTab = 'home';
       state.exploreSub = target.dataset.goExploreSub;
       state.drawerCountryCode = null;
       state.modal = null;
@@ -531,9 +512,8 @@ function bindEvents() {
       const code = target.dataset.mapAnchor;
       if (state.profilesMap[code]) {
         state.mapAnchorCode = code;
-        const mapSlot = document.getElementById('slot-wall-map');
-        if (mapSlot) mapSlot.innerHTML = renderWallMapInner(state);
-        showToast(`地图视角已切换为 ${state.profilesMap[code].nameZh}`);
+        patchMain();
+        showToast(`航线地图已切换为 ${state.profilesMap[code].nameZh} 视角`);
       }
       return;
     }
@@ -654,20 +634,14 @@ function bindEvents() {
       patchMain();
       return;
     }
-    if (target.dataset.openWeightsModal) {
-      state.drawerCountryCode = null;
-      state.modal = { type: 'weights' };
-      patchModal();
-      return;
-    }
     if (target.dataset.weightPreset) {
       const p = state.meta.weightPresets.find((x) => x.id === target.dataset.weightPreset);
       if (p) {
         state.weights = { ...p.weights };
         recomputeRankings();
         persistNow();
-        patchModal();
         patchMain();
+        showToast(`已切换权重预设：${p.name || p.id}`);
       }
       return;
     }
@@ -690,8 +664,8 @@ function bindEvents() {
         persistNow();
       }
       state.drawerCountryCode = null;
-      state.identitySubtab = 'combo';
-      switchTab('home');
+      state.planSubtab = 'combo';
+      switchTab('plan');
       return;
     }
     if (target.dataset.comboRemove) {
@@ -727,8 +701,8 @@ function bindEvents() {
       if (found) {
         if (found.type === 'combo') {
           state.comboCodes = found.codes.slice(0, 5);
-          state.identitySubtab = 'combo';
-          switchTab('home');
+          state.planSubtab = 'combo';
+          switchTab('plan');
         } else {
           state.compareCodes = found.codes.slice(0, 4);
           switchTab('compare');
@@ -831,15 +805,15 @@ function bindEvents() {
     if (target.dataset.searchGo) {
       const mode = target.dataset.searchGo;
       const rawQ =
-        mode === 'explore'
-          ? state.exploreSearch
+        mode === 'plan'
+          ? state.planSearch
           : mode === 'national'
           ? state.nationalSearch
           : mode === 'compare'
           ? state.compareSearch
           : mode === 'my'
           ? state.mySearch
-          : state.homeIdentitySearch;
+          : state.exploreSearch;
       const q = (rawQ || '').trim().toLowerCase();
       if (!q) return;
       const hit = state.ranked.find(({ country }) =>
@@ -864,9 +838,9 @@ function bindEvents() {
 
   document.addEventListener('input', (e) => {
     const el = e.target;
-    if (el.id === 'home-identity-search') { state.homeIdentitySearch = el.value; patchMain(); return; }
-    if (el.id === 'national-search-input') { state.nationalSearch = el.value; patchMain(); return; }
     if (el.id === 'explore-search-input') { state.exploreSearch = el.value; patchMain(); return; }
+    if (el.id === 'plan-search-input') { state.planSearch = el.value; patchMain(); return; }
+    if (el.id === 'national-search-input') { state.nationalSearch = el.value; patchMain(); return; }
     if (el.id === 'compare-search-input') { state.compareSearch = el.value; patchMain(); return; }
     if (el.id === 'my-search-input') { state.mySearch = el.value; patchMain(); return; }
     if (el.id === 'picker-search-input') {
@@ -923,8 +897,11 @@ function bindEvents() {
       state.weights[el.dataset.weightSlider] = Number(el.value);
       recomputeRankings();
       persistNow();
-      patchModal();
-      patchMain();
+      if (state.activeTab === 'compare') {
+        patchCompareWeightsLive();
+      } else {
+        patchMain();
+      }
     }
   });
 
@@ -933,8 +910,7 @@ function bindEvents() {
     if (el.id === 'fx-home-target' && el.value) { state.fxTarget = el.value; persistNow(); patchMain(); return; }
     if (el.id === 'wall-map-anchor-select' && el.value) {
       state.mapAnchorCode = el.value;
-      const mapSlot = document.getElementById('slot-wall-map');
-      if (mapSlot) mapSlot.innerHTML = renderWallMapInner(state);
+      patchMain();
       return;
     }
     if (el.id === 'welcoming-select' && el.value) { state.welcomingFocusCode = el.value; patchMain(); return; }
@@ -997,13 +973,14 @@ async function bootstrap() {
   const initialExploreSub = exploreSubs.includes(urlParams.tab) ? urlParams.tab : null;
   const tabAliases = {
     home: 'home',
-    identity: 'home',
-    explore: 'explore',
+    explore: 'home',
+    plan: 'plan',
+    identity: 'plan',
     national: 'national',
     compare: 'compare',
     my: 'my',
   };
-  const initialTab = initialExploreSub ? 'explore' : tabAliases[urlParams.tab] || 'home';
+  const initialTab = initialExploreSub ? 'home' : tabAliases[urlParams.tab] || 'home';
 
   const savedCompare =
     Array.isArray(persisted.compareCodes) && persisted.compareCodes.length >= 2
@@ -1029,19 +1006,19 @@ async function bootstrap() {
 
     activeTab: urlParams.presetCodes
       ? urlParams.presetMode === 'combo'
-        ? 'home'
+        ? 'plan'
         : 'compare'
       : initialTab,
 
-    // Tab 1: 首页 (身份与护照规划主页)
-    identitySubtab: urlParams.presetMode === 'combo' && urlParams.presetCodes ? 'combo' : 'overview',
-    identityTrioCodes: ['CN', 'PT', 'SG'],
-    homeIdentitySearch: '',
-
-    // Tab 2: 探索
+    // Tab 1: 首页 (探索总览 + 动效护照地图主推)
     exploreSub: initialExploreSub,
     exploreSearch: '',
     passportSubtab: 'wall',
+
+    // Tab 2: 规划 (身份概览 / 多籍叠加 / 居留方案 / 税籍自测)
+    planSubtab: urlParams.presetMode === 'combo' && urlParams.presetCodes ? 'combo' : 'overview',
+    identityTrioCodes: ['CN', 'PT', 'SG'],
+    planSearch: '',
 
     // Tab 3: 国情 (全球购买力与生活质量)
     nationalSubtab: 'overview',
@@ -1050,7 +1027,7 @@ async function bootstrap() {
     nationalRegion: 'all',
     nationalSearch: '',
 
-    // Tab 4: 比较
+    // Tab 4: 比较 (护照对比台 + 自选权重实验室)
     compareSearch: '',
 
     // Tab 5: 我的
@@ -1131,7 +1108,7 @@ async function bootstrap() {
 
   loadFxRates(core.fxFallback).then((fxRes) => {
     state.fx = fxRes;
-    if (state.activeTab === 'national' || (state.activeTab === 'explore' && state.exploreSub === 'lifestyle')) {
+    if (state.activeTab === 'national' || (state.activeTab === 'home' && state.exploreSub === 'lifestyle')) {
       patchMain();
     }
   });

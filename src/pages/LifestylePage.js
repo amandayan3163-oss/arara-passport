@@ -37,7 +37,7 @@ export function renderLifestylePage(state) {
       titleHtml: '全球生活城市成本',
       subtitle: '首批 18 座全球标杆城市 · 2-5 城并排对比与分项计算器',
       mascot: 'arara_world_hd.png',
-      backAction: 'explore',
+      backAction: 'home',
       compact: true,
     })}
 

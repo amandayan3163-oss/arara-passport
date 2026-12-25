@@ -1232,6 +1232,389 @@ button { cursor: pointer; border: none; background: none; color: inherit; paddin
   white-space: nowrap;
 }
 
+/* ==========================================================================
+   v4.2.0 GPU Motion Choreography, Featured "护照地图" & Compare "自选权重" Lab
+   Strictly GPU-composited (transform / opacity / stroke-dashoffset / filter)
+   ========================================================================== */
+
+/* 1. Page & Card Staggered Entrance */
+@keyframes cardEnter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale3d(0.985, 0.985, 1); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+.page-feed > * {
+  animation: cardEnter 0.34s var(--ease-spring) both;
+}
+.page-feed > *:nth-child(2) { animation-delay: 0.04s; }
+.page-feed > *:nth-child(3) { animation-delay: 0.08s; }
+.page-feed > *:nth-child(4) { animation-delay: 0.12s; }
+.page-feed > *:nth-child(5) { animation-delay: 0.16s; }
+.page-feed > *:nth-child(6) { animation-delay: 0.20s; }
+
+/* 2. Interactive Micro-Physics Across All Controls */
+.hdr-pill.quiz svg { transition: transform 0.35s var(--ease-spring); }
+.hdr-pill.quiz:hover svg { transform: rotate(40deg) scale3d(1.12, 1.12, 1); }
+.hdr-pill.fav:hover svg { transform: translate3d(0, -1.5px, 0) scale3d(1.1, 1.1, 1); }
+.hdr-count { animation: popBadge 0.35s var(--ease-spring); }
+@keyframes popBadge {
+  0% { transform: scale3d(0.6, 0.6, 1); }
+  65% { transform: scale3d(1.18, 1.18, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+
+.sky-search-pill {
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.sky-search-pill:focus-within {
+  transform: translate3d(0, -1.5px, 0);
+  border-color: #1992FF;
+  box-shadow: 0 8px 22px rgba(19, 121, 240, 0.18);
+}
+.sky-search-go {
+  transition: transform 0.18s var(--ease-spring), filter 0.15s ease;
+}
+.sky-search-go:hover { transform: scale3d(1.08, 1.08, 1); filter: brightness(1.06); }
+.sky-search-go:active { transform: scale3d(0.92, 0.92, 1); }
+
+.btab.active svg { animation: tabIconPop 0.32s var(--ease-spring); }
+@keyframes tabIconPop {
+  0% { transform: scale3d(0.75, 0.75, 1) translate3d(0, 3px, 0); }
+  60% { transform: scale3d(1.15, 1.15, 1) translate3d(0, -2px, 0); }
+  100% { transform: scale3d(1, 1, 1) translate3d(0, 0, 0); }
+}
+
+.seg-tab.active .seg-ico { animation: tabIconPop 0.3s var(--ease-spring); }
+
+.pslot-card {
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.pslot-card:hover {
+  transform: translate3d(0, -3px, 0);
+  border-color: #60A5FA;
+  box-shadow: 0 8px 18px rgba(19, 121, 240, 0.12);
+}
+.passport-book {
+  transition: transform 0.25s var(--ease-spring);
+}
+.pslot-card:hover .passport-book {
+  transform: rotate(-4deg) scale3d(1.07, 1.07, 1);
+}
+
+.focus-tile, .vf-mini-card, .qs-row, .news-row {
+  transition: transform 0.18s var(--ease-spring), box-shadow 0.18s ease, background 0.15s ease;
+}
+.focus-tile:hover, .vf-mini-card:hover {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 6px 16px rgba(19, 121, 240, 0.10);
+}
+.qs-row:hover, .news-row:hover {
+  transform: translate3d(2px, 0, 0);
+}
+
+/* Progress & Bar Chart Entrance Animations */
+@keyframes barGrowX {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes barGrowY {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.vf-bar-fill {
+  transform-origin: left center;
+  animation: barGrowX 0.55s var(--ease-spring) both;
+}
+.vbar-fill {
+  transform-origin: bottom center;
+  animation: barGrowY 0.55s var(--ease-spring) both;
+}
+
+/* 3. Featured "护照地图" Hero Bento Card & World Map Flight Animations */
+@keyframes cardSheen {
+  0% { transform: translate3d(-130%, 0, 0) skewX(-20deg); opacity: 0; }
+  22% { opacity: 0.55; }
+  45%, 100% { transform: translate3d(240%, 0, 0) skewX(-20deg); opacity: 0; }
+}
+@keyframes arrowBounceX {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(3px, 0, 0); }
+}
+@keyframes radarPing {
+  0% { transform: scale3d(0.55, 0.55, 1); opacity: 0.9; }
+  100% { transform: scale3d(1.45, 1.45, 1); opacity: 0; }
+}
+@keyframes planeOrbit {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(-4px, -3px, 0) rotate(-10deg); }
+}
+@keyframes flightDash {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes livePulseDot {
+  0%, 100% { transform: scale3d(1, 1, 1); opacity: 1; }
+  50% { transform: scale3d(1.45, 1.45, 1); opacity: 0.55; }
+}
+
+.bento-card.bento-passport.is-featured {
+  grid-column: 1 / -1;
+  background: linear-gradient(125deg, #CCE6FF 0%, #E1F1FF 48%, #D6ECFF 100%);
+  border: 2px solid #59A8FF;
+  box-shadow: 0 10px 26px rgba(19, 121, 240, 0.16);
+  padding: 15px 15px;
+  overflow: hidden;
+}
+.bento-card.bento-passport.is-featured::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 36%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  pointer-events: none;
+  animation: cardSheen 4.2s ease-in-out infinite;
+}
+.bento-card.bento-passport.is-featured .bento-go {
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  align-self: center;
+  box-shadow: 0 4px 12px rgba(19, 121, 240, 0.35);
+  animation: arrowBounceX 1.6s ease-in-out infinite;
+}
+.featured-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #1379F0;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ADE80;
+  display: inline-block;
+  animation: livePulseDot 1.4s ease-in-out infinite;
+}
+.bento-radar-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radarPing 2.2s ease-out infinite;
+}
+.bento-orbit-plane {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: planeOrbit 2.4s ease-in-out infinite;
+}
+
+/* World Map Flight Arcs & Sonar */
+.map-country-block {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.18s var(--ease-spring), filter 0.16s ease, fill 0.3s ease;
+}
+.map-country-block:hover {
+  transform: scale3d(1.05, 1.05, 1);
+  filter: brightness(0.92);
+}
+.map-country-block.is-selected {
+  filter: brightness(1.08) drop-shadow(0 2px 6px rgba(21, 112, 239, 0.35));
+}
+.map-flight-arc {
+  animation: flightDash 1.8s linear infinite;
+  animation-delay: var(--arc-delay, 0s);
+}
+.map-sonar-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radarPing 2.1s ease-out infinite;
+}
+.map-sonar-ring.delay {
+  animation-delay: 0.9s;
+}
+.map-hub-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: livePulseDot 2s ease-in-out infinite;
+}
+.map-plane-badge {
+  animation: cardEnter 0.25s var(--ease-spring) both;
+}
+
+/* 4. Compare Page: Prominent Inline Animated "自选权重" Lab & Large-Font Radar */
+.weight-lab-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 15px 15px 14px;
+  background: linear-gradient(145deg, #E8F4FF 0%, #F4F9FF 55%, #EFF6FF 100%);
+  border: 2px solid #75B7FD;
+  box-shadow: 0 10px 26px rgba(19, 121, 240, 0.13);
+}
+.weight-lab-card::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 30%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  pointer-events: none;
+  animation: cardSheen 5.2s ease-in-out infinite;
+}
+.weight-lab-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 2;
+}
+.weight-lab-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #0B1D39;
+}
+.weight-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 11px;
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 420px) {
+  .weight-preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.wp-chip {
+  padding: 7px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid #CBE2FB;
+  font-size: 12px;
+  font-weight: 800;
+  color: #1E3A5F;
+  text-align: center;
+  transition: transform 0.16s var(--ease-spring), background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.wp-chip:hover { transform: translate3d(0, -1.5px, 0); border-color: #1379F0; color: #1379F0; }
+.wp-chip.active {
+  background: linear-gradient(135deg, #2496FF 0%, #0C6FE8 100%);
+  border-color: #0C6FE8;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(19, 121, 240, 0.28);
+}
+
+.weight-proportion-bar {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #DCEBFA;
+  margin-bottom: 11px;
+  gap: 2px;
+  position: relative;
+  z-index: 2;
+}
+.wp-seg {
+  height: 100%;
+  transition: width 0.3s var(--ease-spring);
+}
+
+.weight-sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 440px) {
+  .weight-sliders-grid { grid-template-columns: 1fr; }
+}
+.ws-item {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #D5E8FC;
+  border-radius: 13px;
+  padding: 8px 11px;
+  transition: border-color 0.16s ease, transform 0.16s var(--ease-spring);
+}
+.ws-item:focus-within {
+  border-color: #1379F0;
+  transform: translate3d(0, -1px, 0);
+}
+.ws-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0F1F38;
+  margin-bottom: 4px;
+}
+.ws-pct {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+.ws-range {
+  width: 100%;
+  height: 6px;
+  accent-color: #1379F0;
+  cursor: pointer;
+}
+
+/* Large Full-Width Radar Layout for Effortless Legibility */
+.radar-hero-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.radar-svg-hero {
+  width: 100%;
+  max-width: 390px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.radar-poly-anim, .radar-dot-anim {
+  transition: all 0.34s var(--ease-spring);
+}
+.radar-legend-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+}
+.rl-card {
+  background: #F4F9FF;
+  border: 1.5px solid #DCEBFA;
+  border-radius: 14px;
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  transition: transform 0.18s var(--ease-spring), border-color 0.18s ease;
+}
+.rl-card:hover { transform: translate3d(0, -2px, 0); border-color: #93C5FD; }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.04s !important; transition-duration: 0.04s !important; }
+  *, *::before, *::after { animation-duration: 0.04s !important; animation-iteration-count: 1 !important; transition-duration: 0.04s !important; }
+  .bento-card.bento-passport.is-featured::after, .weight-lab-card::after { display: none !important; }
 }

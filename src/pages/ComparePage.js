@@ -1,10 +1,9 @@
 /**
- * Tab 4: 比较 (ComparePage) — Replicates User Mockup 3 ("护照对比台")
- * - Top Sky Hero Banner ("护照对比台 / 多国护照对比，发现更优选择" + back arrow + Arara mascot)
- * - 选择国家 (2-4 个) with realistic 3D colored Passport Books + "+ 添加国家" dashed slot + "清空选择"
- * - 综合评分对比 (Pentagon 5-axis Radar + colored dot legend + mode switch between 护照综合五维 & 生活游玩五维)
- * - 免签目的地对比 (Flag + Count + Colored Progress Bar + 覆盖率 %)
- * - 对比结论 + 查看详细分析 -> expands full 5-Dimension (汇率/物价/幸福/气候/游玩体验) table & Bilateral Visa Diff Matrix!
+ * Tab 4: 比较 (ComparePage — "护照对比台")
+ * v4.2 Highlights:
+ * - Prominent inline animated "🎚️ 自选权重实验室" right inside the page (live proportion bar, 4 presets, 5 smooth sliders)
+ * - Large, full-width, high-legibility 5-Axis Radar Chart (16px bold #0F1F38 labels + live weight % + animated morphing!)
+ * - Live partial DOM patching helpers (renderCompareRadarAndLegendInner / renderCompareWeightBarInner) so dragging sliders never flickers or loses focus!
  */
 
 import { esc, renderPassportBook } from '../components/PassportBook.js';
@@ -12,10 +11,130 @@ import { renderFlagSvg } from '../components/FlagIcon.js';
 import { renderSkyHeroBanner } from '../components/AraraVisuals.js';
 import { renderRadarSvg, COMPARE_SERIES_PALETTE } from '../components/RadarChart.js';
 import { VISA_META, getVisaStatus } from '../services/visaService.js';
+import { normalizeWeights, isCustomWeights } from '../services/scoreService.js';
 import { convertAmount, formatFxRate } from '../services/fx.js';
+
+const WEIGHT_DIMS = [
+  { key: 'mobility', label: '✈️ 出行自由', color: '#1992FF' },
+  { key: 'tax', label: '🏛️ 税务效率', color: '#2FB344' },
+  { key: 'money', label: '💼 赚钱速度', color: '#F59E0B' },
+  { key: 'living', label: '🏠 生活质量', color: '#8B5CF6' },
+  { key: 'residency', label: '🌱 移居成长', color: '#EC4899' },
+];
 
 function shortZh(country) {
   return country.code === 'CN' ? '中国' : country.nameZh;
+}
+
+function getCompareItems(state) {
+  const codes = (state.compareCodes || ['CN', 'PT', 'SG']).filter((c) => state.rankedMap[c]).slice(0, 4);
+  if (!codes.length && state.rankedMap.CN) codes.push('CN');
+  return codes.map((c) => state.rankedMap[c]);
+}
+
+export function renderCompareWeightBarInner(state) {
+  const norm = normalizeWeights(state.weights);
+  return WEIGHT_DIMS.map((d) => {
+    const pct = Math.round((norm[d.key] || 0) * 100);
+    return `<span class="wp-seg" style="width:${pct}%;background:${d.color};" title="${d.label} ${pct}%"></span>`;
+  }).join('');
+}
+
+export function renderCompareRadarAndLegendInner(state) {
+  const items = getCompareItems(state);
+  const radarMode = state.compareRadarMode || 'wos';
+  const norm = normalizeWeights(state.weights);
+
+  const axes =
+    radarMode === 'life5d'
+      ? [
+          { key: 'fx', label: '汇率表现' },
+          { key: 'cost', label: '物价性价比' },
+          { key: 'happiness', label: '幸福指数' },
+          { key: 'climate', label: '气候舒适' },
+          { key: 'travel', label: '游玩体验' },
+        ]
+      : [
+          { key: 'mobility', label: '出行自由', weightPct: Math.round(norm.mobility * 100) },
+          { key: 'tax', label: '税务效率', weightPct: Math.round(norm.tax * 100) },
+          { key: 'money', label: '赚钱速度', weightPct: Math.round(norm.money * 100) },
+          { key: 'living', label: '生活质量', weightPct: Math.round(norm.living * 100) },
+          { key: 'residency', label: '移居成长', weightPct: Math.round(norm.residency * 100) },
+        ];
+
+  const series = items.map(({ country, metrics }, idx) => {
+    const pal = COMPARE_SERIES_PALETTE[idx % COMPARE_SERIES_PALETTE.length];
+    const values =
+      radarMode === 'life5d'
+        ? {
+            fx: (metrics.compare5D.fx || 0) * 5,
+            cost: (metrics.compare5D.cost || 0) * 5,
+            happiness: (metrics.compare5D.happiness || 0) * 5,
+            climate: (metrics.compare5D.climate || 0) * 5,
+            travel: (metrics.compare5D.travel || 0) * 5,
+          }
+        : metrics.sub;
+    return {
+      code: country.code,
+      name: shortZh(country),
+      color: pal.stroke,
+      fill: pal.fill,
+      values,
+      displayScore: radarMode === 'life5d' ? metrics.compare5D.total : metrics.overall,
+      subBadge: radarMode === 'life5d' ? `游玩 ${metrics.compare5D.travel}/20` : `五维 ${metrics.compare5D.total}`,
+    };
+  });
+
+  return `
+    <div class="radar-hero-stack">
+      ${renderRadarSvg({ axes, series, size: 300 })}
+      <div class="radar-legend-grid">
+        ${series
+          .map(
+            (s) => `
+            <div class="rl-card" data-open-country="${esc(s.code)}" style="cursor:pointer;">
+              <span class="rl-name">
+                <i class="rl-dot" style="background:${s.color};width:11px;height:11px;"></i>
+                <span style="font-size:14px;">${esc(s.name)}</span>
+              </span>
+              <div class="rl-score-box">
+                <div class="rl-score mono" style="font-size:18px;color:${s.color};">${s.displayScore ?? '—'} <small>/100</small></div>
+                <div class="rl-delta">▲ ${esc(s.subBadge)}</div>
+              </div>
+            </div>
+          `
+          )
+          .join('')}
+      </div>
+    </div>
+  `;
+}
+
+export function renderCompareConclusionInner(state) {
+  const items = getCompareItems(state);
+  const sortedOverall = [...items].sort((a, b) => (b.metrics.overall || 0) - (a.metrics.overall || 0));
+  const sortedMob = [...items].sort((a, b) => (b.metrics.mobilityTotal || 0) - (a.metrics.mobilityTotal || 0));
+  const bestAll = sortedOverall[0];
+  const secondAll = sortedOverall[1];
+  const bestMob = sortedMob[0];
+  const bestMobPct = ((bestMob.metrics.mobilityTotal / 198) * 100).toFixed(1);
+  const customFlag = isCustomWeights(state.weights, state.meta.defaultWeights);
+
+  const headline = secondAll
+    ? `${shortZh(bestAll.country)}综合表现领先（${bestAll.metrics.overall}分），${shortZh(secondAll.country)}次之（${secondAll.metrics.overall}分）`
+    : `${shortZh(bestAll.country)}综合评分 ${bestAll.metrics.overall}/100，生活游玩五维 ${bestAll.metrics.compare5D.total}/100`;
+  const subline = `${customFlag ? '【按你的自选权重实时测算】' : ''}${shortZh(bestMob.country)}免签/落地签通达 ${bestMob.metrics.mobilityTotal} 地（覆盖率 ${bestMobPct}%）。`;
+
+  return `
+    <div class="cc-left">
+      <div class="cc-head"><span>💡</span><span>对比结论</span></div>
+      <div class="cc-main">⭐ ${esc(headline)}</div>
+      <div class="cc-sub">${esc(subline)}</div>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" data-toggle-compare-detail="1">
+      ${state.compareShowDetail ? '收起分析 ↑' : '查看详细分析 →'}
+    </button>
+  `;
 }
 
 function renderDetailedAnalysisSection(state, items) {
@@ -181,10 +300,11 @@ function renderDetailedAnalysisSection(state, items) {
 }
 
 export function renderComparePage(state) {
-  const codes = (state.compareCodes || ['CN', 'PT', 'SG']).filter((c) => state.rankedMap[c]).slice(0, 4);
-  if (!codes.length && state.rankedMap.CN) codes.push('CN');
-  const items = codes.map((c) => state.rankedMap[c]);
-  const radarMode = state.compareRadarMode || 'wos'; // 'wos' (Image 3 exact axes) | 'life5d' (汇率/物价/幸福/气候/游玩)
+  const items = getCompareItems(state);
+  const codes = items.map((x) => x.country.code);
+  const radarMode = state.compareRadarMode || 'wos';
+  const norm = normalizeWeights(state.weights);
+  const customFlag = isCustomWeights(state.weights, state.meta.defaultWeights);
 
   const slotsHtml = [];
   items.forEach(({ country }) => {
@@ -213,58 +333,6 @@ export function renderComparePage(state) {
     `);
   }
 
-  const axes =
-    radarMode === 'life5d'
-      ? [
-          { key: 'fx', label: '汇率表现' },
-          { key: 'cost', label: '物价性价比' },
-          { key: 'happiness', label: '幸福指数' },
-          { key: 'climate', label: '气候舒适' },
-          { key: 'travel', label: '游玩体验' },
-        ]
-      : [
-          { key: 'mobility', label: '出行自由' },
-          { key: 'tax', label: '税务效率' },
-          { key: 'money', label: '赚钱速度' },
-          { key: 'living', label: '生活质量' },
-          { key: 'residency', label: '移居成长' },
-        ];
-
-  const series = items.map(({ country, metrics }, idx) => {
-    const pal = COMPARE_SERIES_PALETTE[idx % COMPARE_SERIES_PALETTE.length];
-    const values =
-      radarMode === 'life5d'
-        ? {
-            fx: (metrics.compare5D.fx || 0) * 5,
-            cost: (metrics.compare5D.cost || 0) * 5,
-            happiness: (metrics.compare5D.happiness || 0) * 5,
-            climate: (metrics.compare5D.climate || 0) * 5,
-            travel: (metrics.compare5D.travel || 0) * 5,
-          }
-        : metrics.sub;
-    return {
-      name: shortZh(country),
-      color: pal.stroke,
-      fill: pal.fill,
-      values,
-      displayScore: radarMode === 'life5d' ? metrics.compare5D.total : metrics.overall,
-      subBadge: radarMode === 'life5d' ? `游玩 ${metrics.compare5D.travel}/20` : `五维 ${metrics.compare5D.total}`,
-    };
-  });
-
-  // Dynamic takeaway summary
-  const sortedOverall = [...items].sort((a, b) => (b.metrics.overall || 0) - (a.metrics.overall || 0));
-  const sortedMob = [...items].sort((a, b) => (b.metrics.mobilityTotal || 0) - (a.metrics.mobilityTotal || 0));
-  const bestAll = sortedOverall[0];
-  const secondAll = sortedOverall[1];
-  const bestMob = sortedMob[0];
-  const bestMobPct = ((bestMob.metrics.mobilityTotal / 198) * 100).toFixed(1);
-
-  const headline = secondAll
-    ? `${shortZh(bestAll.country)}综合表现领先（${bestAll.metrics.overall}分），${shortZh(secondAll.country)}次之（${secondAll.metrics.overall}分）`
-    : `${shortZh(bestAll.country)}综合评分 ${bestAll.metrics.overall}/100，生活游玩五维 ${bestAll.metrics.compare5D.total}/100`;
-  const subline = `${shortZh(bestMob.country)}免签/落地签通达 ${bestMob.metrics.mobilityTotal} 个目的地（覆盖率 ${bestMobPct}%），可展开下方五维明细与双边签证差异表。`;
-
   const qCmp = (state.compareSearch || '').trim().toLowerCase();
   const cmpHits = qCmp
     ? state.ranked
@@ -277,7 +345,7 @@ export function renderComparePage(state) {
   return `
     ${renderSkyHeroBanner({
       titleHtml: '护照对比台',
-      subtitle: '多国护照对比，发现更优选择',
+      subtitle: '多国护照对比 · 自选权重实时重算',
       searchId: 'compare-search-input',
       searchValue: state.compareSearch || '',
       searchPlaceholder: '搜索国家名称或代码，一键加入对比台...',
@@ -325,44 +393,73 @@ export function renderComparePage(state) {
       </div>
     </section>
 
-    <!-- 2. 综合评分对比 (五维雷达 + 右侧分值卡) -->
-    <section class="white-card">
-      <div class="section-head" style="margin-bottom:8px;">
-        <span class="section-title">📊 综合评分对比</span>
-        <button type="button" class="section-link" data-open-weights-modal="1">评分权重 ⚙️</button>
-      </div>
-
-      <div class="chip-row" style="margin-bottom:10px;">
-        <button type="button" class="chip ${radarMode === 'wos' ? 'active' : ''}" data-compare-radar="wos">护照综合五维</button>
-        <button type="button" class="chip ${radarMode === 'life5d' ? 'active' : ''}" data-compare-radar="life5d">生活游玩五维 (含游玩体验)</button>
-      </div>
-
-      <div class="radar-split">
-        <div>
-          ${renderRadarSvg({ axes, series, size: 225 })}
+    <!-- 2. FEATURED PROMINENT ANIMATED "自选权重实验室" -->
+    <section class="weight-lab-card" aria-label="自选评分权重调节器">
+      <div class="weight-lab-head">
+        <div class="weight-lab-title">
+          <span>🎚️ 自选权重</span>
+          <span class="featured-live-pill"><i class="live-dot"></i>${customFlag ? '自定义生效中' : '实时重算'}</span>
         </div>
-        <div class="radar-legend-list">
-          ${series
-            .map(
-              (s) => `
-              <div class="rl-item">
-                <span class="rl-name">
-                  <i class="rl-dot" style="background:${s.color};"></i>
-                  <span>${esc(s.name)}</span>
-                </span>
-                <div class="rl-score-box">
-                  <div class="rl-score mono">${s.displayScore ?? '—'} <small>/100</small></div>
-                  <div class="rl-delta">▲ ${esc(s.subBadge)}</div>
-                </div>
+        <button type="button" class="btn btn-soft btn-sm" data-weight-preset="balanced">重置默认</button>
+      </div>
+
+      <div class="weight-preset-grid">
+        ${state.meta.weightPresets
+          .map((p) => {
+            const isAct = Object.keys(p.weights).every((k) => Number(state.weights[k]) === Number(p.weights[k]));
+            const shortName = String(p.name || p.label || p.id).replace(/\s*\([^)]*\)/, '');
+            return `<button type="button" class="wp-chip ${isAct ? 'active' : ''}" data-weight-preset="${esc(p.id)}">${esc(p.emoji || p.icon || '✨')} ${esc(shortName)}</button>`;
+          })
+          .join('')}
+      </div>
+
+      <div class="weight-proportion-bar" id="compare-weight-bar" aria-label="五维权重占比条">
+        ${renderCompareWeightBarInner(state)}
+      </div>
+
+      <div class="weight-sliders-grid">
+        ${WEIGHT_DIMS.map((d) => {
+          const pct = Math.round((norm[d.key] || 0) * 100);
+          return `
+            <div class="ws-item">
+              <div class="ws-row">
+                <span>${d.label}</span>
+                <span class="ws-pct mono" id="ws-pct-${d.key}" style="background:${d.color};">${pct}%</span>
               </div>
-            `
-            )
-            .join('')}
-        </div>
+              <input
+                type="range"
+                class="ws-range"
+                min="0"
+                max="60"
+                step="1"
+                value="${state.weights[d.key]}"
+                data-weight-slider="${d.key}"
+                aria-label="${d.label} 权重"
+              />
+            </div>
+          `;
+        }).join('')}
       </div>
     </section>
 
-    <!-- 3. 免签目的地对比 -->
+    <!-- 3. 综合评分对比 (大字高清正五边形五维雷达 + 彩色得分卡) -->
+    <section class="white-card">
+      <div class="section-head" style="margin-bottom:8px;">
+        <span class="section-title">📊 五维雷达与综合评分对比</span>
+        <span class="pill pill-blue">${radarMode === 'life5d' ? '生活游玩五维' : '自选权重驱动'}</span>
+      </div>
+
+      <div class="chip-row" style="margin-bottom:10px;">
+        <button type="button" class="chip ${radarMode === 'wos' ? 'active' : ''}" data-compare-radar="wos">护照综合五维 (随权重变化)</button>
+        <button type="button" class="chip ${radarMode === 'life5d' ? 'active' : ''}" data-compare-radar="life5d">生活游玩五维 (含游玩体验)</button>
+      </div>
+
+      <div id="compare-radar-wrap">
+        ${renderCompareRadarAndLegendInner(state)}
+      </div>
+    </section>
+
+    <!-- 4. 免签目的地对比 -->
     <section class="white-card">
       <div class="section-head">
         <span class="section-title">🌍 免签目的地对比</span>
@@ -394,16 +491,9 @@ export function renderComparePage(state) {
       </div>
     </section>
 
-    <!-- 4. 对比结论 -->
-    <section class="compare-conclusion-card">
-      <div class="cc-left">
-        <div class="cc-head"><span>💡</span><span>对比结论</span></div>
-        <div class="cc-main">⭐ ${esc(headline)}</div>
-        <div class="cc-sub">${esc(subline)}</div>
-      </div>
-      <button type="button" class="btn btn-primary btn-sm" data-toggle-compare-detail="1">
-        ${state.compareShowDetail ? '收起分析 ↑' : '查看详细分析 →'}
-      </button>
+    <!-- 5. 对比结论 -->
+    <section class="compare-conclusion-card" id="compare-conclusion-box">
+      ${renderCompareConclusionInner(state)}
     </section>
 
     ${state.compareShowDetail ? renderDetailedAnalysisSection(state, items) : ''}

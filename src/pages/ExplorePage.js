@@ -1,17 +1,16 @@
 /**
- * Tab 2: 探索 (ExplorePage) — Replicates User Mockup 4 ("探索全球，规划更好的生活")
- * - Sky Hero Banner + Search bar
- * - 4-column Global KPI Strip (199 国家和地区 | 177 免签目的地 | 74.2 全球自由度 | 2026 数据更新)
- * - 2x3 Pastel Bento Grid of the 6 Intelligence Modules:
- *     护照智能 / 居留规划 / 全球税务 / 生活城市 / 商业机会 / 全球风险
- * - ⭐ 全球护照对比 Your Global Comparison (3 scenic mini-cards)
- * - 📰 全球动态 Global News (verified policy & migration updates)
- * - Delegates smoothly to any of the 6 pastel sub-pages when state.exploreSub is active.
+ * Tab 1 (默认首页): 首页 (ExplorePage moved to Home!)
+ * - 1:1 Explorer Arara Sky Skyline Banner + White Pill Search Box ("探索全球，规划更好的生活")
+ * - 4-Column Global KPI Strip (199 / 177 / 核心均值 / 2026)
+ * - Featured Full-Width Animated "护照地图" Hero Bento Card (sonar radar ping + orbiting plane + sheen sweep!)
+ * - Clean 2x3 Symmetrical Pastel Bento Grid: 居留规划 / 全球税务 / 生活城市 / 商业机会 / 全球风险 / 多籍规划
+ * - ⭐ 全球护照对比 Your Global Comparison + 📰 全球动态 Global News
  */
 
 import { esc } from '../components/PassportBook.js';
 import { renderFlagSvg } from '../components/FlagIcon.js';
 import {
+  UI_ICONS,
   renderSkyHeroBanner,
   renderBentoIconSvg,
   renderScenicLandmarkSvg,
@@ -23,13 +22,13 @@ import { renderLifestylePage } from './LifestylePage.js';
 import { renderBusinessPage } from './BusinessPage.js';
 import { renderRiskPage } from './RiskPage.js';
 
-const BENTO_MODULES = [
-  { id: 'passport', cls: 'bento-passport', title: '护照智能', line1: '全球护照能力', line2: '与免签地图' },
+const SECONDARY_BENTO_MODULES = [
   { id: 'residency', cls: 'bento-residency', title: '居留规划', line1: '居留路线与', line2: '入籍方案' },
   { id: 'tax', cls: 'bento-tax', title: '全球税务', line1: '各国税率比较', line2: '与税务模拟' },
   { id: 'lifestyle', cls: 'bento-lifestyle', title: '生活城市', line1: '全球城市生活成本', line2: '与宜居指数' },
   { id: 'business', cls: 'bento-business', title: '商业机会', line1: '全球商业环境', line2: '与市场机会' },
   { id: 'risk', cls: 'bento-risk', title: '全球风险', line1: '国家风险评估', line2: '与预警提醒' },
+  { id: 'plan-combo', cls: 'bento-passport', title: '多籍叠加', line1: '2–5本护照去重', line2: '与双籍提示', navAction: 'plan-combo' },
 ];
 
 const STATIC_NEWS_FALLBACK = [
@@ -59,15 +58,17 @@ function renderExploreSearchHits(state) {
     )
     .slice(0, 5);
 
-  const moduleHits = BENTO_MODULES.filter((m) =>
-    `${m.title} ${m.line1} ${m.line2}`.toLowerCase().includes(q)
-  );
+  const allModules = [
+    { id: 'passport', title: '护照地图', line1: '交互式免签地图与航线动效', line2: '' },
+    ...SECONDARY_BENTO_MODULES,
+  ];
+  const moduleHits = allModules.filter((m) => `${m.title} ${m.line1} ${m.line2}`.toLowerCase().includes(q));
 
   if (!countryHits.length && !moduleHits.length) {
     return `
       <div class="quick-search-results">
         <div style="padding:8px 10px;font-size:12.5px;color:#5B718F;font-weight:700;">
-          未找到“${esc(state.exploreSearch)}”匹配的核心档案，可点击下方「护照智能」检索 199 国家与地区全索引。
+          未找到“${esc(state.exploreSearch)}”匹配的核心档案，可点击下方「护照地图」检索 199 国家与地区全索引。
         </div>
       </div>
     `;
@@ -78,7 +79,7 @@ function renderExploreSearchHits(state) {
       ${moduleHits
         .map(
           (m) => `
-          <div class="qs-row" data-go-explore-sub="${esc(m.id)}">
+          <div class="qs-row" ${m.navAction ? `data-go-plan-combo="1"` : `data-go-explore-sub="${esc(m.id)}"`}>
             <div>
               <strong style="font-size:13.5px;">进入专题：${esc(m.title)}</strong>
               <div style="font-size:11px;color:#5B718F;">${esc(m.line1)}${esc(m.line2)}</div>
@@ -136,11 +137,10 @@ export function renderExplorePage(state) {
   return `
     ${renderSkyHeroBanner({
       titleHtml: '探索全球，<br/>规划更好的生活',
-      subtitle: '护照 · 居留 · 税务 · 生活 · 商业 · 风险',
-      mascot: 'arara_navigator_hd.png',
+      subtitle: '地图 · 居留 · 税务 · 生活 · 商业 · 风险',
       searchId: 'explore-search-input',
       searchValue: state.exploreSearch || '',
-      searchPlaceholder: '搜索国家、城市、护照或居留方案...',
+      searchPlaceholder: '搜索国家、城市、护照地图或居留方案...',
       searchSubmitAction: 'explore',
     })}
 
@@ -149,33 +149,45 @@ export function renderExplorePage(state) {
     <!-- 4-Column KPI Strip -->
     <section class="kpi-4-card" aria-label="全球核心数据概览">
       <div class="kpi-cell">
-        <span class="kpi-ico">🌐</span>
+        <span class="kpi-ico" style="color:#1379F0;">${UI_ICONS.globeBlue}</span>
         <strong class="kpi-num mono">${state.countriesIndex.length}</strong>
         <span class="kpi-lbl">国家和地区</span>
       </div>
       <div class="kpi-cell">
-        <span class="kpi-ico">✈️</span>
+        <span class="kpi-ico" style="color:#1379F0;">${UI_ICONS.starBlue}</span>
         <strong class="kpi-num mono">${topMobility}</strong>
-        <span class="kpi-lbl">最高免签目的地</span>
+        <span class="kpi-lbl">最高免签地</span>
       </div>
       <div class="kpi-cell">
-        <span class="kpi-ico">📊</span>
+        <span class="kpi-ico" style="color:#1379F0;">${UI_ICONS.barsBlue}</span>
         <strong class="kpi-num mono">${avgFreedom}</strong>
         <span class="kpi-lbl">核心综合均值</span>
       </div>
       <div class="kpi-cell">
-        <span class="kpi-ico">📅</span>
+        <span class="kpi-ico" style="color:#1379F0;">${UI_ICONS.idCardBlue}</span>
         <strong class="kpi-num mono">2026</strong>
         <span class="kpi-lbl">数据快照年份</span>
       </div>
     </section>
 
-    <!-- 2x3 Pastel Bento Grid -->
-    <section class="bento-6-grid" aria-label="六大全球智能模块">
-      ${BENTO_MODULES.map(
+    <!-- Featured Animated "护照地图" Hero Spotlight + 2x3 Symmetrical Bento Grid -->
+    <section class="bento-6-grid" aria-label="全球智能模块">
+      <button type="button" class="bento-card bento-passport is-featured" data-go-explore-sub="passport">
+        <div class="bento-ico">${renderBentoIconSvg('passport')}</div>
+        <div class="bento-copy">
+          <strong style="font-size:17px;">
+            护照地图
+            <span class="featured-live-pill"><i class="live-dot"></i>航线动效 · 主推</span>
+          </strong>
+          <span style="font-size:12px;">交互式无边界免签世界地图 · 实时航线光弧 · 199 区域全索引</span>
+        </div>
+        <span class="bento-go" aria-hidden="true">→</span>
+      </button>
+
+      ${SECONDARY_BENTO_MODULES.map(
         (m) => `
-        <button type="button" class="bento-card ${m.cls}" data-go-explore-sub="${esc(m.id)}">
-          <div class="bento-ico">${renderBentoIconSvg(m.id)}</div>
+        <button type="button" class="bento-card ${m.cls}" ${m.navAction ? `data-go-plan-combo="1"` : `data-go-explore-sub="${esc(m.id)}"`}>
+          <div class="bento-ico">${renderBentoIconSvg(m.id === 'plan-combo' ? 'passport' : m.id)}</div>
           <div class="bento-copy">
             <strong>${esc(m.title)}</strong>
             <span>${esc(m.line1)}<br/>${esc(m.line2)}</span>

@@ -4,7 +4,7 @@
  * API hook placeholder included without embedding any API keys in client code.
  */
 
-export const APP_VERSION = '4.1.0';
+export const APP_VERSION = '4.2.0';
 const shardCache = new Map();
 
 export async function loadShard(relPath) {

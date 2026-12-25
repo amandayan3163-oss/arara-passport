@@ -92,7 +92,7 @@ export function renderTaxPage(state, { hideHero = false } = {}) {
             titleHtml: '全球税务与居民模拟',
             subtitle: '13 国独立法定税务居民规则计算 · 2-5 国合法税制对比',
             mascot: 'arara_compare_hd.png',
-            backAction: 'explore',
+            backAction: 'home',
             compact: true,
           })
     }

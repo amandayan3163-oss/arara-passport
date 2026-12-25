@@ -69,7 +69,7 @@ export function renderResidencyPage(state, { hideHero = false } = {}) {
             titleHtml: '全球居留规划',
             subtitle: '游民 · 高才 · 投资居留路线与办理时间线推演',
             mascot: 'arara_navigator_hd.png',
-            backAction: 'explore',
+            backAction: 'home',
             compact: true,
           })
     }

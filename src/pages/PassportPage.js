@@ -1,8 +1,9 @@
 /**
- * Sub-Page 1 (under 探索): 护照智能 (Passport Intelligence)
- * - Interactive Borderless Sky-Pastel World Map + Pure Click-Only Visa Step Bar
- * - 50 Verified Core Passports Grid + 199 Global Territories Index (50 VERIFIED + 149 UNVERIFIED honest split)
- * - Welcoming Rank & World Openness Score (WOS) Trend
+ * Featured Sub-Page (under 首页): 护照地图 (Interactive Animated Passport Flight-Arc Map)
+ * - Quick 1-tap Passport Anchor Switcher pills (CN / SG / PT / JP / BR / AE + all 50 selector)
+ * - Live KPI Roll-up Bar (免签 / 落地签 / eTA / 总通达)
+ * - Animated Borderless World Map with Curved Flight Arcs & Sonar Pulse Rings
+ * - Pure Click-Only Visa Step Bar + 50 Core Passports Grid + 199 Territory Index + Welcoming Trend
  */
 
 import { esc, renderPassportBook } from '../components/PassportBook.js';
@@ -13,6 +14,8 @@ import { renderVisaStepBar } from '../components/VisaStepBar.js';
 import { renderWosTrendSvg } from '../components/RadarChart.js';
 import { getVisaStatus, computeWelcomingBreakdown } from '../services/visaService.js';
 import { REGION_LABELS, COVER_LABELS } from '../services/scoreService.js';
+
+const QUICK_ANCHOR_CODES = ['CN', 'SG', 'PT', 'JP', 'BR', 'AE'];
 
 export function filterWallList(state) {
   const { ranked, wallFilter } = state;
@@ -41,8 +44,9 @@ export function renderWallMapInner(state) {
     selectedCode: state.drawerCountryCode,
     countries: state.coreCountries,
     statusResolver: (destCode) => getVisaStatus(anchor, destCode, state.visaMatrix),
-    title: `持 ${anchorCountry.nameZh} (${anchorCountry.code}) 护照免签色块分布`,
+    title: `持 ${anchorCountry.nameZh} (${anchorCountry.code}) 护照全球航线与免签分布`,
     showIslandFallback: true,
+    showFlightArcs: true,
   });
 }
 
@@ -73,7 +77,7 @@ export function renderWallGridInner(state) {
             </div>
           </div>
           <div style="display:flex;gap:6px;margin-top:auto;">
-            <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" data-map-anchor="${esc(country.code)}">🗺️ 地图视角</button>
+            <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" data-map-anchor="${esc(country.code)}">✈️ 切至航线地图</button>
             <button type="button" class="btn ${inCompare ? 'btn-green' : 'btn-soft'} btn-sm" style="flex:1;" data-toggle-compare="${esc(country.code)}">
               ${inCompare ? '✓ 已在对比台' : '+ 加入对比'}
             </button>
@@ -203,19 +207,21 @@ export function renderPassportPage(state) {
   const sub = state.passportSubtab || 'wall';
   const list = filterWallList(state);
   const anchor = state.mapAnchorCode || 'CN';
+  const anchorObj = state.profilesMap[anchor] || state.coreCountries[0];
+  const m = anchorObj.mobility;
+  const totalMob = m.vf + m.voa + m.eta;
 
   return `
     ${renderSkyHeroBanner({
-      titleHtml: '护照智能与免签地图',
-      subtitle: '50 核心双边矩阵 · 199 区域全索引 · 无边界色块地图',
-      mascot: 'arara_world_hd.png',
-      backAction: 'explore',
+      titleHtml: '护照地图',
+      subtitle: '实时免签航线动效 · 50 核心矩阵 · 199 区域索引',
+      backAction: 'home',
       compact: true,
     })}
 
     <div class="seg-4-card" style="grid-template-columns:repeat(3,1fr);">
       <button type="button" class="seg-tab ${sub === 'wall' ? 'active' : ''}" data-passport-sub="wall">
-        <span class="seg-ico">🗺️</span><span>免签地图与护照墙</span>
+        <span class="seg-ico">🗺️</span><span>航线护照地图</span>
       </button>
       <button type="button" class="seg-tab ${sub === 'atlas199' ? 'active' : ''}" data-passport-sub="atlas199">
         <span class="seg-ico">🌐</span><span>199 区域全索引</span>
@@ -231,15 +237,38 @@ export function renderPassportPage(state) {
         : sub === 'welcoming'
         ? renderWelcomingSection(state)
         : `
-          <div class="white-card" style="padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:13px;font-weight:800;">切换地图所持护照视角：</span>
-            <select id="wall-map-anchor-select" class="select-pill">
-              ${state.coreCountries
-                .map(
-                  (c) => `<option value="${esc(c.code)}" ${c.code === anchor ? 'selected' : ''}>${esc(c.nameZh)} (${esc(c.code)}) · ${c.mobility.vf + c.mobility.voa + c.mobility.eta} 地</option>`
-                )
+          <!-- Quick 1-Tap Anchor Pills + Live KPI Strip -->
+          <div class="white-card" style="padding:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px;">
+              <strong style="font-size:13.5px;">✈️ 一键切换出发护照（查看实时航线与免签色块）</strong>
+              <select id="wall-map-anchor-select" class="select-pill" style="padding:5px 9px;font-size:12px;">
+                ${state.coreCountries
+                  .map(
+                    (c) => `<option value="${esc(c.code)}" ${c.code === anchor ? 'selected' : ''}>${esc(c.nameZh)} (${esc(c.code)}) · ${c.mobility.vf + c.mobility.voa + c.mobility.eta} 地</option>`
+                  )
+                  .join('')}
+              </select>
+            </div>
+            <div class="country-pill-row" style="margin-bottom:10px;">
+              ${QUICK_ANCHOR_CODES.filter((c) => state.profilesMap[c])
+                .map((c) => {
+                  const co = state.profilesMap[c];
+                  return `
+                    <button type="button" class="cpill ${c === anchor ? 'active' : ''}" style="padding:5px 11px;" data-map-anchor="${esc(c)}">
+                      ${renderFlagSvg(c, 'xs')}
+                      <span class="cp-zh" style="font-size:12.5px;">${esc(c === 'CN' ? '中国' : co.nameZh)}</span>
+                    </button>
+                  `;
+                })
                 .join('')}
-            </select>
+            </div>
+
+            <div class="kpi-4-card" id="map-anchor-kpi" style="box-shadow:none;background:#F6FAFF;">
+              <div class="kpi-cell"><strong class="kpi-num mono" style="color:#16A34A;">${m.vf}</strong><span class="kpi-lbl">直接免签</span></div>
+              <div class="kpi-cell"><strong class="kpi-num mono" style="color:#1379F0;">${m.voa}</strong><span class="kpi-lbl">落地签</span></div>
+              <div class="kpi-cell"><strong class="kpi-num mono" style="color:#D97706;">${m.eta}</strong><span class="kpi-lbl">电子授权</span></div>
+              <div class="kpi-cell"><strong class="kpi-num mono" style="color:#0F1F38;">${totalMob}</strong><span class="kpi-lbl">总通达/198</span></div>
+            </div>
           </div>
 
           <div id="slot-wall-map">${renderWallMapInner(state)}</div>

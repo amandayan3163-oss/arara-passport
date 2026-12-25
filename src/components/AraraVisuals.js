@@ -92,20 +92,26 @@ export function renderBentoIconSvg(kind) {
   switch (kind) {
     case 'passport':
       return `
-        <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="56" height="56" class="bento-map-svg" aria-hidden="true">
           <defs>
             <linearGradient id="biPass" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#2894FF"/><stop offset="100%" stop-color="#0B5ED7"/>
             </linearGradient>
           </defs>
-          <g transform="rotate(-10 32 32)">
-            <rect x="15" y="9" width="35" height="46" rx="7" fill="#93C5FD" transform="translate(3,-2)"/>
-            <rect x="13" y="10" width="35" height="46" rx="7" fill="url(#biPass)"/>
-            <rect x="13" y="10" width="5" height="46" rx="2.5" fill="#084298" opacity="0.45"/>
-            <circle cx="31.5" cy="30" r="9.5" fill="none" stroke="#BFDBFE" stroke-width="1.8"/>
-            <ellipse cx="31.5" cy="30" rx="4.6" ry="9.5" fill="none" stroke="#BFDBFE" stroke-width="1.5"/>
-            <line x1="22" y1="30" x2="41" y2="30" stroke="#BFDBFE" stroke-width="1.5"/>
-            <rect x="25.5" y="44" width="12" height="3.2" rx="1.6" fill="#93C5FD"/>
+          <!-- Animated radar sonar ring behind globe/passport -->
+          <circle class="bento-radar-ping" cx="34" cy="32" r="21" fill="none" stroke="#1992FF" stroke-width="2" />
+          <g transform="rotate(-8 32 32)">
+            <rect x="15" y="10" width="34" height="44" rx="7" fill="#93C5FD" transform="translate(3,-2)"/>
+            <rect x="13" y="11" width="34" height="44" rx="7" fill="url(#biPass)"/>
+            <rect x="13" y="11" width="5" height="44" rx="2.5" fill="#084298" opacity="0.45"/>
+            <circle cx="31" cy="30" r="9.5" fill="none" stroke="#E0F2FE" stroke-width="1.8"/>
+            <ellipse cx="31" cy="30" rx="4.6" ry="9.5" fill="none" stroke="#E0F2FE" stroke-width="1.5"/>
+            <line x1="21.5" y1="30" x2="40.5" y2="30" stroke="#E0F2FE" stroke-width="1.5"/>
+            <rect x="25" y="44" width="12" height="3" rx="1.5" fill="#93C5FD"/>
+          </g>
+          <!-- Orbiting mini plane -->
+          <g class="bento-orbit-plane">
+            <path d="M48,14 L56,11 L52,18 L50,16 Z" fill="#F59E0B" stroke="#FFFFFF" stroke-width="0.8"/>
           </g>
         </svg>
       `;
