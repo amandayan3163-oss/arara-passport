@@ -1,8 +1,8 @@
 /**
- * Arara Passport Index v2.0 — Memo-Isolated Zero-Flash SPA Controller
- * - Independent mount slots: Top FX Bar, Sidebar, Main Stage, Wall Map, Visa Step Bar, Wall Grid, Right Rail, Slide-Over Drawer, Modal
- * - Clicking a country updates ONLY selectedIso + Drawer + Map Highlight (zero full-page redraw, zero FX refetch!)
- * - Pure click-only Visa Step Bar updates ONLY Visa Bar + Wall Grid with smooth numeric rollup
+ * ARARA GLOBAL 2.0 — Memo-Isolated Multi-Center Intelligence Terminal Controller
+ * - Sharded on-demand /data/* loading (fast first paint, lazy Residency/Tax/Cities/Business/Risk shards)
+ * - 7 Primary Intelligence Centers + Pass/Privacy (Desktop Sidebar + Mobile Bottom Nav + More Sheet)
+ * - Zero AI chat/advisor; zero full-page reloads; zero flash overlays; strict arara_passport_* isolation
  */
 
 import { esc } from './components/PassportBook.js';
@@ -10,36 +10,44 @@ import { renderFxTopBar } from './components/FxTopBar.js';
 import { renderVisaStepBar } from './components/VisaStepBar.js';
 import { renderPosterToCanvas } from './components/PosterCanvas.js';
 import { tweenNumber } from './components/Motion.js';
-import {
-  ASSET_VER,
-  rankAllCountries,
-  normalizeWeights,
-  isCustomWeights,
-  computeMoneyVelocity,
-  QUIZ_QUESTIONS,
-  evaluateQuizMatches,
-} from './engine/scoring.js';
+import { loadCoreBootstrapShards, loadShard } from './services/dataLoader.js';
+import { ASSET_VER, rankCoreCountries, normalizeWeights, isCustomWeights } from './services/scoreService.js';
 import { getInitialFxState, loadFxRates, formatFxRate, formatMoneyShort, convertAmount } from './services/fx.js';
 import {
   loadPersistedState,
   savePersistedState,
+  clearAllAraraPassportLocalData,
   parseInitialUrlParams,
   buildShareUrl,
   buildExternalPortalUrl,
 } from './services/storage.js';
-import { renderWallPage, renderWallMapInner, renderWallGridInner, filterWallList } from './pages/WallPage.js';
-import { renderCountryDrawerHtml } from './pages/CountryDetailPage.js';
-import { renderComparePage } from './pages/ComparePage.js';
-import { renderComboPage } from './pages/ComboPage.js';
-import { renderWelcomingPage } from './pages/WelcomingPage.js';
+import { renderDiscoverPage, renderWallMapInner, renderWallGridInner, filterWallList } from './pages/DiscoverPage.js';
+import { renderPassportPage } from './pages/PassportPage.js';
+import { renderResidencyPage, renderResidencyPlanOutput } from './pages/ResidencyPage.js';
+import { renderTaxPage, renderTaxResultInner } from './pages/TaxPage.js';
+import { renderLifestylePage } from './pages/LifestylePage.js';
+import { renderBusinessPage } from './pages/BusinessPage.js';
+import { renderRiskPage } from './pages/RiskPage.js';
 import { renderPassPage } from './pages/PassPage.js';
+import { renderCountryDrawerHtml } from './pages/CountryDetailPage.js';
 
-const NAV_ITEMS = [
-  { id: 'wall', icon: '🗺️', label: '护照墙与地图', short: '护照墙' },
-  { id: 'compare', icon: '⚖️', label: '四维对比台', short: '对比台' },
-  { id: 'combo', icon: '🧪', label: '叠加模拟', short: '叠加' },
-  { id: 'welcoming', icon: '🌍', label: '迎客开放', short: '迎客榜' },
-  { id: 'pass', icon: '🎨', label: '档案与海报', short: '海报 Pass' },
+const SIDEBAR_CENTERS = [
+  { id: 'discover', icon: '⚖️', label: 'Discover · 发现与五维对比', group: 'CORE' },
+  { id: 'passport', icon: '🛂', label: 'Passport · 199国与组合', group: 'CENTERS' },
+  { id: 'residency', icon: '🏡', label: 'Residency · 居留与路径', group: 'CENTERS' },
+  { id: 'tax', icon: '🧮', label: 'Tax · 税务与居民计算', group: 'CENTERS' },
+  { id: 'lifestyle', icon: '🏙️', label: 'Lifestyle · 18城生活成本', group: 'CENTERS' },
+  { id: 'business', icon: '🏭', label: 'Business · 10行业评估', group: 'CENTERS' },
+  { id: 'risk', icon: '🛡️', label: 'Risk · 风险监控时间线', group: 'CENTERS' },
+  { id: 'pass', icon: '🎨', label: 'Pass · 海报权限与隐私', group: 'SYSTEM' },
+];
+
+const MOBILE_PRIMARY_TABS = [
+  { id: 'discover', icon: '⚖️', label: '发现对比' },
+  { id: 'passport', icon: '🛂', label: '护照' },
+  { id: 'tax', icon: '🧮', label: '税务' },
+  { id: 'lifestyle', icon: '🏙️', label: '18城' },
+  { id: '__more__', icon: '☰', label: '更多' },
 ];
 
 let state = null;
@@ -48,7 +56,6 @@ let deferredInstallPrompt = null;
 let lastVisaMatchedCount = 50;
 let lastFxConverted = 0;
 
-// Memo keys per isolated container
 const memoKeys = {
   fxTopBar: '',
   sidebar: '',
@@ -59,53 +66,49 @@ const memoKeys = {
 
 async function bootstrap() {
   try {
-    const q = `?v=${ASSET_VER}`;
-    const [countries, visaMatrix, meta, fxFallback] = await Promise.all([
-      fetch(`./src/data/countries.json${q}`).then((r) => r.json()),
-      fetch(`./src/data/visa_matrix.json${q}`).then((r) => r.json()),
-      fetch(`./src/data/scores_meta.json${q}`).then((r) => r.json()),
-      fetch(`./src/data/fx_fallback.json${q}`).then((r) => r.json()),
-    ]);
+    const core = await loadCoreBootstrapShards();
+    const coreCountries = Object.values(core.profilesMap);
+    const validSet = new Set(Object.keys(core.profilesMap));
 
-    const countriesMap = {};
-    countries.forEach((c) => {
-      countriesMap[c.code] = c;
-    });
-    const validSet = new Set(Object.keys(countriesMap));
-
-    const persisted = loadPersistedState(meta.defaultWeights);
+    const persisted = loadPersistedState(core.scoresMeta.defaultWeights);
     const urlParams = parseInitialUrlParams(validSet);
 
-    let activeTab = urlParams.tab || 'wall';
+    let activeTab = urlParams.tab || 'discover';
+    let discoverMode = urlParams.focusCompare ? 'compare' : 'compare';
     let drawerCountryCode = urlParams.country || null;
     let compareCodes = persisted.compareCodes;
-    let comboBase = persisted.comboBase;
-    let comboExtras = persisted.comboExtras;
+    let comboCodes = persisted.comboCodes;
 
     if (urlParams.presetCodes) {
       if (urlParams.presetMode === 'combo') {
-        comboBase = urlParams.presetCodes[0];
-        comboExtras = urlParams.presetCodes.slice(1, 3);
-        activeTab = 'combo';
+        comboCodes = urlParams.presetCodes.slice(0, 5);
+        activeTab = 'passport';
       } else {
         compareCodes = urlParams.presetCodes.slice(0, 3);
-        activeTab = 'compare';
+        activeTab = 'discover';
+        discoverMode = 'compare';
       }
     }
 
-    const initialFx = getInitialFxState(fxFallback);
+    const initialFx = getInitialFxState(core.fxFallback);
 
     state = {
-      countries,
-      countriesMap,
-      visaMatrix,
-      meta,
-      fxFallback,
+      countriesIndex: core.countriesIndex,
+      profilesMap: core.profilesMap,
+      coreCountries,
+      visaMatrix: core.visaCore.matrix,
+      citizenshipRules: core.citizenshipRules,
+      meta: core.scoresMeta,
+      fxFallback: core.fxFallback,
       fx: initialFx,
       fxBase: persisted.fxBase || 'CNY',
       fxTarget: persisted.fxTarget || 'USD',
       fxAmount: persisted.fxAmount ?? 10000,
       activeTab,
+      discoverMode,
+      globalScoreView: 'overall',
+      passportSubtab: 'optimizer',
+      atlasFilter: { search: '', region: 'all', cover: 'all', status: 'all' },
       mapAnchorCode: urlParams.country || 'CN',
       drawerCountryCode,
       detailSubtab: 'visa',
@@ -113,10 +116,30 @@ async function bootstrap() {
       weights: persisted.weights,
       compareCodes,
       compareFilter: { search: '', region: 'all', diffOnly: false },
-      comboBase,
-      comboExtras,
+      comboCodes,
       welcomingFocusCode: urlParams.country || 'CN',
-      welcomingRegion: 'all',
+      residencyFilter: { category: 'ALL', maxBudgetUsd: 1000000, search: '' },
+      residencySelectedId: null,
+      residencyFamily: 1,
+      residencyWantCit: false,
+      taxCalc: {
+        jurisdictionCode: 'US',
+        daysCurrentYear: 120,
+        daysPrevYear: 150,
+        daysTwoYearsAgo: 120,
+        hasPermanentHome: false,
+        hasCenterOfVitalInterests: false,
+        hasLocalEmploymentOrBusiness: false,
+        isCitizenOrPermanentVisa: false,
+        consecutiveResidenceYears: 2,
+        noOther183DayCountry: true,
+        ukTiesCount: 2,
+      },
+      taxCompareCodes: persisted.taxCompareCodes || ['CN', 'SG', 'AE'],
+      lifestyleCityIds: persisted.lifestyleCityIds || ['shanghai', 'tokyo', 'singapore'],
+      cityCalc: { household: 'single', tier: 'comfort', includeCoworking: true },
+      businessIndustryId: 'ai_saas',
+      businessCompareCodes: persisted.businessCompareCodes || ['CN', 'SG', 'AE'],
       bookmarks: persisted.bookmarks,
       savedCombos: persisted.savedCombos,
       userNickname: persisted.userNickname,
@@ -126,50 +149,63 @@ async function bootstrap() {
         mode: urlParams.presetMode === 'combo' ? 'combo' : urlParams.presetCodes ? 'compare' : 'single',
         singleCode: urlParams.country || 'CN',
       },
-      wallFilter: {
-        search: '',
-        cover: 'all',
-        region: 'all',
-        bloc: 'all',
-        minMobility: 0,
-        sort: 'overall',
-      },
-      quizAnswers: {},
+      wallFilter: { search: '', cover: 'all', region: 'all', bloc: 'all', minMobility: 0, sort: 'overall' },
+      shards: { residency: null, tax: null, cities: null, business: null, risk: null },
       modal: null,
-      toast: null,
       ranked: [],
       rankedMap: {},
     };
 
     recomputeRankings();
-    lastVisaMatchedCount = state.countries.length;
+    lastVisaMatchedCount = coreCountries.length;
     lastFxConverted = convertAmount(state.fxAmount, state.fxBase, state.fxTarget, state.fx.rates);
 
-    // Mount persistent shell ONCE (never blown away on state changes!)
     mountShellOnce();
     patchAllSlots();
     bindGlobalEvents();
     registerPwaHooks();
 
-    // Non-blocking async FX refresh (updates ONLY FX topbar & compare FX cells if live differs)
-    loadFxRates(fxFallback).then((fxResult) => {
-      const changed = fxResult.label !== state.fx.label || fxResult.status !== state.fx.status;
+    // Ensure lazy shard loads if URL landed directly on a lazy tab
+    ensureShardForTab(state.activeTab);
+
+    // Non-blocking async FX load
+    loadFxRates(core.fxFallback).then((fxResult) => {
+      const changed = fxResult.label !== state.fx.label || fxResult.provenance !== state.fx.provenance;
       state.fx = fxResult;
       if (changed) {
         patchFxTopBar(true);
         patchRightRail();
-        if (state.activeTab === 'compare') patchMainStage();
+        if (state.activeTab === 'discover' || state.activeTab === 'lifestyle') patchMainStage();
         if (state.drawerCountryCode && state.detailSubtab === 'fx') patchDrawer();
       }
     });
   } catch (err) {
     document.getElementById('app').innerHTML = `
       <div class="skeleton-shell" style="text-align:center;padding-top:60px;">
-        <div style="font-size:18px;font-weight:900;color:#B45309;">数据包加载异常</div>
-        <div style="font-size:13px;font-weight:700;color:#64748B;">${esc(err.message || err)}</div>
-        <div style="font-size:12.5px;font-weight:700;color:#64748B;">请通过本地 HTTP 服务或 GitHub Pages 访问。</div>
+        <div style="font-size:18px;font-weight:900;color:#F59E0B;">分片数据包加载异常</div>
+        <div style="font-size:13px;color:#94A3B8;">${esc(err.message || err)}</div>
       </div>
     `;
+  }
+}
+
+async function ensureShardForTab(tabId) {
+  const map = {
+    residency: ['residency', 'residency/programs.json'],
+    tax: ['tax', 'tax/rules.json'],
+    lifestyle: ['cities', 'cities/cities_18.json'],
+    business: ['business', 'business/industries.json'],
+    risk: ['risk', 'risk/assessments.json'],
+  };
+  const target = map[tabId];
+  if (!target) return;
+  const [key, path] = target;
+  if (state.shards[key]) return;
+  try {
+    state.shards[key] = await loadShard(path);
+    if (state.activeTab === tabId) patchMainStage();
+  } catch (err) {
+    showToast(`分片加载失败：${err.message}`);
   }
 }
 
@@ -181,7 +217,7 @@ function mountShellOnce() {
     <div class="app-shell">
       <aside id="slot-sidebar" class="sidebar" aria-label="主导航"></aside>
       <main id="slot-main" class="main-stage"></main>
-      <aside id="slot-right-rail" class="widget-rail" aria-label="快捷控制台"></aside>
+      <aside id="slot-right-rail" class="widget-rail" aria-label="权重与对比槽"></aside>
     </div>
     <nav id="slot-mobile-nav" class="mobile-bottom-nav" aria-label="底部导航"></nav>
     <div id="slot-drawer" class="drawer-layer" aria-hidden="true">
@@ -193,7 +229,7 @@ function mountShellOnce() {
 }
 
 function recomputeRankings() {
-  state.ranked = rankAllCountries(state.countries, state.weights, state.meta);
+  state.ranked = rankCoreCountries(state.coreCountries, state.weights, state.meta);
   state.rankedMap = {};
   state.ranked.forEach((item) => {
     state.rankedMap[item.country.code] = item;
@@ -204,8 +240,10 @@ function persistNow() {
   savePersistedState({
     weights: state.weights,
     compareCodes: state.compareCodes,
-    comboBase: state.comboBase,
-    comboExtras: state.comboExtras,
+    comboCodes: state.comboCodes,
+    taxCompareCodes: state.taxCompareCodes,
+    lifestyleCityIds: state.lifestyleCityIds,
+    businessCompareCodes: state.businessCompareCodes,
     fxBase: state.fxBase,
     fxTarget: state.fxTarget,
     fxAmount: state.fxAmount,
@@ -218,7 +256,6 @@ function persistNow() {
 }
 
 function showToast(msg) {
-  state.toast = msg;
   if (toastTimer) clearTimeout(toastTimer);
   const existing = document.querySelector('.toast-banner');
   if (existing) existing.remove();
@@ -226,13 +263,8 @@ function showToast(msg) {
   div.className = 'toast-banner';
   div.textContent = msg;
   document.body.appendChild(div);
-  toastTimer = setTimeout(() => {
-    state.toast = null;
-    div.remove();
-  }, 2400);
+  toastTimer = setTimeout(() => div.remove(), 2400);
 }
-
-/* === SURGICAL MEMO-ISOLATED SLOT PATCHERS === */
 
 function patchAllSlots() {
   patchFxTopBar(false);
@@ -245,7 +277,7 @@ function patchAllSlots() {
 }
 
 function patchFxTopBar(animateRollup = false) {
-  const key = `${state.fx.label}|${state.fxBase}|${state.fxTarget}|${state.fxAmount}|${state.fx.rates[state.fxTarget]}`;
+  const key = `${state.fx.label}|${state.fx.provenance}|${state.fxBase}|${state.fxTarget}|${state.fxAmount}|${state.fx.rates[state.fxTarget]}`;
   if (memoKeys.fxTopBar === key) return;
   memoKeys.fxTopBar = key;
 
@@ -258,7 +290,6 @@ function patchFxTopBar(animateRollup = false) {
   lastFxConverted = nextConverted;
 
   if (activeIsAmt) {
-    // Surgical numeric-only update while typing in amount box — zero input flicker!
     const resEl = document.getElementById('fx-converted-num');
     if (resEl) resEl.textContent = formatMoneyShort(nextConverted);
     return;
@@ -267,15 +298,12 @@ function patchFxTopBar(animateRollup = false) {
   slot.innerHTML = renderFxTopBar(state);
   if (animateRollup) {
     const resEl = document.getElementById('fx-converted-num');
-    tweenNumber(resEl, prevConverted, nextConverted, {
-      duration: 500,
-      formatter: formatMoneyShort,
-    });
+    tweenNumber(resEl, prevConverted, nextConverted, { duration: 480, formatter: formatMoneyShort });
   }
 }
 
 function patchSidebar() {
-  const key = `${state.activeTab}|${state.compareCodes.length}|${Boolean(deferredInstallPrompt)}|${state.refCode}|${state.startAppParam}`;
+  const key = `${state.activeTab}|${state.compareCodes.length}|${Boolean(deferredInstallPrompt)}|${state.refCode}`;
   if (memoKeys.sidebar === key) return;
   memoKeys.sidebar = key;
 
@@ -284,51 +312,47 @@ function patchSidebar() {
 
   const ptPortalUrl = buildExternalPortalUrl('https://amandayan3163-oss.github.io/portuguese-250/', {
     ref: state.refCode,
-    startapp: state.startAppParam || 'arara_passport',
+    startapp: state.startAppParam || 'arara_global',
   });
 
+  const renderGroup = (grp, title) => `
+    <div class="nav-section-lbl">${title}</div>
+    ${SIDEBAR_CENTERS.filter((i) => i.group === grp)
+      .map((item) => {
+        const isActive = state.activeTab === item.id;
+        const badge = item.id === 'discover' ? `<span class="nav-pill">${state.compareCodes.length}/3</span>` : '';
+        return `
+          <button type="button" class="nav-item ${isActive ? 'active' : ''}" data-nav="${item.id}">
+            <span class="nav-ico">${item.icon}</span>
+            <span>${item.label}</span>
+            ${badge}
+          </button>
+        `;
+      })
+      .join('')}
+  `;
+
   slot.innerHTML = `
-    <div class="brand-lockup" data-nav="wall" role="button" tabindex="0">
-      <img src="./src/assets/arara/arara_logo_hd.png?v=${ASSET_VER}" alt="Arara Passport 徽章" />
+    <div class="brand-lockup" data-nav="discover" role="button" tabindex="0">
+      <div class="mascot-medallion">
+        <img src="./src/assets/arara/arara_logo_hd.png?v=${ASSET_VER}" alt="ARARA GLOBAL" />
+      </div>
       <div>
-        <strong>Arara Passport</strong>
-        <span class="brand-badge">护照指数 · 手账版</span>
+        <strong>ARARA GLOBAL</strong>
+        <span class="brand-badge">TERMINAL 2.0</span>
       </div>
     </div>
 
-    ${NAV_ITEMS.map((item) => {
-      const isActive = state.activeTab === item.id;
-      const badge =
-        item.id === 'compare' && state.compareCodes.length
-          ? `<span class="nav-pill">${state.compareCodes.length}</span>`
-          : '';
-      return `
-        <button type="button" class="nav-item ${isActive ? 'active' : ''}" data-nav="${item.id}">
-          <span class="nav-ico">${item.icon}</span>
-          <span>${item.label}</span>
-          ${badge}
-        </button>
-      `;
-    }).join('')}
+    ${renderGroup('CORE', 'Overview')}
+    ${renderGroup('CENTERS', 'Six Intelligence Centers')}
+    ${renderGroup('SYSTEM', 'Studio & Privacy')}
 
-    <button type="button" class="sidebar-quiz-cta" data-open-quiz="1">
-      <span style="font-size:21px;">🧭</span>
-      <span>
-        4 题测适合我的国家
-        <span class="sub">出行 · 税务 · 气候 · 预算</span>
-      </span>
-    </button>
-
-    ${
-      deferredInstallPrompt
-        ? `<button type="button" class="btn btn-amber btn-sm" style="width:100%;margin-top:6px;" data-install-pwa="1">📲 安装到桌面 / 手机</button>`
-        : ''
-    }
+    ${deferredInstallPrompt ? `<button type="button" class="btn btn-amber btn-sm" style="width:100%;margin-top:6px;" data-install-pwa="1">📲 安装 PWA</button>` : ''}
 
     <div class="sidebar-footer">
-      <strong>独立数据包 v${esc(state.meta.version)}</strong>
-      50 国无边界地图 + 2,500 双边矩阵，独立缓存与命名空间。
-      <a class="sidebar-ext-link" href="${esc(ptPortalUrl)}" target="_blank" rel="noopener noreferrer">🦜 访问 Arara 葡语站 ↗</a>
+      <strong>分片数据包 v${esc(state.meta.version)}</strong>
+      199 区域索引 · 50 核验核心国 · 独立缓存前缀 <code>arara-passport-</code>
+      <a class="sidebar-ext-link" href="${esc(ptPortalUrl)}" target="_blank" rel="noopener noreferrer">🦜 独立外语站 portuguese-250 ↗</a>
     </div>
   `;
 }
@@ -339,24 +363,25 @@ function patchMobileNavAndHud() {
   if (hud) {
     const customW = isCustomWeights(state.weights, state.meta.defaultWeights);
     hud.innerHTML = `
-      <div class="mobile-hud-brand" data-nav="wall" role="button" tabindex="0">
-        <img src="./src/assets/arara/arara_logo_hd.png?v=${ASSET_VER}" alt="Arara" />
-        <span>Arara Passport</span>
+      <div class="mobile-hud-brand" data-nav="discover" role="button" tabindex="0">
+        <img src="./src/assets/arara/arara_logo_hd.png?v=${ASSET_VER}" alt="ARARA" />
+        <span>ARARA GLOBAL 2.0</span>
       </div>
       <div class="mobile-hud-actions">
-        <button type="button" class="pill pill-gold" data-open-quiz="1">🧭 测验</button>
         <button type="button" class="pill ${customW ? 'pill-amber' : 'pill-blue'}" data-open-weights-modal="1">🎚️ ${customW ? '自定义权重' : '权重'}</button>
+        <button type="button" class="pill pill-slate" data-open-more-menu="1">☰ 中心</button>
       </div>
     `;
   }
   if (nav) {
-    nav.innerHTML = NAV_ITEMS.map((item) => {
-      const isActive = state.activeTab === item.id;
+    const moreTabs = ['residency', 'business', 'risk', 'pass'];
+    nav.innerHTML = MOBILE_PRIMARY_TABS.map((item) => {
+      const isMore = item.id === '__more__';
+      const active = isMore ? moreTabs.includes(state.activeTab) : state.activeTab === item.id;
       return `
-        <button type="button" class="mb-tab ${isActive ? 'active' : ''}" data-nav="${item.id}">
+        <button type="button" class="mb-tab ${active ? 'active' : ''}" ${isMore ? 'data-open-more-menu="1"' : `data-nav="${item.id}"`}>
           <span class="mb-ico">${item.icon}</span>
-          <span>${item.short}</span>
-          ${item.id === 'compare' && state.compareCodes.length ? `<span class="mb-dot">${state.compareCodes.length}</span>` : ''}
+          <span>${item.label}</span>
         </button>
       `;
     }).join('');
@@ -368,17 +393,10 @@ function renderWeightSlidersHtml() {
   const labels = state.meta.weightLabels;
   const customW = isCustomWeights(state.weights, state.meta.defaultWeights);
   return `
-    ${
-      customW
-        ? `<div class="pill pill-amber" style="width:100%;justify-content:center;margin-bottom:8px;">✦ 当前已启用自定义权重</div>`
-        : ''
-    }
+    ${customW ? `<div class="pill pill-amber" style="width:100%;justify-content:center;margin-bottom:8px;">✦ 自定义权重生效中</div>` : ''}
     <div class="weight-preset-row">
       ${state.meta.weightPresets
-        .map(
-          (p) =>
-            `<button type="button" class="wp-btn" data-weight-preset="${esc(p.id)}">${p.emoji} ${esc(p.name)}</button>`
-        )
+        .map((p) => `<button type="button" class="wp-btn" data-weight-preset="${esc(p.id)}">${p.emoji} ${esc(p.name.split(' ')[0])}</button>`)
         .join('')}
     </div>
     ${Object.keys(labels)
@@ -387,84 +405,72 @@ function renderWeightSlidersHtml() {
         <div class="slider-item">
           <div class="slider-row">
             <span>${esc(labels[k].title)}</span>
-            <span class="mono" style="color:#0369A1;">${Math.round(norm[k] * 100)}%</span>
+            <span class="mono" style="color:#38BDF8;">${Math.round(norm[k] * 100)}%</span>
           </div>
           <input type="range" min="0" max="60" step="2" value="${state.weights[k]}" data-weight-slider="${k}" aria-label="${esc(labels[k].title)}权重" />
         </div>
       `
       )
       .join('')}
-    <div style="font-size:10.5px;font-weight:700;color:#94A3B8;line-height:1.45;margin-top:4px;">
-      仅供参考权重，不构成投资、移民或实盘建议。
-    </div>
   `;
 }
 
 function patchRightRail() {
-  const key = `${JSON.stringify(state.weights)}|${state.compareCodes.join(',')}|${state.fx.label}|${state.fxBase}`;
+  const key = `${JSON.stringify(state.weights)}|${state.compareCodes.join(',')}|${state.fx.label}`;
   if (memoKeys.rightRail === key) return;
   memoKeys.rightRail = key;
 
   const slot = document.getElementById('slot-right-rail');
   if (!slot) return;
-
   const customW = isCustomWeights(state.weights, state.meta.defaultWeights);
   const rates = state.fx.rates;
-  const quickPairs = [
-    { label: 'CNY / USD', val: formatFxRate(convertAmount(1, 'CNY', 'USD', rates)) },
-    { label: 'CNY / JPY', val: formatFxRate(convertAmount(1, 'CNY', 'JPY', rates)) },
-    { label: 'CNY / SGD', val: formatFxRate(convertAmount(1, 'CNY', 'SGD', rates)) },
-    { label: 'CNY / EUR', val: formatFxRate(convertAmount(1, 'CNY', 'EUR', rates)) },
-    { label: 'CNY / AED', val: formatFxRate(convertAmount(1, 'CNY', 'AED', rates)) },
-  ];
 
   slot.innerHTML = `
     <div class="rail-card">
       <div class="rail-head">
-        <h3>🎚️ 实时权重算分</h3>
-        <button type="button" class="pill ${customW ? 'pill-amber' : 'pill-slate'}" data-weight-preset="balanced" style="font-size:10.5px;">${customW ? '恢复默认' : '均衡'}</button>
+        <h3>🎚️ WOS 权重滑块</h3>
+        <button type="button" class="pill ${customW ? 'pill-amber' : 'pill-slate'}" data-weight-preset="balanced" style="font-size:10px;">${customW ? '恢复 28/20/24/14/14' : '默认'}</button>
       </div>
       ${renderWeightSlidersHtml()}
     </div>
 
     <div class="rail-card">
       <div class="rail-head">
-        <h3>⚖️ 对比槽 (${state.compareCodes.length}/3)</h3>
-        <button type="button" class="pill pill-blue" data-nav="compare" style="font-size:10.5px;">四维对比 →</button>
+        <h3>⚖️ 五维对比槽 (${state.compareCodes.length}/3)</h3>
+        <button type="button" class="pill pill-blue" data-discover-mode="compare" style="font-size:10px;">直达 →</button>
       </div>
       <div class="compare-dock-pills">
         ${state.compareCodes
           .map((c, idx) => {
-            const co = state.countriesMap[c];
+            const co = state.profilesMap[c];
             if (!co) return '';
             const locked = idx === 0 && c === 'CN';
             return `
-              <span class="dock-pill" style="${locked ? 'background:#EDF9E7;color:#166534;' : ''}">
+              <span class="dock-pill" style="${locked ? 'background:rgba(52,211,153,0.16);color:#34D399;' : ''}">
                 ${locked ? '🔒 ' : ''}${esc(co.nameZh)} (${esc(c)})
-                ${locked ? '' : `<button type="button" data-remove-compare="${esc(c)}" aria-label="移除 ${esc(co.nameZh)}">×</button>`}
+                ${locked ? '' : `<button type="button" data-remove-compare="${esc(c)}">×</button>`}
               </span>
             `;
           })
           .join('')}
       </div>
-      <button type="button" class="btn btn-primary btn-sm" style="width:100%;" data-nav="compare">打开四维 100 分对比台</button>
+      <button type="button" class="btn btn-primary btn-sm" style="width:100%;" data-discover-mode="compare">打开五维 100 分对比台</button>
     </div>
 
     <div class="rail-card">
       <div class="rail-head">
         <h3>💱 常用参考汇率</h3>
-        <span class="pill pill-amber" style="font-size:10px;">非实盘</span>
+        <span class="prov-badge prov-${esc(state.fx.provenance || 'ESTIMATED')}">${esc(state.fx.provenance || 'ESTIMATED')}</span>
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;">
-        ${quickPairs
-          .map(
-            (p) => `
-            <div class="fx-row">
-              <span style="color:#475569;">${p.label}</span>
-              <span class="fx-val">${p.val}</span>
-            </div>
-          `
-          )
+        ${[
+          ['CNY / USD', convertAmount(1, 'CNY', 'USD', rates)],
+          ['CNY / JPY', convertAmount(1, 'CNY', 'JPY', rates)],
+          ['CNY / SGD', convertAmount(1, 'CNY', 'SGD', rates)],
+          ['CNY / EUR', convertAmount(1, 'CNY', 'EUR', rates)],
+          ['CNY / AED', convertAmount(1, 'CNY', 'AED', rates)],
+        ]
+          .map(([lbl, v]) => `<div class="fx-row"><span>${lbl}</span><span class="fx-val">${formatFxRate(v)}</span></div>`)
           .join('')}
       </div>
     </div>
@@ -479,10 +485,13 @@ function patchMainStage() {
   const activeId = activeEl && activeEl.id ? activeEl.id : null;
   const selStart = activeEl && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
 
-  if (state.activeTab === 'wall') main.innerHTML = renderWallPage(state);
-  else if (state.activeTab === 'compare') main.innerHTML = renderComparePage(state);
-  else if (state.activeTab === 'combo') main.innerHTML = renderComboPage(state);
-  else if (state.activeTab === 'welcoming') main.innerHTML = renderWelcomingPage(state);
+  if (state.activeTab === 'discover') main.innerHTML = renderDiscoverPage(state);
+  else if (state.activeTab === 'passport') main.innerHTML = renderPassportPage(state);
+  else if (state.activeTab === 'residency') main.innerHTML = renderResidencyPage(state);
+  else if (state.activeTab === 'tax') main.innerHTML = renderTaxPage(state);
+  else if (state.activeTab === 'lifestyle') main.innerHTML = renderLifestylePage(state);
+  else if (state.activeTab === 'business') main.innerHTML = renderBusinessPage(state);
+  else if (state.activeTab === 'risk') main.innerHTML = renderRiskPage(state);
   else main.innerHTML = renderPassPage(state);
 
   if (activeId) {
@@ -505,12 +514,9 @@ function patchMainStage() {
   }
 }
 
-/* Isolated sub-patchers inside WallPage (ZERO full-page redraw!) */
 function patchWallMapOnly() {
   const mapSlot = document.getElementById('slot-wall-map');
-  if (mapSlot) {
-    mapSlot.innerHTML = renderWallMapInner(state);
-  }
+  if (mapSlot) mapSlot.innerHTML = renderWallMapInner(state);
 }
 
 function patchWallVisaAndGridOnly(animateRollup = true) {
@@ -530,17 +536,13 @@ function patchWallVisaAndGridOnly(animateRollup = true) {
       tweenNumber(numEl, prevCount, list.length, { duration: 480 });
     }
   }
-
   const hitEl = document.getElementById('wall-hit-count');
   if (hitEl) hitEl.textContent = String(list.length);
 
   const gridSlot = document.getElementById('slot-wall-grid');
-  if (gridSlot) {
-    gridSlot.innerHTML = renderWallGridInner(state, false);
-  }
+  if (gridSlot) gridSlot.innerHTML = renderWallGridInner(state, false);
 }
 
-/* Isolated GPU Slide-Over Country Drawer (Zero reload, Zero flash!) */
 function patchDrawer() {
   const layer = document.getElementById('slot-drawer');
   const panel = document.getElementById('slot-drawer-panel');
@@ -548,7 +550,7 @@ function patchDrawer() {
 
   const open = Boolean(state.drawerCountryCode && state.rankedMap[state.drawerCountryCode]);
   const key = open
-    ? `${state.drawerCountryCode}|${state.detailSubtab}|${state.detailVisaFilter}|${state.compareCodes.join(',')}|${state.bookmarks.join(',')}|${state.fxBase}|${state.fx.label}`
+    ? `${state.drawerCountryCode}|${state.detailSubtab}|${state.detailVisaFilter}|${state.compareCodes.join(',')}|${state.bookmarks.join(',')}|${state.fxBase}`
     : 'CLOSED';
 
   if (memoKeys.drawer === key) return;
@@ -566,174 +568,52 @@ function patchDrawer() {
 }
 
 function patchModal() {
-  const key = state.modal ? JSON.stringify(state.modal) + JSON.stringify(state.quizAnswers) + JSON.stringify(state.weights) : 'NONE';
+  const key = state.modal ? JSON.stringify(state.modal) + JSON.stringify(state.weights) : 'NONE';
   if (memoKeys.modal === key) return;
   memoKeys.modal = key;
-
   const slot = document.getElementById('slot-modal');
   if (!slot) return;
-  slot.innerHTML = renderActiveModalHtml();
-}
 
-function renderActiveModalHtml() {
-  if (!state.modal) return '';
-
-  if (state.modal.type === 'money') {
-    const c = state.countriesMap[state.modal.code];
-    if (!c) return '';
-    const mv = c.livingAndMoney.moneyVelocity;
-    const score = computeMoneyVelocity(c);
-    return `
-      <div class="modal-backdrop">
-        <div class="modal-sheet">
-          <div class="modal-head">
-            <h3>💸 ${esc(c.nameZh)} (${esc(c.code)}) · 赚钱速度三因子拆解</h3>
-            <button type="button" class="close-x" data-close-modal-btn="1" aria-label="关闭">×</button>
-          </div>
-          <div style="display:flex;align-items:center;gap:14px;background:#F3FBF4;border:2px solid #BBF7D0;border-radius:18px;padding:12px 14px;margin-bottom:14px;">
-            <img src="./src/assets/arara/arara_compare_hd.png?v=${ASSET_VER}" alt="Arara 搞钱评估" width="66" height="66" style="object-fit:contain;" />
-            <div>
-              <div style="font-size:12px;font-weight:800;color:#15803D;">三因子综合得分（非单一 GDP 口径）</div>
-              <div class="mono" style="font-size:28px;font-weight:900;color:#166534;">${score} <span style="font-size:14px;">/ 100</span></div>
-            </div>
-          </div>
-          <div class="card-soft" style="margin-bottom:8px;">
-            <strong style="font-size:13px;">① 税后可支配留存：${mv.afterTaxRetention} / 100（权重 38%）</strong>
-            <p style="margin:4px 0 0;font-size:12px;font-weight:700;color:#475569;">${esc(c.tax.system)} · 个人所得税边际 ${esc(c.tax.pitTop)}</p>
-          </div>
-          <div class="card-soft" style="margin-bottom:8px;">
-            <strong style="font-size:13px;">② 产业薪资弹性：${mv.industrySalaryElasticity} / 100（权重 34%）</strong>
-            <p style="margin:4px 0 0;font-size:12px;font-weight:700;color:#475569;">PPP 人均 $${c.economy.pppPerCapitaUsd.toLocaleString()} · 年增速 ${c.economy.gdpGrowthPct}%</p>
-          </div>
-          <div class="card-soft" style="margin-bottom:12px;">
-            <strong style="font-size:13px;">③ 跨境收款便利度：${mv.crossBorderPaymentEase} / 100（权重 28%）</strong>
-            <p style="margin:4px 0 0;font-size:12px;font-weight:700;color:#475569;">多币种账户、国际电汇与跨境结算顺畅度</p>
-          </div>
-          <div class="synergy-card synergy-green" style="margin-bottom:12px;">${esc(mv.note)}</div>
-          <button type="button" class="btn btn-primary" style="width:100%;" data-close-modal-btn="1">明白了</button>
-        </div>
-      </div>
-    `;
+  if (!state.modal) {
+    slot.innerHTML = '';
+    return;
   }
-
   if (state.modal.type === 'weights') {
-    return `
+    slot.innerHTML = `
       <div class="modal-backdrop">
         <div class="modal-sheet">
           <div class="modal-head">
-            <h3>🎚️ 自定义 5 维打分权重</h3>
+            <h3>🎚️ 自定义 WOS 五维权重</h3>
             <button type="button" class="close-x" data-close-modal-btn="1" aria-label="关闭">×</button>
           </div>
           ${renderWeightSlidersHtml()}
-          <button type="button" class="btn btn-primary" style="width:100%;margin-top:10px;" data-close-modal-btn="1">完成并应用权重</button>
+          <button type="button" class="btn btn-primary" style="width:100%;margin-top:10px;" data-close-modal-btn="1">完成</button>
         </div>
       </div>
     `;
+    return;
   }
-
-  if (state.modal.type === 'quiz') {
-    const answeredCount = Object.keys(state.quizAnswers || {}).length;
-    const isComplete = answeredCount >= QUIZ_QUESTIONS.length;
-    const matches = isComplete ? evaluateQuizMatches(state.quizAnswers, state.ranked) : [];
-    const recCodes = matches.map((m) => m.country.code);
-
-    return `
+  if (state.modal.type === 'more') {
+    slot.innerHTML = `
       <div class="modal-backdrop">
         <div class="modal-sheet">
           <div class="modal-head">
-            <h3>🧭 4 题身份与合法税务场景小测验</h3>
+            <h3>☰ 全部六大情报中心与系统工具</h3>
             <button type="button" class="close-x" data-close-modal-btn="1" aria-label="关闭">×</button>
           </div>
-          ${
-            !isComplete
-              ? `
-            <p style="margin:0 0 12px;font-size:12.5px;font-weight:700;color:#64748B;">点选下方 4 题偏好，Arara 为你匹配 Top 3 目标国并可一键带入对比台：</p>
-            ${QUIZ_QUESTIONS.map((q) => {
-              const chosen = state.quizAnswers[q.id];
-              return `
-                <div style="margin-bottom:12px;">
-                  <div style="font-size:13.5px;font-weight:900;margin-bottom:6px;color:#0F172A;">${esc(q.title)}</div>
-                  ${q.options
-                    .map(
-                      (opt) => `
-                      <button type="button" class="quiz-opt ${chosen === opt.id ? 'selected' : ''}" data-quiz-pick="${q.id}|${opt.id}">
-                        ${esc(opt.label)}
-                      </button>
-                    `
-                    )
-                    .join('')}
-                </div>
-              `;
-            }).join('')}
-          `
-              : `
-            <div style="display:flex;align-items:center;gap:12px;background:#EDF9E7;border:2px solid #BBF7D0;border-radius:18px;padding:12px;margin-bottom:12px;">
-              <img src="./src/assets/arara/arara_navigator_hd.png?v=${ASSET_VER}" alt="测验结果" width="64" height="64" style="object-fit:contain;" />
-              <div>
-                <strong style="font-size:15px;color:#166534;">你的 Arara 推荐 Top 3 出炉！</strong>
-                <div style="font-size:12px;font-weight:700;color:#15803D;">可直接一键拉入对比台（与默认中国 CN 横评）或生成结果海报。</div>
-              </div>
-            </div>
-            ${matches
-              .map(
-                (m, idx) => `
-                <div class="card-soft" style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                  <div>
-                    <strong style="font-size:14.5px;">#${idx + 1} ${esc(m.country.nameZh)} (${esc(m.country.code)}) · 契合度 ${m.matchScore}%</strong>
-                    <div style="font-size:12px;font-weight:700;color:#64748B;margin-top:2px;">
-                      四维 ${m.metrics.compare4D.total}/100 · 流动度 ${m.metrics.mobilityTotal} · 属地税制友好 ${m.metrics.sub.tax}
-                    </div>
-                  </div>
-                  <button type="button" class="btn btn-ghost btn-sm" data-open-drawer="${esc(m.country.code)}">看抽屉</button>
-                </div>
-              `
-              )
-              .join('')}
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-quiz-to-compare="${esc(recCodes.slice(0, 2).join(','))}">⚖️ 与中国 (CN) 同屏对比</button>
-              <button type="button" class="btn btn-blue btn-sm" data-quiz-to-poster="${esc(recCodes[0] || 'SG')}">🎨 生成结果分享卡</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-quiz-reset="1">重测</button>
-            </div>
-            <p style="margin:10px 0 0;font-size:11px;font-weight:700;color:#64748B;">${esc(state.meta.disclaimers.general)}</p>
-          `
-          }
-        </div>
-      </div>
-    `;
-  }
-
-  if (state.modal.type === 'lead') {
-    const shareUrl = buildShareUrl({
-      presetCodes: state.compareCodes,
-      mode: 'compare',
-      ref: state.refCode,
-      startapp: state.startAppParam,
-    });
-    return `
-      <div class="modal-backdrop">
-        <div class="modal-sheet">
-          <div class="modal-head">
-            <h3>🚀 导出我的 Arara 评估清单</h3>
-            <button type="button" class="close-x" data-close-modal-btn="1" aria-label="关闭">×</button>
-          </div>
-          <div class="card-soft mono" style="font-size:12px;line-height:1.65;margin-bottom:12px;word-break:break-all;">
-            昵称：${esc(state.userNickname)}<br/>
-            渠道码 ref：${esc(state.refCode)}<br/>
-            Mini App startapp：${esc(state.startAppParam || '未设置')}<br/>
-            对比台组合：${state.compareCodes.join(' vs ')}<br/>
-            叠加方案：${state.comboBase} + ${state.comboExtras.join(' + ')}<br/>
-            直达链接：${esc(shareUrl)}
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" style="flex:1;" data-copy-text="【Arara Passport 评估清单】昵称：${esc(state.userNickname)} | ref=${esc(state.refCode)} | 对比：${state.compareCodes.join(' vs ')} | 链接：${esc(shareUrl)}">📋 一键复制清单</button>
-            <button type="button" class="btn btn-ghost" data-close-modal-btn="1">关闭</button>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+            ${SIDEBAR_CENTERS.map(
+              (item) => `
+              <button type="button" class="btn ${state.activeTab === item.id ? 'btn-primary' : 'btn-ghost'}" style="justify-content:flex-start;" data-nav="${item.id}">
+                <span>${item.icon}</span><span>${item.label.split(' · ')[0]} · ${item.label.split(' · ')[1]}</span>
+              </button>
+            `
+            ).join('')}
           </div>
         </div>
       </div>
     `;
   }
-
-  return '';
 }
 
 function updateUrlQuery(paramsObj) {
@@ -752,33 +632,41 @@ function updateUrlQuery(paramsObj) {
 }
 
 function openCountryDrawer(code) {
-  if (!state.countriesMap[code]) return;
+  if (!state.profilesMap[code]) return;
   state.drawerCountryCode = code;
   state.detailSubtab = 'visa';
   state.detailVisaFilter = 'ALL';
-  updateUrlQuery({
-    tab: state.activeTab === 'wall' ? null : state.activeTab,
-    country: code.toLowerCase(),
-  });
-  // Surgical update ONLY: slide open drawer + highlight map selection! Zero full-page redraw!
+  updateUrlQuery({ tab: state.activeTab, country: code.toLowerCase() });
   patchDrawer();
-  if (state.activeTab === 'wall') patchWallMapOnly();
+  if (state.activeTab === 'discover' && state.discoverMode === 'explore') patchWallMapOnly();
 }
 
 function closeCountryDrawer() {
   if (!state.drawerCountryCode) return;
   state.drawerCountryCode = null;
-  updateUrlQuery({ tab: state.activeTab === 'wall' ? null : state.activeTab });
+  updateUrlQuery({ tab: state.activeTab });
   patchDrawer();
-  if (state.activeTab === 'wall') patchWallMapOnly();
+  if (state.activeTab === 'discover' && state.discoverMode === 'explore') patchWallMapOnly();
+}
+
+function switchTab(nextTab) {
+  state.activeTab = nextTab;
+  state.modal = null;
+  state.drawerCountryCode = null;
+  updateUrlQuery({ tab: nextTab });
+  patchModal();
+  patchSidebar();
+  patchMobileNavAndHud();
+  patchDrawer();
+  patchMainStage();
+  ensureShardForTab(nextTab);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function bindGlobalEvents() {
-  // Prevent any accidental form submit or anchor jump reload
   document.addEventListener('submit', (e) => e.preventDefault());
 
   document.addEventListener('click', async (e) => {
-    // Direct backdrop click closes modal
     if (state?.modal && e.target && e.target.classList && e.target.classList.contains('modal-backdrop')) {
       state.modal = null;
       patchModal();
@@ -786,11 +674,9 @@ function bindGlobalEvents() {
     }
 
     const target = e.target.closest(
-      '[data-nav], [data-open-drawer], [data-map-select], [data-close-drawer], [data-map-anchor], [data-visa-step], [data-fx-base], [data-fx-swap], [data-set-fx-target], [data-refresh-fx], [data-toggle-compare], [data-remove-compare], [data-wall-cover], [data-wall-region], [data-wall-bloc], [data-reset-wall-filters], [data-detail-subtab], [data-detail-visa-filter], [data-toggle-bookmark], [data-combo-with], [data-poster-country], [data-copy-country-link], [data-toggle-compare-diff], [data-save-current-compare], [data-poster-compare], [data-copy-compare-link], [data-remove-combo-extra], [data-apply-combo-preset], [data-save-current-combo], [data-poster-combo], [data-copy-combo-link], [data-welcome-focus], [data-welcome-region], [data-poster-mode], [data-download-poster], [data-copy-text], [data-load-saved-combo], [data-delete-saved-combo], [data-weight-preset], [data-open-money-modal], [data-open-weights-modal], [data-open-quiz], [data-quiz-pick], [data-quiz-reset], [data-quiz-to-compare], [data-quiz-to-poster], [data-open-lead-modal], [data-close-modal-btn], [data-install-pwa]'
+      '[data-nav], [data-discover-mode], [data-score-view], [data-passport-sub], [data-atlas-status], [data-open-drawer], [data-map-select], [data-close-drawer], [data-map-anchor], [data-visa-step], [data-fx-base], [data-fx-swap], [data-set-fx-target], [data-refresh-fx], [data-toggle-compare], [data-remove-compare], [data-wall-cover], [data-wall-region], [data-wall-bloc], [data-reset-wall-filters], [data-detail-subtab], [data-detail-visa-filter], [data-toggle-bookmark], [data-combo-add], [data-combo-remove], [data-combo-preset], [data-poster-country], [data-toggle-compare-diff], [data-save-current-compare], [data-poster-compare], [data-copy-compare-link], [data-save-current-combo], [data-poster-combo], [data-copy-combo-link], [data-welcome-focus], [data-res-cat], [data-res-select], [data-tax-cmp-remove], [data-city-remove], [data-city-toggle], [data-biz-ind], [data-biz-remove], [data-poster-mode], [data-download-poster], [data-copy-text], [data-load-saved-combo], [data-delete-saved-combo], [data-clear-local-data], [data-weight-preset], [data-open-weights-modal], [data-open-more-menu], [data-close-modal-btn], [data-install-pwa]'
     );
     if (!target) return;
-
-    // Never allow accidental anchor navigation if element is not external link
     if (target.tagName === 'A' && !target.hasAttribute('target')) e.preventDefault();
 
     if (target.dataset.closeModalBtn) {
@@ -798,406 +684,299 @@ function bindGlobalEvents() {
       patchModal();
       return;
     }
-
     if (target.dataset.closeDrawer) {
       closeCountryDrawer();
       return;
     }
-
     if (target.dataset.nav) {
-      const nextTab = target.dataset.nav;
-      state.drawerCountryCode = null;
-      state.activeTab = nextTab;
-      updateUrlQuery({ tab: nextTab === 'wall' ? null : nextTab });
+      switchTab(target.dataset.nav);
+      return;
+    }
+    if (target.dataset.discoverMode) {
+      state.activeTab = 'discover';
+      state.discoverMode = target.dataset.discoverMode;
       patchSidebar();
       patchMobileNavAndHud();
-      patchDrawer();
       patchMainStage();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-
+    if (target.dataset.scoreView) {
+      state.globalScoreView = target.dataset.scoreView;
+      patchMainStage();
+      return;
+    }
+    if (target.dataset.passportSub) {
+      state.passportSubtab = target.dataset.passportSub;
+      patchMainStage();
+      return;
+    }
+    if (target.dataset.atlasStatus) {
+      state.atlasFilter.status = target.dataset.atlasStatus;
+      patchMainStage();
+      return;
+    }
     if (target.dataset.openDrawer || target.dataset.mapSelect) {
-      const code = target.dataset.openDrawer || target.dataset.mapSelect;
-      if (state.modal && state.modal.type === 'quiz') {
-        state.modal = null;
-        patchModal();
-      }
-      openCountryDrawer(code);
+      openCountryDrawer(target.dataset.openDrawer || target.dataset.mapSelect);
       return;
     }
-
     if (target.dataset.mapAnchor) {
       const code = target.dataset.mapAnchor;
-      if (state.countriesMap[code]) {
+      if (state.profilesMap[code]) {
         state.mapAnchorCode = code;
-        if (state.activeTab === 'wall') {
-          patchMainStage();
-        } else {
-          state.activeTab = 'wall';
-          patchSidebar();
-          patchMobileNavAndHud();
-          patchMainStage();
-        }
-        showToast(`无边界地图已切换为「${state.countriesMap[code].nameZh}」护照视角`);
+        state.activeTab = 'discover';
+        state.discoverMode = 'explore';
+        patchSidebar();
+        patchMobileNavAndHud();
+        patchMainStage();
+        showToast(`无边界地图已切至 ${state.profilesMap[code].nameZh} 视角`);
       }
       return;
     }
-
-    // Pure Click-Only Visa Step Bar (ZERO drag, ZERO range, ZERO full-page flash!)
     if (target.dataset.visaStep !== undefined) {
-      const stepVal = Number(target.dataset.visaStep);
-      state.wallFilter.minMobility = stepVal;
+      state.wallFilter.minMobility = Number(target.dataset.visaStep);
       patchWallVisaAndGridOnly(true);
       return;
     }
-
-    // Top FX Bar Controls
     if (target.dataset.fxBase) {
       const nextBase = target.dataset.fxBase;
-      if (nextBase === state.fxTarget) {
-        state.fxTarget = state.fxBase;
-      }
+      if (nextBase === state.fxTarget) state.fxTarget = state.fxBase;
       state.fxBase = nextBase;
       persistNow();
       patchFxTopBar(true);
       patchRightRail();
-      if (state.activeTab === 'compare') patchMainStage();
+      if (state.activeTab === 'discover' || state.activeTab === 'lifestyle') patchMainStage();
       if (state.drawerCountryCode && state.detailSubtab === 'fx') patchDrawer();
       return;
     }
-
     if (target.dataset.fxSwap) {
       if (['CNY', 'USD', 'EUR'].includes(state.fxTarget)) {
         const tmp = state.fxBase;
         state.fxBase = state.fxTarget;
         state.fxTarget = tmp;
       } else {
-        // Flip base to USD if target is non-base, or show reverse toast
-        const prevTarget = state.fxTarget;
         state.fxTarget = state.fxBase;
-        showToast(`当前基准仅支持 CNY/USD/EUR，已切换目标为 ${state.fxTarget}（原 ${prevTarget}）`);
       }
       persistNow();
       patchFxTopBar(true);
-      if (state.activeTab === 'compare') patchMainStage();
+      if (state.activeTab === 'discover') patchMainStage();
       return;
     }
-
     if (target.dataset.setFxTarget) {
       const cur = target.dataset.setFxTarget;
       if (state.fx.rates[cur]) {
         state.fxTarget = cur;
         persistNow();
         patchFxTopBar(true);
-        showToast(`置顶换汇目标已设为 ${cur}（参考报价）`);
+        showToast(`置顶换汇目标已设为 ${cur}`);
       }
       return;
     }
-
     if (target.dataset.refreshFx) {
-      showToast('正在刷新参考汇率…');
       const fxResult = await loadFxRates(state.fxFallback, { forceRefresh: true });
       state.fx = fxResult;
       patchFxTopBar(true);
       patchRightRail();
-      if (state.activeTab === 'compare') patchMainStage();
-      showToast(fxResult.isFallback ? '当前离线：已使用本地静态快照兜底' : '参考汇率已更新并缓存 12 小时');
+      if (state.activeTab === 'discover' || state.activeTab === 'lifestyle') patchMainStage();
+      showToast(fxResult.isFallback ? '已回退本地静态汇率快照' : '参考汇率已刷新（12h 缓存）');
       return;
     }
-
     if (target.dataset.toggleCompare) {
       const code = target.dataset.toggleCompare;
       if (state.compareCodes.includes(code)) {
         if (code === 'CN' && state.compareCodes[0] === 'CN') {
-          showToast('中国 (CN) 为默认基准槽位 1，可在对比台添加其他 2 国同屏比较');
+          showToast('中国 (CN) 为槽位 1 默认基准，请在对比台增选其他国家');
           return;
         }
         state.compareCodes = state.compareCodes.filter((c) => c !== code);
-        showToast(`已从对比台移除 ${state.countriesMap[code]?.nameZh || code}`);
       } else {
         if (state.compareCodes.length >= 3) {
-          showToast('对比台最多支持 3 国同屏对比，请先移出一个空位');
+          showToast('五维对比台最多支持 3 国同屏');
           return;
         }
         state.compareCodes = [...state.compareCodes, code];
-        showToast(`已加入四维对比台：${state.countriesMap[code]?.nameZh || code} (${state.compareCodes.length}/3)`);
       }
       persistNow();
       patchSidebar();
-      patchMobileNavAndHud();
       patchRightRail();
-      if (state.activeTab === 'wall') patchWallGridOnlyLight();
-      else if (state.activeTab === 'compare') patchMainStage();
+      if (state.activeTab === 'discover') patchMainStage();
       if (state.drawerCountryCode) patchDrawer();
       return;
     }
-
     if (target.dataset.removeCompare) {
       const code = target.dataset.removeCompare;
       if (code === 'CN' && state.compareCodes[0] === 'CN') return;
       state.compareCodes = state.compareCodes.filter((c) => c !== code);
       persistNow();
       patchSidebar();
-      patchMobileNavAndHud();
       patchRightRail();
-      if (state.activeTab === 'compare') patchMainStage();
-      else if (state.activeTab === 'wall') patchWallGridOnlyLight();
+      if (state.activeTab === 'discover') patchMainStage();
       return;
     }
-
-    if (target.dataset.wallCover) {
-      state.wallFilter.cover = target.dataset.wallCover;
-      patchMainStage();
-      return;
-    }
-    if (target.dataset.wallRegion) {
-      state.wallFilter.region = target.dataset.wallRegion;
-      patchMainStage();
-      return;
-    }
-    if (target.dataset.wallBloc) {
-      state.wallFilter.bloc = target.dataset.wallBloc;
-      patchMainStage();
-      return;
-    }
+    if (target.dataset.wallCover) { state.wallFilter.cover = target.dataset.wallCover; patchMainStage(); return; }
+    if (target.dataset.wallRegion) { state.wallFilter.region = target.dataset.wallRegion; patchMainStage(); return; }
+    if (target.dataset.wallBloc) { state.wallFilter.bloc = target.dataset.wallBloc; patchMainStage(); return; }
     if (target.dataset.resetWallFilters) {
       state.wallFilter = { search: '', cover: 'all', region: 'all', bloc: 'all', minMobility: 0, sort: 'overall' };
       patchMainStage();
       return;
     }
-
-    if (target.dataset.detailSubtab) {
-      state.detailSubtab = target.dataset.detailSubtab;
-      patchDrawer();
-      return;
-    }
-    if (target.dataset.detailVisaFilter) {
-      state.detailVisaFilter = target.dataset.detailVisaFilter;
-      patchDrawer();
-      return;
-    }
-
+    if (target.dataset.detailSubtab) { state.detailSubtab = target.dataset.detailSubtab; patchDrawer(); return; }
+    if (target.dataset.detailVisaFilter) { state.detailVisaFilter = target.dataset.detailVisaFilter; patchDrawer(); return; }
     if (target.dataset.toggleBookmark) {
-      const code = target.dataset.toggleBookmark;
-      if (state.bookmarks.includes(code)) {
-        state.bookmarks = state.bookmarks.filter((c) => c !== code);
-        showToast('已取消收藏');
-      } else {
-        state.bookmarks = [code, ...state.bookmarks];
-        showToast(`已收藏 ${state.countriesMap[code]?.nameZh || code}`);
-      }
+      const c = target.dataset.toggleBookmark;
+      state.bookmarks = state.bookmarks.includes(c) ? state.bookmarks.filter((x) => x !== c) : [c, ...state.bookmarks];
       persistNow();
       patchDrawer();
       if (state.activeTab === 'pass') patchMainStage();
       return;
     }
-
-    if (target.dataset.comboWith) {
-      const code = target.dataset.comboWith;
-      state.comboBase = code;
-      state.comboExtras = state.comboExtras.filter((c) => c !== code);
-      if (state.comboExtras.length === 0) state.comboExtras = [code === 'SG' ? 'AE' : 'SG'];
-      state.drawerCountryCode = null;
-      state.activeTab = 'combo';
-      persistNow();
-      updateUrlQuery({ tab: 'combo' });
-      patchSidebar();
-      patchMobileNavAndHud();
-      patchDrawer();
-      patchMainStage();
-      return;
-    }
-
-    if (target.dataset.posterCountry) {
-      state.posterConfig = { mode: 'single', singleCode: target.dataset.posterCountry };
-      state.drawerCountryCode = null;
-      state.activeTab = 'pass';
-      patchSidebar();
-      patchMobileNavAndHud();
-      patchDrawer();
-      patchMainStage();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (target.dataset.copyCountryLink) {
-      const link = buildShareUrl({
-        country: target.dataset.copyCountryLink,
-        ref: state.refCode,
-        startapp: state.startAppParam,
-      });
-      await copyToClipboard(link);
-      showToast('已复制国家直达链接（含 ref 参数）');
-      return;
-    }
-
-    if (target.dataset.toggleCompareDiff) {
-      state.compareFilter.diffOnly = !state.compareFilter.diffOnly;
-      patchMainStage();
-      return;
-    }
-
-    if (target.dataset.saveCurrentCompare) {
-      const names = state.compareCodes.map((c) => state.countriesMap[c]?.nameZh || c).join(' vs ');
-      const entry = {
-        id: `cmp_${Date.now()}`,
-        title: `四维对比：${names}`,
-        type: 'compare',
-        codes: [...state.compareCodes],
-        createdAt: new Date().toISOString().slice(0, 10),
-      };
-      state.savedCombos = [entry, ...state.savedCombos].slice(0, 12);
-      persistNow();
-      showToast('已保存到「档案与海报」');
-      return;
-    }
-
-    if (target.dataset.posterCompare) {
-      state.posterConfig.mode = 'compare';
-      state.activeTab = 'pass';
-      patchSidebar();
-      patchMobileNavAndHud();
-      patchMainStage();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (target.dataset.copyCompareLink) {
-      const link = buildShareUrl({
-        presetCodes: state.compareCodes,
-        mode: 'compare',
-        ref: state.refCode,
-        startapp: state.startAppParam,
-      });
-      await copyToClipboard(link);
-      showToast('已复制四维对比台直达链接 ✓');
-      return;
-    }
-
-    if (target.dataset.removeComboExtra) {
-      state.comboExtras = state.comboExtras.filter((c) => c !== target.dataset.removeComboExtra);
-      persistNow();
-      patchMainStage();
-      return;
-    }
-
-    if (target.dataset.applyComboPreset) {
-      const [base, exStr] = target.dataset.applyComboPreset.split('|');
-      state.comboBase = base;
-      state.comboExtras = (exStr || '').split(',').filter((c) => c && c !== base && state.countriesMap[c]);
-      persistNow();
-      patchMainStage();
-      return;
-    }
-
-    if (target.dataset.saveCurrentCombo) {
-      const all = [state.comboBase, ...state.comboExtras];
-      const names = all.map((c) => state.countriesMap[c]?.nameZh || c).join(' + ');
-      const entry = {
-        id: `combo_${Date.now()}`,
-        title: `叠加方案：${names}`,
-        type: 'combo',
-        base: state.comboBase,
-        codes: all,
-        createdAt: new Date().toISOString().slice(0, 10),
-      };
-      state.savedCombos = [entry, ...state.savedCombos].slice(0, 12);
-      persistNow();
-      showToast('叠加方案已存入档案');
-      return;
-    }
-
-    if (target.dataset.posterCombo) {
-      state.posterConfig.mode = 'combo';
-      state.activeTab = 'pass';
-      patchSidebar();
-      patchMobileNavAndHud();
-      patchMainStage();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (target.dataset.copyComboLink) {
-      const link = buildShareUrl({
-        presetCodes: [state.comboBase, ...state.comboExtras],
-        mode: 'combo',
-        ref: state.refCode,
-        startapp: state.startAppParam,
-      });
-      await copyToClipboard(link);
-      showToast('已复制叠加模拟链接 ✓');
-      return;
-    }
-
-    if (target.dataset.welcomeFocus) {
-      state.welcomingFocusCode = target.dataset.welcomeFocus;
-      patchMainStage();
-      return;
-    }
-    if (target.dataset.welcomeRegion) {
-      state.welcomingRegion = target.dataset.welcomeRegion;
-      patchMainStage();
-      return;
-    }
-
-    if (target.dataset.posterMode) {
-      state.posterConfig.mode = target.dataset.posterMode;
-      patchMainStage();
-      return;
-    }
-
-    if (target.dataset.downloadPoster) {
-      const canvas = document.getElementById('arara-poster-canvas');
-      if (canvas) {
-        const a = document.createElement('a');
-        const slug =
-          state.posterConfig.mode === 'single'
-            ? state.posterConfig.singleCode
-            : state.posterConfig.mode === 'compare'
-            ? state.compareCodes.join('-vs-')
-            : [state.comboBase, ...state.comboExtras].join('-plus-');
-        a.download = `arara-passport-${slug.toLowerCase()}.png`;
-        a.href = canvas.toDataURL('image/png');
-        a.click();
-        showToast('高清 900×1350 手账雷达海报已下载 🎉');
-      }
-      return;
-    }
-
-    if (target.dataset.copyText) {
-      await copyToClipboard(target.dataset.copyText);
-      showToast('已复制到剪贴板 ✓');
-      return;
-    }
-
-    if (target.dataset.loadSavedCombo) {
-      const found = state.savedCombos.find((x) => x.id === target.dataset.loadSavedCombo);
-      if (found) {
-        if (found.type === 'combo') {
-          state.comboBase = found.base || found.codes[0];
-          state.comboExtras = found.codes.slice(1, 3);
-          state.activeTab = 'combo';
-        } else {
-          state.compareCodes = found.codes.slice(0, 3);
-          state.activeTab = 'compare';
-        }
+    if (target.dataset.comboAdd) {
+      const c = target.dataset.comboAdd;
+      if (!state.comboCodes.includes(c) && state.comboCodes.length < 5) {
+        state.comboCodes = [...state.comboCodes, c];
         persistNow();
-        patchSidebar();
-        patchMobileNavAndHud();
-        patchRightRail();
+      }
+      state.passportSubtab = 'optimizer';
+      switchTab('passport');
+      return;
+    }
+    if (target.dataset.comboRemove) {
+      if (state.comboCodes.length > 1) {
+        state.comboCodes = state.comboCodes.filter((x) => x !== target.dataset.comboRemove);
+        persistNow();
         patchMainStage();
       }
       return;
     }
-
+    if (target.dataset.comboPreset) {
+      state.comboCodes = target.dataset.comboPreset.split(',').filter((c) => state.profilesMap[c]).slice(0, 5);
+      persistNow();
+      patchMainStage();
+      return;
+    }
+    if (target.dataset.posterCountry) {
+      state.posterConfig = { mode: 'single', singleCode: target.dataset.posterCountry };
+      switchTab('pass');
+      return;
+    }
+    if (target.dataset.toggleCompareDiff) { state.compareFilter.diffOnly = !state.compareFilter.diffOnly; patchMainStage(); return; }
+    if (target.dataset.saveCurrentCompare) {
+      const names = state.compareCodes.map((c) => state.profilesMap[c]?.nameZh || c).join(' vs ');
+      state.savedCombos = [{ id: `cmp_${Date.now()}`, title: `五维对比：${names}`, type: 'compare', codes: [...state.compareCodes], createdAt: '2026-12-25' }, ...state.savedCombos].slice(0, 12);
+      persistNow();
+      showToast('已保存五维对比组合');
+      return;
+    }
+    if (target.dataset.posterCompare) { state.posterConfig.mode = 'compare'; switchTab('pass'); return; }
+    if (target.dataset.copyCompareLink) {
+      await copyToClipboard(buildShareUrl({ presetCodes: state.compareCodes, mode: 'compare', ref: state.refCode, startapp: state.startAppParam }));
+      showToast('已复制五维对比直达链接 ✓');
+      return;
+    }
+    if (target.dataset.saveCurrentCombo) {
+      const names = state.comboCodes.map((c) => state.profilesMap[c]?.nameZh || c).join(' + ');
+      state.savedCombos = [{ id: `combo_${Date.now()}`, title: `多护照组合：${names}`, type: 'combo', codes: [...state.comboCodes], createdAt: '2026-12-25' }, ...state.savedCombos].slice(0, 12);
+      persistNow();
+      showToast('已保存护照组合');
+      return;
+    }
+    if (target.dataset.posterCombo) { state.posterConfig.mode = 'combo'; switchTab('pass'); return; }
+    if (target.dataset.copyComboLink) {
+      await copyToClipboard(buildShareUrl({ presetCodes: state.comboCodes, mode: 'combo', ref: state.refCode, startapp: state.startAppParam }));
+      showToast('已复制护照组合链接 ✓');
+      return;
+    }
+    if (target.dataset.welcomeFocus) { state.welcomingFocusCode = target.dataset.welcomeFocus; patchMainStage(); return; }
+    if (target.dataset.resCat) { state.residencyFilter.category = target.dataset.resCat; patchMainStage(); return; }
+    if (target.dataset.resSelect) { state.residencySelectedId = target.dataset.resSelect; patchMainStage(); return; }
+    if (target.dataset.taxCmpRemove) {
+      if (state.taxCompareCodes.length > 2) {
+        state.taxCompareCodes = state.taxCompareCodes.filter((c) => c !== target.dataset.taxCmpRemove);
+        persistNow();
+        patchMainStage();
+      }
+      return;
+    }
+    if (target.dataset.cityRemove) {
+      if (state.lifestyleCityIds.length > 2) {
+        state.lifestyleCityIds = state.lifestyleCityIds.filter((id) => id !== target.dataset.cityRemove);
+        persistNow();
+        patchMainStage();
+      }
+      return;
+    }
+    if (target.dataset.cityToggle) {
+      const id = target.dataset.cityToggle;
+      if (state.lifestyleCityIds.includes(id)) {
+        if (state.lifestyleCityIds.length > 2) state.lifestyleCityIds = state.lifestyleCityIds.filter((x) => x !== id);
+      } else if (state.lifestyleCityIds.length < 5) {
+        state.lifestyleCityIds = [...state.lifestyleCityIds, id];
+      } else {
+        showToast('最多支持 5 城并排对比');
+        return;
+      }
+      persistNow();
+      patchMainStage();
+      return;
+    }
+    if (target.dataset.bizInd) { state.businessIndustryId = target.dataset.bizInd; patchMainStage(); return; }
+    if (target.dataset.bizRemove) {
+      if (state.businessCompareCodes.length > 2) {
+        state.businessCompareCodes = state.businessCompareCodes.filter((c) => c !== target.dataset.bizRemove);
+        persistNow();
+        patchMainStage();
+      }
+      return;
+    }
+    if (target.dataset.posterMode) { state.posterConfig.mode = target.dataset.posterMode; patchMainStage(); return; }
+    if (target.dataset.downloadPoster) {
+      const canvas = document.getElementById('arara-poster-canvas');
+      if (canvas) {
+        const a = document.createElement('a');
+        a.download = `arara-global-${state.posterConfig.mode}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast('高清 900×1350 雷达战报海报已下载');
+      }
+      return;
+    }
+    if (target.dataset.copyText) { await copyToClipboard(target.dataset.copyText); showToast('已复制 ✓'); return; }
+    if (target.dataset.loadSavedCombo) {
+      const found = state.savedCombos.find((x) => x.id === target.dataset.loadSavedCombo);
+      if (found) {
+        if (found.type === 'combo') {
+          state.comboCodes = found.codes.slice(0, 5);
+          state.passportSubtab = 'optimizer';
+          switchTab('passport');
+        } else {
+          state.compareCodes = found.codes.slice(0, 3);
+          state.discoverMode = 'compare';
+          switchTab('discover');
+        }
+        persistNow();
+      }
+      return;
+    }
     if (target.dataset.deleteSavedCombo) {
       state.savedCombos = state.savedCombos.filter((x) => x.id !== target.dataset.deleteSavedCombo);
       persistNow();
       patchMainStage();
       return;
     }
-
+    if (target.dataset.clearLocalData) {
+      const removed = clearAllAraraPassportLocalData();
+      state.weights = { ...state.meta.defaultWeights };
+      state.compareCodes = ['CN'];
+      state.comboCodes = ['CN', 'SG'];
+      state.bookmarks = ['CN'];
+      recomputeRankings();
+      memoKeys.fxTopBar = '';
+      memoKeys.sidebar = '';
+      memoKeys.rightRail = '';
+      patchAllSlots();
+      showToast(`已清除 ${removed} 项 arara_passport_* 本机存储数据（不影响外语站）`);
+      return;
+    }
     if (target.dataset.weightPreset) {
       const p = state.meta.weightPresets.find((x) => x.id === target.dataset.weightPreset);
       if (p) {
@@ -1207,68 +986,12 @@ function bindGlobalEvents() {
         patchRightRail();
         patchMobileNavAndHud();
         if (state.modal && state.modal.type === 'weights') patchModal();
-        if (state.activeTab === 'wall') patchWallVisaAndGridOnly(false);
-        else patchMainStage();
-        showToast(`已切换「${p.name}」权重`);
+        patchMainStage();
       }
       return;
     }
-
-    if (target.dataset.openMoneyModal) {
-      state.modal = { type: 'money', code: target.dataset.openMoneyModal };
-      patchModal();
-      return;
-    }
-    if (target.dataset.openWeightsModal) {
-      state.modal = { type: 'weights' };
-      patchModal();
-      return;
-    }
-    if (target.dataset.openQuiz) {
-      state.modal = { type: 'quiz' };
-      patchModal();
-      return;
-    }
-    if (target.dataset.quizPick) {
-      const [qid, oid] = target.dataset.quizPick.split('|');
-      state.quizAnswers = { ...state.quizAnswers, [qid]: oid };
-      patchModal();
-      return;
-    }
-    if (target.dataset.quizReset) {
-      state.quizAnswers = {};
-      patchModal();
-      return;
-    }
-    if (target.dataset.quizToCompare) {
-      const rec = target.dataset.quizToCompare.split(',').filter((c) => c && c !== 'CN' && state.countriesMap[c]).slice(0, 2);
-      state.compareCodes = ['CN', ...rec];
-      state.modal = null;
-      state.activeTab = 'compare';
-      persistNow();
-      patchModal();
-      patchSidebar();
-      patchMobileNavAndHud();
-      patchRightRail();
-      patchMainStage();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    if (target.dataset.quizToPoster) {
-      state.posterConfig = { mode: 'single', singleCode: target.dataset.quizToPoster };
-      state.modal = null;
-      state.activeTab = 'pass';
-      patchModal();
-      patchSidebar();
-      patchMobileNavAndHud();
-      patchMainStage();
-      return;
-    }
-    if (target.dataset.openLeadModal) {
-      state.modal = { type: 'lead' };
-      patchModal();
-      return;
-    }
+    if (target.dataset.openWeightsModal) { state.modal = { type: 'weights' }; patchModal(); return; }
+    if (target.dataset.openMoreMenu) { state.modal = { type: 'more' }; patchModal(); return; }
     if (target.dataset.installPwa && deferredInstallPrompt) {
       deferredInstallPrompt.prompt();
       await deferredInstallPrompt.userChoice;
@@ -1279,131 +1002,116 @@ function bindGlobalEvents() {
 
   document.addEventListener('input', (e) => {
     const el = e.target;
-    if (el.id === 'fx-topbar-amount') {
-      state.fxAmount = Math.max(0, Number(el.value) || 0);
-      persistNow();
-      patchFxTopBar(false);
+    if (el.id === 'fx-topbar-amount') { state.fxAmount = Math.max(0, Number(el.value) || 0); persistNow(); patchFxTopBar(false); return; }
+    if (el.id === 'wall-search-input') { state.wallFilter.search = el.value; patchWallVisaAndGridOnly(false); return; }
+    if (el.id === 'compare-dest-search') { state.compareFilter.search = el.value; patchMainStage(); return; }
+    if (el.id === 'atlas199-search') { state.atlasFilter.search = el.value; patchMainStage(); return; }
+    if (el.id === 'residency-search') { state.residencyFilter.search = el.value; patchMainStage(); return; }
+    if (el.id === 'res-family-input') {
+      state.residencyFamily = Math.max(1, Math.min(8, Number(el.value) || 1));
+      const out = document.getElementById('residency-plan-output');
+      if (out) out.innerHTML = renderResidencyPlanOutput(state);
       return;
     }
-    if (el.id === 'wall-search-input') {
-      state.wallFilter.search = el.value;
-      patchWallVisaAndGridOnly(false);
+    if (el.id === 'tax-days-cur' || el.id === 'tax-days-p1' || el.id === 'tax-days-p2' || el.id === 'tax-consec-yrs' || el.id === 'tax-uk-ties') {
+      if (el.id === 'tax-days-cur') state.taxCalc.daysCurrentYear = Number(el.value) || 0;
+      else if (el.id === 'tax-days-p1') state.taxCalc.daysPrevYear = Number(el.value) || 0;
+      else if (el.id === 'tax-days-p2') state.taxCalc.daysTwoYearsAgo = Number(el.value) || 0;
+      else if (el.id === 'tax-consec-yrs') state.taxCalc.consecutiveResidenceYears = Number(el.value) || 0;
+      else if (el.id === 'tax-uk-ties') state.taxCalc.ukTiesCount = Number(el.value) || 0;
+      const out = document.getElementById('tax-result-panel');
+      if (out) out.innerHTML = renderTaxResultInner(state);
       return;
     }
-    if (el.id === 'compare-dest-search') {
-      state.compareFilter.search = el.value;
-      patchMainStage();
-      return;
-    }
-    if (el.id === 'poster-nickname') {
-      state.userNickname = el.value;
-      persistNow();
-      const canvas = document.getElementById('arara-poster-canvas');
-      if (canvas) renderPosterToCanvas(canvas, state);
-      return;
-    }
-    if (el.id === 'poster-ref') {
-      state.refCode = el.value.replace(/[^a-zA-Z0-9_-]/g, '');
-      persistNow();
-      const canvas = document.getElementById('arara-poster-canvas');
-      if (canvas) renderPosterToCanvas(canvas, state);
-      return;
-    }
-    if (el.id === 'poster-startapp') {
-      state.startAppParam = el.value.replace(/[^a-zA-Z0-9_-]/g, '');
-      persistNow();
-      const canvas = document.getElementById('arara-poster-canvas');
-      if (canvas) renderPosterToCanvas(canvas, state);
-      return;
-    }
+    if (el.id === 'poster-nickname') { state.userNickname = el.value; persistNow(); const c = document.getElementById('arara-poster-canvas'); if (c) renderPosterToCanvas(c, state); return; }
+    if (el.id === 'poster-ref') { state.refCode = el.value.replace(/[^a-zA-Z0-9_-]/g, ''); persistNow(); const c = document.getElementById('arara-poster-canvas'); if (c) renderPosterToCanvas(c, state); return; }
+    if (el.id === 'poster-startapp') { state.startAppParam = el.value.replace(/[^a-zA-Z0-9_-]/g, ''); persistNow(); const c = document.getElementById('arara-poster-canvas'); if (c) renderPosterToCanvas(c, state); return; }
     if (el.dataset.weightSlider) {
       state.weights[el.dataset.weightSlider] = Number(el.value);
       recomputeRankings();
       persistNow();
       patchRightRail();
       patchMobileNavAndHud();
-      if (state.activeTab === 'wall') patchWallVisaAndGridOnly(false);
-      else if (state.activeTab === 'compare' || state.activeTab === 'combo') patchMainStage();
+      if (state.activeTab === 'discover') patchMainStage();
       if (state.modal && state.modal.type === 'weights') patchModal();
     }
   });
 
   document.addEventListener('change', (e) => {
     const el = e.target;
-    if (el.id === 'fx-topbar-target' && el.value) {
-      state.fxTarget = el.value;
-      persistNow();
-      patchFxTopBar(true);
-      return;
-    }
-    if (el.id === 'wall-map-anchor-select' && el.value) {
-      state.mapAnchorCode = el.value;
-      patchWallMapOnly();
-      return;
-    }
-    if (el.id === 'wall-sort-select') {
-      state.wallFilter.sort = el.value;
-      patchWallVisaAndGridOnly(false);
-      return;
-    }
+    if (el.id === 'fx-topbar-target' && el.value) { state.fxTarget = el.value; persistNow(); patchFxTopBar(true); return; }
+    if (el.id === 'wall-map-anchor-select' && el.value) { state.mapAnchorCode = el.value; patchWallMapOnly(); return; }
+    if (el.id === 'wall-sort-select') { state.wallFilter.sort = el.value; patchWallVisaAndGridOnly(false); return; }
     if (el.dataset.compareSlotAdd !== undefined && el.value) {
       if (!state.compareCodes.includes(el.value) && state.compareCodes.length < 3) {
         state.compareCodes = [...state.compareCodes, el.value];
         persistNow();
         patchSidebar();
-        patchMobileNavAndHud();
         patchRightRail();
         patchMainStage();
       }
       return;
     }
-    if (el.id === 'compare-region-select') {
-      state.compareFilter.region = el.value;
-      patchMainStage();
-      return;
-    }
-    if (el.id === 'combo-base-select') {
-      state.comboBase = el.value;
-      state.comboExtras = state.comboExtras.filter((c) => c !== el.value);
-      persistNow();
-      patchMainStage();
-      return;
-    }
-    if (el.id === 'combo-add-extra' && el.value) {
-      if (!state.comboExtras.includes(el.value) && el.value !== state.comboBase && state.comboExtras.length < 2) {
-        state.comboExtras = [...state.comboExtras, el.value];
+    if (el.id === 'compare-region-select') { state.compareFilter.region = el.value; patchMainStage(); return; }
+    if (el.id === 'combo-opt-add' && el.value) {
+      if (!state.comboCodes.includes(el.value) && state.comboCodes.length < 5) {
+        state.comboCodes = [...state.comboCodes, el.value];
         persistNow();
         patchMainStage();
       }
       return;
     }
-    if (el.id === 'poster-single-select') {
-      state.posterConfig.singleCode = el.value;
-      patchMainStage();
+    if (el.id === 'atlas199-region') { state.atlasFilter.region = el.value; patchMainStage(); return; }
+    if (el.id === 'atlas199-cover') { state.atlasFilter.cover = el.value; patchMainStage(); return; }
+    if (el.id === 'residency-budget') { state.residencyFilter.maxBudgetUsd = Number(el.value); patchMainStage(); return; }
+    if (el.id === 'res-want-cit') { state.residencyWantCit = el.checked; patchMainStage(); return; }
+    if (el.id === 'tax-calc-code') { state.taxCalc.jurisdictionCode = el.value; patchMainStage(); return; }
+    if (el.id === 'tax-home') { state.taxCalc.hasPermanentHome = el.checked; patchMainStage(); return; }
+    if (el.id === 'tax-vital') { state.taxCalc.hasCenterOfVitalInterests = el.checked; patchMainStage(); return; }
+    if (el.id === 'tax-biz') { state.taxCalc.hasLocalEmploymentOrBusiness = el.checked; patchMainStage(); return; }
+    if (el.id === 'tax-perm') { state.taxCalc.isCitizenOrPermanentVisa = el.checked; patchMainStage(); return; }
+    if (el.id === 'tax-noother') { state.taxCalc.noOther183DayCountry = el.checked; patchMainStage(); return; }
+    if (el.id === 'tax-cmp-add' && el.value) {
+      if (!state.taxCompareCodes.includes(el.value) && state.taxCompareCodes.length < 5) {
+        state.taxCompareCodes = [...state.taxCompareCodes, el.value];
+        persistNow();
+        patchMainStage();
+      }
+      return;
     }
+    if (el.id === 'city-household') { state.cityCalc.household = el.value; patchMainStage(); return; }
+    if (el.id === 'city-tier') { state.cityCalc.tier = el.value; patchMainStage(); return; }
+    if (el.id === 'city-cowork') { state.cityCalc.includeCoworking = el.checked; patchMainStage(); return; }
+    if (el.id === 'city-add-select' && el.value) {
+      if (!state.lifestyleCityIds.includes(el.value) && state.lifestyleCityIds.length < 5) {
+        state.lifestyleCityIds = [...state.lifestyleCityIds, el.value];
+        persistNow();
+        patchMainStage();
+      }
+      return;
+    }
+    if (el.id === 'biz-add-select' && el.value) {
+      if (!state.businessCompareCodes.includes(el.value) && state.businessCompareCodes.length < 5) {
+        state.businessCompareCodes = [...state.businessCompareCodes, el.value];
+        persistNow();
+        patchMainStage();
+      }
+      return;
+    }
+    if (el.id === 'poster-single-select') { state.posterConfig.singleCode = el.value; patchMainStage(); }
   });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (state?.modal) {
-        state.modal = null;
-        patchModal();
-      } else if (state?.drawerCountryCode) {
-        closeCountryDrawer();
-      }
+      if (state?.modal) { state.modal = null; patchModal(); }
+      else if (state?.drawerCountryCode) { closeCountryDrawer(); }
     }
   });
 }
 
-function patchWallGridOnlyLight() {
-  const gridSlot = document.getElementById('slot-wall-grid');
-  if (gridSlot) gridSlot.innerHTML = renderWallGridInner(state, false);
-}
-
 async function copyToClipboard(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
+  try { await navigator.clipboard.writeText(text); }
+  catch {
     const ta = document.createElement('textarea');
     ta.value = text;
     document.body.appendChild(ta);
@@ -1419,9 +1127,7 @@ function registerPwaHooks() {
     deferredInstallPrompt = e;
     patchSidebar();
   });
-
   if ('serviceWorker' in navigator) {
-    // Non-forcing registration: never triggers page reload/flash
     navigator.serviceWorker.register(`./sw.js?v=${ASSET_VER}`).catch(() => {});
   }
 }

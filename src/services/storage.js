@@ -1,10 +1,10 @@
 /**
- * Arara Passport Index v2.0 — Strictly Isolated Storage & Deep-Link / Telegram Mini App Hook
- * All localStorage/sessionStorage keys strictly prefixed with `arara_passport_`
- * Default Compare Slot 1 = CN (China); Slots 2 & 3 empty (NO BR/PT defaults!)
+ * ARARA GLOBAL 2.0 — Strictly Isolated Storage (`arara_passport_*`), LGPD/GDPR Clear, & Deep-Link Parser
+ * NEVER shares keys or runtime state with portuguese-250.
+ * Default Compare Slot 1 = CN (China); Slots 2 & 3 empty (zero BR/PT defaults!).
  */
 
-const STATE_KEY = 'arara_passport_state_v2';
+const STATE_KEY = 'arara_passport_state_v3';
 
 export function loadPersistedState(defaultWeights) {
   try {
@@ -12,9 +12,10 @@ export function loadPersistedState(defaultWeights) {
     if (!raw) return makeDefaultState(defaultWeights);
     const parsed = JSON.parse(raw);
     const def = makeDefaultState(defaultWeights);
-    const cmp = Array.isArray(parsed.compareCodes) && parsed.compareCodes.length
-      ? parsed.compareCodes.slice(0, 3)
-      : ['CN'];
+    const cmp =
+      Array.isArray(parsed.compareCodes) && parsed.compareCodes.length
+        ? parsed.compareCodes.slice(0, 3)
+        : ['CN'];
     return {
       ...def,
       ...parsed,
@@ -32,39 +33,72 @@ export function savePersistedState(partial) {
     const next = { ...prev, ...partial, updatedAt: Date.now() };
     localStorage.setItem(STATE_KEY, JSON.stringify(next));
   } catch {
-    // Ignore storage errors in private browsing
+    // ignore
   }
+}
+
+/**
+ * LGPD / GDPR Privacy Tool: clears ONLY `arara_passport_*` localStorage/sessionStorage keys!
+ * Never touches sibling site keys (e.g., portuguese-250).
+ */
+export function clearAllAraraPassportLocalData() {
+  let removed = 0;
+  try {
+    const lsKeys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('arara_passport_')) lsKeys.push(k);
+    }
+    lsKeys.forEach((k) => {
+      localStorage.removeItem(k);
+      removed += 1;
+    });
+
+    const ssKeys = [];
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (k && k.startsWith('arara_passport_')) ssKeys.push(k);
+    }
+    ssKeys.forEach((k) => {
+      sessionStorage.removeItem(k);
+      removed += 1;
+    });
+  } catch {
+    // ignore
+  }
+  return removed;
 }
 
 function makeDefaultState(defaultWeights) {
   return {
     weights: { ...defaultWeights },
-    // Section 6 requirement: Slot 1 locked to CN; Slot 2 & Slot 3 empty by default (no BR/PT defaults!)
     compareCodes: ['CN'],
-    comboBase: 'CN',
-    comboExtras: ['SG'],
+    comboCodes: ['CN', 'SG'],
+    taxCompareCodes: ['CN', 'SG', 'AE'],
+    lifestyleCityIds: ['shanghai', 'tokyo', 'singapore'],
+    businessCompareCodes: ['CN', 'SG', 'AE'],
     fxBase: 'CNY',
     fxTarget: 'USD',
     fxAmount: 10000,
+    planTierPreview: 'FREE',
     savedCombos: [
       {
         id: 'preset_cn_sg_ae',
-        title: '亚洲与中东双极对比（中国 vs 新加坡 vs 阿联酋）',
+        title: '亚洲与中东对比（中国 vs 新加坡 vs 阿联酋）',
         type: 'compare',
         codes: ['CN', 'SG', 'AE'],
         createdAt: '2026-12-25',
       },
       {
-        id: 'preset_cn_hk_my',
-        title: '华语圈出海方案（中国 + 中国香港 + 马来西亚）',
+        id: 'preset_cn_sg_combo',
+        title: '多护照联合覆盖（中国 + 新加坡）',
         type: 'combo',
-        base: 'CN',
-        codes: ['CN', 'HK', 'MY'],
+        codes: ['CN', 'SG'],
         createdAt: '2026-12-25',
       },
     ],
     bookmarks: ['CN', 'SG', 'AE', 'JP'],
-    userNickname: 'Arara 探索家',
+    userNickname: 'Arara Terminal',
     refCode: 'arara_vip',
     startAppParam: '',
   };
@@ -94,44 +128,42 @@ export function parseInitialUrlParams(validCodesSet) {
     out.country = country;
   }
 
-  const compareParam = (params.get('compare') || '').trim();
-  const preset = (params.get('preset') || compareParam).trim();
+  const preset = (params.get('preset') || params.get('compare') || '').trim();
   if (preset) {
     const codes = preset
       .toUpperCase()
       .split(/(?:-VS-|-PLUS-|[-,|+])/)
       .map((s) => s.trim())
       .filter((c) => validCodesSet.has(c));
-    const unique = [...new Set(codes)].slice(0, 3);
+    const unique = [...new Set(codes)].slice(0, 5);
     if (unique.length >= 1) {
       out.presetCodes = unique;
       out.presetMode = preset.toLowerCase().includes('plus') ? 'combo' : 'compare';
     }
   }
 
-  const tab = (params.get('tab') || '').toLowerCase().trim();
-  if (['wall', 'compare', 'combo', 'welcoming', 'pass'].includes(tab)) {
-    out.tab = tab;
-  }
-
-  // Telegram Mini App startapp deep-link decoder (e.g. startapp=cmp_cn_jp_sg or startapp=c_jp)
-  if (out.startapp && !out.country && !out.presetCodes) {
-    const sa = out.startapp.toUpperCase();
-    if (sa.startsWith('C_') && validCodesSet.has(sa.slice(2))) {
-      out.country = sa.slice(2);
-    } else if (sa.startsWith('CMP_')) {
-      const codes = sa.slice(4).split('_').filter((c) => validCodesSet.has(c)).slice(0, 3);
-      if (codes.length) {
-        out.presetCodes = codes;
-        out.presetMode = 'compare';
-      }
-    }
-  }
+  const rawTab = (params.get('tab') || '').toLowerCase().trim();
+  const tabMap = {
+    discover: 'discover',
+    wall: 'discover',
+    compare: 'discover',
+    passport: 'passport',
+    combo: 'passport',
+    welcoming: 'passport',
+    residency: 'residency',
+    tax: 'tax',
+    lifestyle: 'lifestyle',
+    business: 'business',
+    risk: 'risk',
+    pass: 'pass',
+  };
+  if (tabMap[rawTab]) out.tab = tabMap[rawTab];
+  if (rawTab === 'compare') out.focusCompare = true;
 
   return out;
 }
 
-export function buildShareUrl({ country, presetCodes, mode = 'compare', ref = 'arara_vip', startapp = '' }) {
+export function buildShareUrl({ country, presetCodes, mode = 'compare', tab = '', ref = 'arara_vip', startapp = '' }) {
   const url = new URL(window.location.href);
   url.search = '';
   if (country) {
@@ -139,14 +171,12 @@ export function buildShareUrl({ country, presetCodes, mode = 'compare', ref = 'a
   } else if (presetCodes && presetCodes.length >= 1) {
     const sep = mode === 'combo' ? '-plus-' : '-vs-';
     url.searchParams.set('preset', presetCodes.map((c) => c.toLowerCase()).join(sep));
-    url.searchParams.set('tab', mode === 'combo' ? 'combo' : 'compare');
+    url.searchParams.set('tab', mode === 'combo' ? 'passport' : 'compare');
+  } else if (tab) {
+    url.searchParams.set('tab', tab);
   }
-  if (ref && ref.trim()) {
-    url.searchParams.set('ref', ref.trim());
-  }
-  if (startapp && startapp.trim()) {
-    url.searchParams.set('startapp', startapp.trim());
-  }
+  if (ref && ref.trim()) url.searchParams.set('ref', ref.trim());
+  if (startapp && startapp.trim()) url.searchParams.set('startapp', startapp.trim());
   return url.toString();
 }
 

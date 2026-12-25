@@ -1,0 +1,8 @@
+{
+    "version":  "3.0.0",
+    "asOf":  "2026-12-25",
+    "totalTerritories":  199,
+    "verifiedMatrixCountries":  50,
+    "unverifiedMatrixCountries":  149,
+    "source":  "Arton / Henley 2026 公开快照（50 核心国精确双边已核实，其余 149 区域标为 UNVERIFIED 等待官方双边录入）"
+}

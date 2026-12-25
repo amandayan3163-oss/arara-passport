@@ -1,0 +1,80 @@
+{
+  "version": "3.0.0",
+  "asOf": "2026-12-25",
+  "disclaimer": "风险监控分项与时间线基于各国官方使领馆公告、宏观汇率波动与公开税政/签证政策变更记录整理，仅供跨境规划风控参考，非实时预警终端。",
+  "alerts": [
+    {
+      "id": "al_uk_eta",
+      "severity": "MEDIUM",
+      "date": "2025-04 / 2026 持续生效",
+      "region": "GB",
+      "title": "英国 ETA 电子旅行授权全面覆盖所有免签国护照",
+      "detail": "欧盟、巴西、日韩新澳美加等原本直接免签入境英国的护照，行前均须在线申请 UK ETA，双籍英民建议持英国护照入境。",
+      "source": "UK Home Office / GOV.UK",
+      "dataStatus": "VERIFIED"
+    },
+    {
+      "id": "al_eu_etias",
+      "severity": "MEDIUM",
+      "date": "2026 窗口",
+      "region": "EU",
+      "title": "欧盟 EES 生物识别出入境系统与 ETIAS 预审推进",
+      "detail": "非欧盟免签国公民（含美/加/巴/日/新等）赴申根区将逐步切换电子出入境登记与行前预审流程。",
+      "source": "European Union Official Travel Portal",
+      "dataStatus": "VERIFIED"
+    },
+    {
+      "id": "al_pt_nhr",
+      "severity": "MEDIUM",
+      "date": "2025–2026",
+      "region": "PT",
+      "title": "葡萄牙旧版 NHR 退场，全面切换 IFICI (NHR 2.0) 科研专才门槛",
+      "detail": "常规被动收入不再自动享旧 NHR 优惠，新迁入者须严格评估 IFICI 合资格行业清单或转向其他欧盟税优方案。",
+      "source": "Portal das Finanças Portugal",
+      "dataStatus": "VERIFIED"
+    },
+    {
+      "id": "al_br_evisa",
+      "severity": "LOW",
+      "date": "2025–2026",
+      "region": "BR",
+      "title": "巴西对美/加/澳护照对等恢复 e-Visa 电子签要求",
+      "detail": "持美国、加拿大、澳大利亚护照赴巴须行前办理电子签；欧盟、南共市及中国等互免/单免安排不受影响。",
+      "source": "巴西外交部 Itamaraty",
+      "dataStatus": "VERIFIED"
+    },
+    {
+      "id": "al_fx_em",
+      "severity": "HIGH",
+      "date": "2026 宏观监测",
+      "region": "TR / AR / BR",
+      "title": "高息新兴市场本币汇率波动风险提示",
+      "detail": "土耳其里拉、阿根廷比索及巴西雷亚尔年度汇率振幅显著高于美元/瑞郎/新元，大额长租或资产配置建议做好多币种对冲。",
+      "source": "BIS / IMF 公开宏观统计",
+      "dataStatus": "SECONDARY"
+    }
+  ],
+  "timeline": [
+    { "date": "2026-12", "country": "CN", "tag": "政策利好", "event": "中国 30 天单方面免签与 240 小时过境免签持续覆盖欧洲、大洋洲及南美多国，迎客开放度大幅跃升", "source": "国家移民管理局 NIA" },
+    { "date": "2026-06", "country": "ES", "tag": "政策变动", "event": "西班牙取消购房黄金签证通道，数字游民签（DNV）与拉美 2 年归化成为主流合规路径", "source": "西班牙官方公报 BOE" },
+    { "date": "2025-11", "country": "GB", "tag": "税制重构", "event": "英国正式以 4 年新居民 FIG 海外免税机制替代传统 Non-Dom 税制", "source": "HM Treasury" },
+    { "date": "2025-07", "country": "TH", "tag": "游民利好", "event": "泰国 5 年期 DTV 目的地签证稳定运行，成为亚洲低成本长居标杆", "source": "泰国领事事务司" },
+    { "date": "2024-11", "country": "QA", "tag": "免签突破", "event": "卡塔尔正式加入美国 VWP 免签计划（ESTA），成为海湾首个获美免签国", "source": "US DHS" }
+  ],
+  "countryRisks": {
+    "CN": { "geopolitical": 62, "fxInflation": 80, "taxRegulatory": 68, "safetyInfra": 94, "bankingAccess": 64, "dataStatus": "SECONDARY" },
+    "SG": { "geopolitical": 90, "fxInflation": 94, "taxRegulatory": 92, "safetyInfra": 97, "bankingAccess": 96, "dataStatus": "VERIFIED" },
+    "AE": { "geopolitical": 78, "fxInflation": 94, "taxRegulatory": 88, "safetyInfra": 94, "bankingAccess": 90, "dataStatus": "VERIFIED" },
+    "CH": { "geopolitical": 95, "fxInflation": 96, "taxRegulatory": 90, "safetyInfra": 96, "bankingAccess": 95, "dataStatus": "VERIFIED" },
+    "JP": { "geopolitical": 82, "fxInflation": 72, "taxRegulatory": 86, "safetyInfra": 96, "bankingAccess": 84, "dataStatus": "VERIFIED" },
+    "US": { "geopolitical": 78, "fxInflation": 86, "taxRegulatory": 74, "safetyInfra": 78, "bankingAccess": 96, "dataStatus": "VERIFIED" },
+    "PT": { "geopolitical": 90, "fxInflation": 84, "taxRegulatory": 76, "safetyInfra": 90, "bankingAccess": 86, "dataStatus": "VERIFIED" },
+    "ES": { "geopolitical": 88, "fxInflation": 84, "taxRegulatory": 74, "safetyInfra": 88, "bankingAccess": 86, "dataStatus": "VERIFIED" },
+    "BR": { "geopolitical": 80, "fxInflation": 58, "taxRegulatory": 66, "safetyInfra": 62, "bankingAccess": 74, "dataStatus": "SECONDARY" },
+    "HK": { "geopolitical": 74, "fxInflation": 92, "taxRegulatory": 88, "safetyInfra": 93, "bankingAccess": 96, "dataStatus": "VERIFIED" },
+    "TH": { "geopolitical": 74, "fxInflation": 78, "taxRegulatory": 74, "safetyInfra": 78, "bankingAccess": 74, "dataStatus": "SECONDARY" },
+    "MY": { "geopolitical": 82, "fxInflation": 80, "taxRegulatory": 82, "safetyInfra": 80, "bankingAccess": 82, "dataStatus": "SECONDARY" },
+    "TR": { "geopolitical": 58, "fxInflation": 34, "taxRegulatory": 60, "safetyInfra": 72, "bankingAccess": 68, "dataStatus": "SECONDARY" },
+    "AR": { "geopolitical": 72, "fxInflation": 38, "taxRegulatory": 58, "safetyInfra": 70, "bankingAccess": 58, "dataStatus": "SECONDARY" }
+  }
+}

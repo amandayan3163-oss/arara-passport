@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>ARARA GLOBAL 2.0 — Automated Boundary Unit Tests</title>
+  <style>
+    body { background:#060D1A; color:#F1F5F9; font-family:ui-monospace,Consolas,monospace; padding:24px; }
+    .pass { color:#34D399; } .fail { color:#F87171; }
+    pre { background:#0E1B31; border:1px solid #1E3557; padding:16px; border-radius:12px; line-height:1.6; }
+  </style>
+</head>
+<body>
+  <h1>ARARA GLOBAL 2.0 · Unit & Boundary Test Runner</h1>
+  <div id="summary">Running...</div>
+  <pre id="log"></pre>
+  <script type="module">
+    import { loadCoreBootstrapShards, loadShard } from '../src/services/dataLoader.js';
+    import { optimizePassportCombo } from '../src/services/passportService.js';
+    import { evaluateTaxResidency } from '../src/services/taxService.js';
+    import { computeCompare5D, computeConfidenceScore } from '../src/services/scoreService.js';
+    import { calculateCityMonthlyCost } from '../src/services/lifestyleService.js';
+    import { scoreBusinessHub } from '../src/services/businessService.js';
+    import { getVisaStatus } from '../src/services/visaService.js';
+
+    const results = [];
+    function assert(name, cond, detail = '') {
+      results.push({ name, pass: Boolean(cond), detail });
+    }
+
+    (async () => {
+      try {
+        const core = await loadCoreBootstrapShards();
+        const citiesShard = await loadShard('cities/cities_18.json');
+        const bizShard = await loadShard('business/industries.json');
+
+        // 1. 199 territories & honest provenance
+        assert('199 territories indexed', core.countriesIndex.length === 199, `got ${core.countriesIndex.length}`);
+        const verCnt = core.countriesIndex.filter((x) => x.dataStatus === 'VERIFIED').length;
+        const unverCnt = core.countriesIndex.filter((x) => x.dataStatus === 'UNVERIFIED').length;
+        assert('50 VERIFIED + 149 UNVERIFIED honest split', verCnt === 50 && unverCnt === 149, `${verCnt}/${unverCnt}`);
+        assert('Unverified territory returns UNVERIFIED visa status (never fabricated)', getVisaStatus('CN', 'NO', core.visaCore.matrix) === 'UNVERIFIED');
+
+        // 2. 5-Dimension Compare (incl. 游玩体验) & missing-field honesty
+        const cn5 = computeCompare5D(core.profilesMap.CN);
+        assert('CN 5D exact calibration (14+17+13+13+18 = 75)', cn5.fx === 14 && cn5.cost === 17 && cn5.happiness === 13 && cn5.climate === 13 && cn5.travel === 18 && cn5.total === 75, `got ${cn5.total}`);
+        const miss5 = computeCompare5D(null);
+        assert('Missing country compare5D returns null + UNVERIFIED (never fake 0/100)', miss5.total === null && miss5.status === 'UNVERIFIED');
+        const missConf = computeConfidenceScore(null);
+        assert('Missing country confidence explicitly UNVERIFIED', missConf.level === 'UNVERIFIED');
+
+        // 3. Combo Optimizer boundary cases (0, 1, duplicate, 5 passports, unverified codes)
+        const cEmpty = optimizePassportCombo([], core.profilesMap, core.visaCore.matrix, core.citizenshipRules, core.scoresMeta.defaultWeights, core.scoresMeta);
+        assert('Combo empty [] handled safely', cEmpty.isEmpty === true && cEmpty.codes.length === 0);
+
+        const cDup = optimizePassportCombo(['cn', 'CN', 'sg', 'NO'], core.profilesMap, core.visaCore.matrix, core.citizenshipRules, core.scoresMeta.defaultWeights, core.scoresMeta);
+        assert('Combo deduplicates & skips unverified NO cleanly', cDup.codes.join(',') === 'CN,SG' && cDup.unverifiedSkipped.includes('NO'), cDup.codes.join(','));
+        assert('Combo warns on China non-dual citizenship', cDup.warnings.some((w) => w.code === 'CN'));
+
+        const cFive = optimizePassportCombo(['CN', 'SG', 'PT', 'US', 'BR', 'JP'], core.profilesMap, core.visaCore.matrix, core.citizenshipRules, core.scoresMeta.defaultWeights, core.scoresMeta);
+        assert('Combo caps strictly at 5 passports & computes 5 marginal steps', cFive.codes.length === 5 && cFive.marginalSteps.length === 5);
+        assert('Combo includes US citizenship-tax warning', cFive.warnings.some((w) => w.code === 'US'));
+
+        // 4. Multi-Rule Tax Residency Calculator boundary cases
+        const usHit = evaluateTaxResidency({ jurisdictionCode: 'US', daysCurrentYear: 120, daysPrevYear: 150, daysTwoYearsAgo: 120 });
+        assert('US SPT weighted 120+50+20=190 triggers residency', usHit.isTaxResident === true && usHit.weightedDays === 190);
+        const usMiss = evaluateTaxResidency({ jurisdictionCode: 'US', daysCurrentYear: 100, daysPrevYear: 120, daysTwoYearsAgo: 120 });
+        assert('US SPT weighted 100+40+20=160 does NOT trigger', usMiss.isTaxResident === false && usMiss.weightedDays === 160);
+        const usCit = evaluateTaxResidency({ jurisdictionCode: 'US', daysCurrentYear: 0, isCitizenOrPermanentVisa: true });
+        assert('US citizen with 0 days still triggers citizen-based tax residency', usCit.isTaxResident === true);
+
+        const cy60Ok = evaluateTaxResidency({ jurisdictionCode: 'CY', daysCurrentYear: 65, noOther183DayCountry: true, hasPermanentHome: true, hasLocalEmploymentOrBusiness: true });
+        assert('Cyprus 60-day rule triggers when all 4 conditions met', cy60Ok.isTaxResident === true);
+        const cy60Fail = evaluateTaxResidency({ jurisdictionCode: 'CY', daysCurrentYear: 65, noOther183DayCountry: false, hasPermanentHome: true, hasLocalEmploymentOrBusiness: true });
+        assert('Cyprus 60-day rule fails when another 183d residence exists', cy60Fail.isTaxResident === false);
+
+        const ukTiesHit = evaluateTaxResidency({ jurisdictionCode: 'GB', daysCurrentYear: 95, ukTiesCount: 3 });
+        assert('UK SRT 95 days + 3 ties triggers residency', ukTiesHit.isTaxResident === true);
+        const ukTiesMiss = evaluateTaxResidency({ jurisdictionCode: 'GB', daysCurrentYear: 95, ukTiesCount: 1 });
+        assert('UK SRT 95 days + 1 tie does NOT trigger', ukTiesMiss.isTaxResident === false);
+
+        const cn6Yr = evaluateTaxResidency({ jurisdictionCode: 'CN', daysCurrentYear: 200, consecutiveResidenceYears: 6 });
+        assert('China 183d + 6 consecutive years triggers global rule', cn6Yr.isTaxResident === true && cn6Yr.statusLabel.includes('6 年'));
+
+        // 5. Lifestyle 18 Cities & Business 10 Industries
+        assert('Lifestyle shard contains exactly 18 cities', citiesShard.cities.length === 18);
+        const shSingle = calculateCityMonthlyCost(citiesShard.cities[0], { household: 'single', tier: 'comfort', includeCoworking: true });
+        const shFam = calculateCityMonthlyCost(citiesShard.cities[0], { household: 'family', tier: 'comfort', includeCoworking: true });
+        assert('City Cost Calculator scales family > single', shFam.totalUsd > shSingle.totalUsd);
+
+        assert('Business shard contains exactly 10 industries', bizShard.industries.length === 10);
+        const bizMissing = scoreBusinessHub(bizShard.industries[0], 'XX', bizShard.hubs);
+        assert('Business missing hub returns null + UNVERIFIED', bizMissing.total === null && bizMissing.status === 'UNVERIFIED');
+
+        const passed = results.filter((r) => r.pass).length;
+        const failed = results.length - passed;
+        document.getElementById('summary').innerHTML = `<strong class="${failed === 0 ? 'pass' : 'fail'}">TESTS ${failed === 0 ? 'ALL PASSED' : 'FAILED'}: ${passed} / ${results.length}</strong>`;
+        document.getElementById('log').textContent = results
+          .map((r, i) => `${r.pass ? '[PASS]' : '[FAIL]'} #${i + 1} ${r.name}${r.detail ? ' (' + r.detail + ')' : ''}`)
+          .join('\n');
+        window.__UNIT_TEST_REPORT__ = { passed, failed, total: results.length, results };
+      } catch (err) {
+        document.getElementById('summary').innerHTML = `<strong class="fail">CRASH: ${err.message}</strong>`;
+      }
+    })();
+  </script>
+</body>
+</html>

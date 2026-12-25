@@ -1,0 +1,21 @@
+{
+  "version": "3.0.0",
+  "asOf": "2026-12-25",
+  "status": "VERIFIED",
+  "visaTypeDefinitions": [
+    { "code": "VF", "nameZh": "免签直飞", "nameEn": "Visa Free", "desc": "持有效护照直接入境，无需事前签证或电子授权" },
+    { "code": "VOA", "nameZh": "落地签", "nameEn": "Visa on Arrival", "desc": "抵达目的国口岸现场缴费/填表签发入境许可" },
+    { "code": "ETA", "nameZh": "电子旅行授权", "nameEn": "Electronic Travel Authorization", "desc": "免签国公民赴美(ESTA)/英(UK ETA)/加/澳/新等须行前线上预登记" },
+    { "code": "EVISA", "nameZh": "电子签证", "nameEn": "e-Visa", "desc": "须行前在线提交正式签证申请并待审核批准后打印/关联入境" },
+    { "code": "VR", "nameZh": "贴纸/使馆签证", "nameEn": "Visa Required", "desc": "须行前向目的国使领馆或签证中心递交材料获批" },
+    { "code": "UNVERIFIED", "nameZh": "待核实", "nameEn": "Unverified", "desc": "该双边组合尚未完成官方口径二次核验，系统拒绝编造结果" }
+  ],
+  "regionalTaxonomies": [
+    { "id": "asia", "label": "亚洲 Asia", "territoryCount": 47 },
+    { "id": "europe", "label": "欧洲 Europe", "territoryCount": 46 },
+    { "id": "africa", "label": "非洲 Africa", "territoryCount": 54 },
+    { "id": "americas", "label": "美洲 Americas", "territoryCount": 35 },
+    { "id": "middle_east", "label": "中东 Middle East", "territoryCount": 14 },
+    { "id": "oceania", "label": "大洋洲 Oceania", "territoryCount": 14 }
+  ]
+}

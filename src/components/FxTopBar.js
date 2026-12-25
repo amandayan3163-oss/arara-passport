@@ -1,8 +1,7 @@
 /**
- * Sticky Prominent Top FX Quote Bar (Section 6)
- * - Permanently pinned at top, default base CNY (switchable CNY / USD / EUR)
- * - Shows forward & reverse rates, bidirectional amount input (default 10,000),
- *   explicit cache timestamp, and "参考报价 / 非实盘" badge.
+ * Sticky Top FX Quote Bar (ARARA GLOBAL 2.0 Dark Intelligence Terminal)
+ * Default base CNY, switchable CNY / USD / EUR, bidirectional 10,000 converter,
+ * explicit provenance badge (VERIFIED / SECONDARY / ESTIMATED / EXPIRED) & "参考报价 / 非实盘".
  */
 
 import { esc } from './PassportBook.js';
@@ -11,7 +10,7 @@ import { convertAmount, formatFxRate, formatMoneyShort } from '../services/fx.js
 const BASE_CURRENCIES = ['CNY', 'USD', 'EUR'];
 
 export function renderFxTopBar(state) {
-  const { fx, fxBase, fxTarget, fxAmount, countries } = state;
+  const { fx, fxBase, fxTarget, fxAmount, coreCountries } = state;
   const rates = fx.rates;
   const base = BASE_CURRENCIES.includes(fxBase) ? fxBase : 'CNY';
   const target = rates[fxTarget] ? fxTarget : base === 'USD' ? 'CNY' : 'USD';
@@ -21,18 +20,14 @@ export function renderFxTopBar(state) {
   const reverseRate = convertAmount(1, target, base, rates);
   const converted = convertAmount(amount, base, target, rates);
 
-  // Deduplicate currency options from 50 countries
   const curSeen = new Map();
-  countries.forEach((c) => {
+  coreCountries.forEach((c) => {
     if (!curSeen.has(c.economy.currency)) {
       curSeen.set(c.economy.currency, `${c.economy.currency} · ${c.economy.currencyName} (${c.nameZh})`);
     }
   });
   const targetOptions = [...curSeen.entries()]
-    .map(
-      ([code, label]) =>
-        `<option value="${esc(code)}" ${code === target ? 'selected' : ''}>${esc(label)}</option>`
-    )
+    .map(([code, label]) => `<option value="${esc(code)}" ${code === target ? 'selected' : ''}>${esc(label)}</option>`)
     .join('');
 
   return `
@@ -40,24 +35,20 @@ export function renderFxTopBar(state) {
       <div class="fx-tb-left">
         <div class="fx-tb-title-row">
           <span class="fx-tb-tag">💱 置顶换汇报价</span>
-          <span class="pill pill-amber" style="font-size:10.5px;padding:2px 8px;">参考报价 / 非实盘</span>
-          <span class="pill ${fx.isFallback ? 'pill-slate' : 'pill-green'} mono" style="font-size:10.5px;padding:2px 8px;">
-            ${esc(fx.label)}
-          </span>
+          <span class="pill pill-amber" style="font-size:10px;padding:2px 7px;">参考报价 / 非实盘</span>
+          <span class="prov-badge prov-${esc(fx.provenance || 'ESTIMATED')}">${esc(fx.provenance || 'ESTIMATED')} · ${esc(fx.label)}</span>
         </div>
-
         <div class="fx-tb-rates mono">
-          <span>1 ${esc(base)} = <strong id="fx-fwd-num" data-tween-rate="${forwardRate}">${formatFxRate(forwardRate)}</strong> ${esc(target)}</span>
+          <span>1 ${esc(base)} = <strong id="fx-fwd-num">${formatFxRate(forwardRate)}</strong> ${esc(target)}</span>
           <span class="fx-sep">·</span>
           <span>1 ${esc(target)} = <strong>${formatFxRate(reverseRate)}</strong> ${esc(base)}</span>
         </div>
       </div>
 
       <div class="fx-tb-controls">
-        <div class="fx-base-group" role="group" aria-label="切换基准货币">
+        <div class="fx-base-group" role="group" aria-label="切换基准币种">
           ${BASE_CURRENCIES.map(
-            (b) =>
-              `<button type="button" class="fx-base-btn ${base === b ? 'active' : ''}" data-fx-base="${b}">${b}</button>`
+            (b) => `<button type="button" class="fx-base-btn ${base === b ? 'active' : ''}" data-fx-base="${b}">${b}</button>`
           ).join('')}
         </div>
 
@@ -72,14 +63,12 @@ export function renderFxTopBar(state) {
             aria-label="基准换算金额"
           />
           <span class="mono fx-cur-code">${esc(base)}</span>
-          <button type="button" class="fx-swap-btn" data-fx-swap="1" title="对调基准与目标币种" aria-label="对调币种">⇄</button>
+          <button type="button" class="fx-swap-btn" data-fx-swap="1" title="对调币种" aria-label="对调币种">⇄</button>
           <span class="mono fx-result-val" id="fx-converted-num">${formatMoneyShort(converted)}</span>
-          <select id="fx-topbar-target" class="fx-target-select" aria-label="目标币种">
-            ${targetOptions}
-          </select>
+          <select id="fx-topbar-target" class="fx-target-select" aria-label="目标币种">${targetOptions}</select>
         </div>
 
-        <button type="button" class="btn btn-ghost btn-sm fx-refresh-btn" data-refresh-fx="1" title="手动刷新汇率">↻</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-refresh-fx="1" title="刷新汇率">↻</button>
       </div>
     </div>
   `;

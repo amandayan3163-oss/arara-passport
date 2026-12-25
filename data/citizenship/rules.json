@@ -1,0 +1,103 @@
+{
+  "version": "3.0.0",
+  "asOf": "2026-12-25",
+  "status": "VERIFIED",
+  "rules": {
+    "CN": {
+      "dualCitizenship": "NOT_ALLOWED",
+      "label": "不承认双重国籍",
+      "entryObligation": "中国公民出入境须使用中国法定旅行证件；实操中通常采用「中国护照 + 海外长期居留/永居卡」合法叠加。",
+      "citizenshipTax": false
+    },
+    "SG": {
+      "dualCitizenship": "NOT_ALLOWED",
+      "label": "成年后不承认双重国籍",
+      "entryObligation": "年满 21 岁须在新加坡国籍与他国国籍间二选一；归化前须放弃原国籍。",
+      "citizenshipTax": false
+    },
+    "JP": {
+      "dualCitizenship": "RESTRICTED",
+      "label": "原则单一国籍（归化须退原籍）",
+      "entryObligation": "归化入籍日本须提交退出原国籍证明；日本公民出入境日本须持日本护照。",
+      "citizenshipTax": false
+    },
+    "IN": {
+      "dualCitizenship": "NOT_ALLOWED",
+      "label": "不承认双重国籍（提供 OCI 海外印裔卡）",
+      "entryObligation": "取得他国国籍自动丧失印度国籍，可申请 OCI 终身免签居留卡。",
+      "citizenshipTax": false
+    },
+    "AE": {
+      "dualCitizenship": "RESTRICTED",
+      "label": "仅限特殊提名获批（主流为 10 年黄金居留）",
+      "entryObligation": "非公民以 10 年黄金签证/自贸区居留签证为核心工具，归化门槛极高。",
+      "citizenshipTax": false
+    },
+    "US": {
+      "dualCitizenship": "ALLOWED",
+      "label": "允许双重国籍（公民全球征税）",
+      "entryObligation": "美国公民进出美国必须使用美国护照，且无论居住何处均须履行联邦报税与 FATCA/FBAR 申报义务。",
+      "citizenshipTax": true
+    },
+    "BR": {
+      "dualCitizenship": "ALLOWED",
+      "label": "宪法保障允许双重/多重国籍",
+      "entryObligation": "2023 修宪后彻底取消因自愿入籍他国丧失巴籍风险；巴西籍居留西班牙 2 年可走伊比利亚快速归化。",
+      "citizenshipTax": false
+    },
+    "PT": {
+      "dualCitizenship": "ALLOWED",
+      "label": "允许双重国籍（欧盟 27 国流通）",
+      "entryObligation": "合法居留满 5 年且通过 A2 葡语可申请归化，无须放弃原国籍（视原籍国法律而定）。",
+      "citizenshipTax": false
+    },
+    "ES": {
+      "dualCitizenship": "CONDITIONAL",
+      "label": "对伊比利亚-美洲/葡/菲允许双籍（2年快速入籍）",
+      "entryObligation": "普通国家需住满 10 年并形式声明放弃原籍；拉美、巴西、葡萄牙与菲律宾籍仅需合法居留 2 年且明确保留双籍。",
+      "citizenshipTax": false
+    },
+    "DE": {
+      "dualCitizenship": "ALLOWED",
+      "label": "2024 新法全面开放双重国籍",
+      "entryObligation": "普通归化缩短至 5 年并允许保留原国籍（仍须遵守原籍国国籍法）。",
+      "citizenshipTax": false
+    },
+    "GB": {
+      "dualCitizenship": "ALLOWED",
+      "label": "允许双重国籍",
+      "entryObligation": "建议双籍英国公民自 2025/2026 ETA 全面实施后使用英国护照入境英国以免电子预审冲突。",
+      "citizenshipTax": false
+    },
+    "CA": {
+      "dualCitizenship": "ALLOWED",
+      "label": "允许双重国籍",
+      "entryObligation": "双籍加拿大公民乘机入境加拿大须持加拿大护照（美加双籍例外）。",
+      "citizenshipTax": false
+    },
+    "AU": {
+      "dualCitizenship": "ALLOWED",
+      "label": "允许双重国籍",
+      "entryObligation": "澳大利亚双籍公民出入境澳洲须使用澳洲护照。",
+      "citizenshipTax": false
+    },
+    "IE": {
+      "dualCitizenship": "ALLOWED",
+      "label": "允许双重国籍（欧盟 + 英国双居留）",
+      "entryObligation": "爱尔兰公民可同时自由定居欧盟 27 国与英国共同旅游区（CTA）。",
+      "citizenshipTax": false
+    },
+    "CH": {
+      "dualCitizenship": "ALLOWED",
+      "label": "允许双重国籍",
+      "entryObligation": "普通归化需住满 10 年且通过州/市镇融入审核。",
+      "citizenshipTax": false
+    },
+    "HK": {
+      "dualCitizenship": "SPECIAL",
+      "label": "中国香港永久性居民（可持香港特区护照及旅行证件）",
+      "entryObligation": "通常连续居住 7 年可申请永久性居民及特区护照，出入境香港使用香港身份证/特区护照。",
+      "citizenshipTax": false
+    }
+  }
+}

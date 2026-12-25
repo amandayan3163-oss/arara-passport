@@ -1,0 +1,116 @@
+{
+  "version": "3.0.0",
+  "asOf": "2026-12-25",
+  "status": "SECONDARY",
+  "note": "首批 18 座全球标杆城市生活成本与体验快照（美元基准，按实时/缓存汇率动态折算 CNY/USD/EUR），所有费用为月度中位参考估算。",
+  "cities": [
+    {
+      "id": "shanghai", "nameZh": "上海", "nameEn": "Shanghai", "countryCode": "CN", "region": "asia",
+      "rent1brUsd": 920, "rent3brUsd": 2150, "foodUsd": 420, "transitUsd": 45, "utilitiesUsd": 85, "coworkingUsd": 170, "healthUsd": 95,
+      "internetMbps": 320, "safetyScore": 92, "climateScore": 74, "travelScore": 88, "englishScore": 62,
+      "vibe": "极致数字生活与咖啡美食，全球超一线便利度", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "shenzhen", "nameZh": "深圳", "nameEn": "Shenzhen", "countryCode": "CN", "region": "asia",
+      "rent1brUsd": 780, "rent3brUsd": 1750, "foodUsd": 380, "transitUsd": 42, "utilitiesUsd": 80, "coworkingUsd": 150, "healthUsd": 90,
+      "internetMbps": 350, "safetyScore": 93, "climateScore": 78, "travelScore": 80, "englishScore": 58,
+      "vibe": "全球硬件创新与跨境出海核心，紧邻香港机场", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "hongkong", "nameZh": "中国香港", "nameEn": "Hong Kong", "countryCode": "HK", "region": "asia",
+      "rent1brUsd": 2250, "rent3brUsd": 4800, "foodUsd": 680, "transitUsd": 95, "utilitiesUsd": 165, "coworkingUsd": 340, "healthUsd": 190,
+      "internetMbps": 450, "safetyScore": 92, "climateScore": 76, "travelScore": 86, "englishScore": 85,
+      "vibe": "金融自由港 + 20 分钟直达山海郊野，零外汇管制", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "singapore", "nameZh": "新加坡", "nameEn": "Singapore", "countryCode": "SG", "region": "asia",
+      "rent1brUsd": 2650, "rent3brUsd": 5400, "foodUsd": 640, "transitUsd": 98, "utilitiesUsd": 175, "coworkingUsd": 380, "healthUsd": 220,
+      "internetMbps": 480, "safetyScore": 97, "climateScore": 70, "travelScore": 82, "englishScore": 96,
+      "vibe": "花园城市极致治安，华英双语零障碍，小贩美食平价", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "tokyo", "nameZh": "东京", "nameEn": "Tokyo", "countryCode": "JP", "region": "asia",
+      "rent1brUsd": 1180, "rent3brUsd": 2450, "foodUsd": 540, "transitUsd": 90, "utilitiesUsd": 135, "coworkingUsd": 260, "healthUsd": 145,
+      "internetMbps": 310, "safetyScore": 95, "climateScore": 82, "travelScore": 96, "englishScore": 48,
+      "vibe": "轨道交通与餐饮服务世界之巅，弱日元令外币性价比大增", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "bangkok", "nameZh": "曼谷", "nameEn": "Bangkok", "countryCode": "TH", "region": "asia",
+      "rent1brUsd": 680, "rent3brUsd": 1650, "foodUsd": 360, "transitUsd": 48, "utilitiesUsd": 92, "coworkingUsd": 145, "healthUsd": 120,
+      "internetMbps": 260, "safetyScore": 76, "climateScore": 72, "travelScore": 91, "englishScore": 64,
+      "vibe": "泳池公寓 + 国际医院 + 美食夜生活，东南亚游民中枢", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "chiangmai", "nameZh": "清迈", "nameEn": "Chiang Mai", "countryCode": "TH", "region": "asia",
+      "rent1brUsd": 420, "rent3brUsd": 980, "foodUsd": 270, "transitUsd": 35, "utilitiesUsd": 68, "coworkingUsd": 95, "healthUsd": 95,
+      "internetMbps": 220, "safetyScore": 84, "climateScore": 74, "travelScore": 88, "englishScore": 62,
+      "vibe": "全球数字游民慢生活鼻祖，咖啡馆密度极高（避开2–4月烧山季）", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "kualalumpur", "nameZh": "吉隆坡", "nameEn": "Kuala Lumpur", "countryCode": "MY", "region": "asia",
+      "rent1brUsd": 590, "rent3brUsd": 1280, "foodUsd": 330, "transitUsd": 42, "utilitiesUsd": 72, "coworkingUsd": 130, "healthUsd": 105,
+      "internetMbps": 240, "safetyScore": 78, "climateScore": 74, "travelScore": 83, "englishScore": 86,
+      "vibe": "华英双语无障碍、高档公寓极便宜、境外所得免税至2036", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "dubai", "nameZh": "迪拜", "nameEn": "Dubai", "countryCode": "AE", "region": "middle_east",
+      "rent1brUsd": 2350, "rent3brUsd": 4700, "foodUsd": 680, "transitUsd": 115, "utilitiesUsd": 195, "coworkingUsd": 350, "healthUsd": 240,
+      "internetMbps": 360, "safetyScore": 94, "climateScore": 68, "travelScore": 87, "englishScore": 94,
+      "vibe": "0% 个税 + 极速商旅航空枢纽 + 冬季绝佳晴朗海岸", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "lisbon", "nameZh": "里斯本", "nameEn": "Lisbon", "countryCode": "PT", "region": "europe",
+      "rent1brUsd": 1550, "rent3brUsd": 2950, "foodUsd": 520, "transitUsd": 48, "utilitiesUsd": 130, "coworkingUsd": 220, "healthUsd": 135,
+      "internetMbps": 240, "safetyScore": 88, "climateScore": 94, "travelScore": 90, "englishScore": 84,
+      "vibe": "全年 300 天阳光 + 欧洲游民聚集地 + 5 年欧盟身份入口", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "madrid", "nameZh": "马德里", "nameEn": "Madrid", "countryCode": "ES", "region": "europe",
+      "rent1brUsd": 1480, "rent3brUsd": 2850, "foodUsd": 510, "transitUsd": 58, "utilitiesUsd": 140, "coworkingUsd": 235, "healthUsd": 130,
+      "internetMbps": 320, "safetyScore": 87, "climateScore": 88, "travelScore": 91, "englishScore": 66,
+      "vibe": "阳光美食与欧洲拉美资本桥头堡，贝克汉姆税优加持", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "zurich", "nameZh": "苏黎世", "nameEn": "Zurich", "countryCode": "CH", "region": "europe",
+      "rent1brUsd": 2850, "rent3brUsd": 5200, "foodUsd": 960, "transitUsd": 115, "utilitiesUsd": 220, "coworkingUsd": 460, "healthUsd": 440,
+      "internetMbps": 420, "safetyScore": 95, "climateScore": 78, "travelScore": 90, "englishScore": 90,
+      "vibe": "全球顶薪与瑞郎避险财富港，湖山秩序感拉满", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "london", "nameZh": "伦敦", "nameEn": "London", "countryCode": "GB", "region": "europe",
+      "rent1brUsd": 2750, "rent3brUsd": 5100, "foodUsd": 720, "transitUsd": 215, "utilitiesUsd": 250, "coworkingUsd": 420, "healthUsd": 190,
+      "internetMbps": 190, "safetyScore": 76, "climateScore": 64, "travelScore": 90, "englishScore": 100,
+      "vibe": "金融法律与文化剧场之都，新居民享前 4 年 FIG 免税", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "tbilisi", "nameZh": "第比利斯", "nameEn": "Tbilisi", "countryCode": "GE", "region": "europe",
+      "rent1brUsd": 620, "rent3brUsd": 1250, "foodUsd": 340, "transitUsd": 25, "utilitiesUsd": 75, "coworkingUsd": 120, "healthUsd": 80,
+      "internetMbps": 120, "safetyScore": 85, "climateScore": 76, "travelScore": 82, "englishScore": 62,
+      "vibe": "95+ 国免签直住 1 年 + 1% 小微个体税传奇基地", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "newyork", "nameZh": "纽约", "nameEn": "New York", "countryCode": "US", "region": "americas",
+      "rent1brUsd": 3650, "rent3brUsd": 6800, "foodUsd": 920, "transitUsd": 135, "utilitiesUsd": 210, "coworkingUsd": 490, "healthUsd": 480,
+      "internetMbps": 320, "safetyScore": 70, "climateScore": 72, "travelScore": 92, "englishScore": 100,
+      "vibe": "全球资本、媒体与顶级职业天花板，消费基准 100", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "saopaulo", "nameZh": "圣保罗", "nameEn": "São Paulo", "countryCode": "BR", "region": "americas",
+      "rent1brUsd": 780, "rent3brUsd": 1680, "foodUsd": 390, "transitUsd": 55, "utilitiesUsd": 95, "coworkingUsd": 160, "healthUsd": 150,
+      "internetMbps": 220, "safetyScore": 58, "climateScore": 84, "travelScore": 80, "englishScore": 45,
+      "vibe": "拉美第一金融科技与美食大都会，外币购买力强", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "florianopolis", "nameZh": "弗洛里亚诺波利斯", "nameEn": "Florianópolis", "countryCode": "BR", "region": "americas",
+      "rent1brUsd": 680, "rent3brUsd": 1350, "foodUsd": 360, "transitUsd": 48, "utilitiesUsd": 88, "coworkingUsd": 135, "healthUsd": 135,
+      "internetMbps": 210, "safetyScore": 78, "climateScore": 90, "travelScore": 88, "englishScore": 52,
+      "vibe": "巴西治安前列的「硅岛」海滩游民天堂，冲浪与远程两不误", "dataStatus": "SECONDARY"
+    },
+    {
+      "id": "melbourne", "nameZh": "墨尔本", "nameEn": "Melbourne", "countryCode": "AU", "region": "oceania",
+      "rent1brUsd": 1780, "rent3brUsd": 3250, "foodUsd": 640, "transitUsd": 125, "utilitiesUsd": 180, "coworkingUsd": 310, "healthUsd": 210,
+      "internetMbps": 160, "safetyScore": 84, "climateScore": 84, "travelScore": 88, "englishScore": 100,
+      "vibe": "咖啡文化、顶级大学与南半球多元宜居典范", "dataStatus": "SECONDARY"
+    }
+  ]
+}

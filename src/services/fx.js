@@ -1,9 +1,10 @@
 /**
- * Arara Passport Index v2.0 — Non-Blocking FX Service (`arara_passport_fx_v2`)
- * 12h localStorage TTL + instant static fallback + explicit timestamp & non-live quote disclaimer
+ * ARARA GLOBAL 2.0 — Non-Blocking FX Service (`arara_passport_fx_v3`)
+ * Explicit provenance badge: VERIFIED (live/fresh 12h) | EXPIRED (stale cache) | ESTIMATED (build snapshot)
+ * NEVER fabricates live update timestamps!
  */
 
-const CACHE_KEY = 'arara_passport_fx_v2';
+const CACHE_KEY = 'arara_passport_fx_v3';
 const TTL_MS = 12 * 60 * 60 * 1000;
 const FX_API_URL = 'https://open.er-api.com/v6/latest/USD';
 
@@ -21,14 +22,17 @@ export function readCachedFx() {
 
 export function getInitialFxState(fallbackData) {
   const cached = readCachedFx();
+  const now = Date.now();
   if (cached) {
+    const expired = now - cached.fetchedAt >= TTL_MS;
     return {
       rates: { ...fallbackData.rates, ...cached.rates },
       goldBenchmark: fallbackData.goldBenchmark,
-      status: 'cached_live',
-      isFallback: false,
+      status: expired ? 'cached_stale' : 'cached_live',
+      provenance: expired ? 'EXPIRED' : 'SECONDARY',
+      isFallback: expired,
       updatedAt: cached.fetchedAt,
-      label: `缓存于 ${formatShortTime(cached.fetchedAt)}`,
+      label: `${expired ? '缓存过期' : '缓存'} · ${formatShortTime(cached.fetchedAt)}`,
       source: cached.source || 'Open ER API (12h 缓存)',
     };
   }
@@ -36,9 +40,10 @@ export function getInitialFxState(fallbackData) {
     rates: { ...fallbackData.rates },
     goldBenchmark: fallbackData.goldBenchmark,
     status: 'fallback',
+    provenance: 'ESTIMATED',
     isFallback: true,
     updatedAt: null,
-    label: `静态兜底 · ${fallbackData.snapshotDate}`,
+    label: `静态快照 · ${fallbackData.snapshotDate}`,
     source: fallbackData.source || '本地静态快照',
   };
 }
@@ -52,9 +57,10 @@ export async function loadFxRates(fallbackData, { forceRefresh = false } = {}) {
       rates: { ...fallbackData.rates, ...cached.rates },
       goldBenchmark: fallbackData.goldBenchmark,
       status: 'cached_live',
+      provenance: 'SECONDARY',
       isFallback: false,
       updatedAt: cached.fetchedAt,
-      label: `缓存于 ${formatShortTime(cached.fetchedAt)}`,
+      label: `缓存 · ${formatShortTime(cached.fetchedAt)}`,
       source: cached.source || 'Open ER API (12h 缓存)',
     };
   }
@@ -68,28 +74,25 @@ export async function loadFxRates(fallbackData, { forceRefresh = false } = {}) {
     const data = await res.json();
     if (data && data.rates && data.rates.CNY && data.rates.EUR) {
       const merged = { ...fallbackData.rates, ...data.rates };
-      const payload = {
-        rates: merged,
-        fetchedAt: now,
-        source: 'Open ER API',
-      };
+      const payload = { rates: merged, fetchedAt: now, source: 'Open ER API' };
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
       } catch {
-        // Ignore storage quota errors
+        // ignore
       }
       return {
         rates: merged,
         goldBenchmark: fallbackData.goldBenchmark,
         status: 'live',
+        provenance: 'VERIFIED',
         isFallback: false,
         updatedAt: now,
-        label: `更新于 ${formatShortTime(now)}`,
+        label: `实时缓存 · ${formatShortTime(now)}`,
         source: 'Open ER API',
       };
     }
   } catch {
-    // Immediate silent fallback below
+    // Immediate honest fallback
   }
 
   if (cached) {
@@ -97,10 +100,11 @@ export async function loadFxRates(fallbackData, { forceRefresh = false } = {}) {
       rates: { ...fallbackData.rates, ...cached.rates },
       goldBenchmark: fallbackData.goldBenchmark,
       status: 'cached_stale',
+      provenance: 'EXPIRED',
       isFallback: true,
       updatedAt: cached.fetchedAt,
       label: `兜底缓存 · ${formatShortTime(cached.fetchedAt)}`,
-      source: '本地过期缓存兜底',
+      source: '过期本地缓存兜底',
     };
   }
 
@@ -108,9 +112,10 @@ export async function loadFxRates(fallbackData, { forceRefresh = false } = {}) {
     rates: { ...fallbackData.rates },
     goldBenchmark: fallbackData.goldBenchmark,
     status: 'fallback',
+    provenance: 'ESTIMATED',
     isFallback: true,
     updatedAt: null,
-    label: `静态兜底 · ${fallbackData.snapshotDate}`,
+    label: `静态快照 · ${fallbackData.snapshotDate}`,
     source: fallbackData.source || '本地静态快照',
   };
 }
@@ -120,7 +125,6 @@ export function formatFxRate(rate) {
   if (rate >= 1000) return Math.round(rate).toLocaleString('en-US');
   if (rate >= 100) return rate.toFixed(2);
   if (rate >= 10) return rate.toFixed(3);
-  if (rate >= 1) return rate.toFixed(4);
   return rate.toFixed(4);
 }
 

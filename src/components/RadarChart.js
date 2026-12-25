@@ -1,22 +1,21 @@
 /**
- * Lightweight Pure SVG 5-Axis Radar Chart (single & multi-series overlay)
+ * Lightweight Dark-Terminal SVG 5-Axis Radar & WOS Trend Chart
  */
 
 import { esc } from './PassportBook.js';
 
 const SERIES_COLORS = [
-  { stroke: '#58CC02', fill: 'rgba(88, 204, 2, 0.22)' },
-  { stroke: '#1CB0F6', fill: 'rgba(28, 176, 246, 0.20)' },
-  { stroke: '#FF9600', fill: 'rgba(255, 150, 0, 0.18)' },
-  { stroke: '#64748B', fill: 'rgba(100, 116, 139, 0.16)' },
+  { stroke: '#34D399', fill: 'rgba(52, 211, 153, 0.22)' },
+  { stroke: '#38BDF8', fill: 'rgba(56, 189, 248, 0.20)' },
+  { stroke: '#F59E0B', fill: 'rgba(245, 158, 11, 0.18)' },
+  { stroke: '#A78BFA', fill: 'rgba(167, 139, 250, 0.16)' },
 ];
 
-export function renderRadarSvg({ axes, series, size = 250 }) {
+export function renderRadarSvg({ axes, series, size = 245 }) {
   const cx = size / 2;
   const cy = size / 2 + 4;
   const rMax = size * 0.30;
   const n = axes.length;
-
   const angleAt = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
   const pointAt = (i, pct) => {
     const a = angleAt(i);
@@ -24,15 +23,13 @@ export function renderRadarSvg({ axes, series, size = 250 }) {
     return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
   };
 
-  // Concentric pentagon grid rings
   const rings = [25, 50, 75, 100]
     .map((lvl) => {
       const pts = axes.map((_, i) => pointAt(i, lvl).map((v) => v.toFixed(1)).join(',')).join(' ');
-      return `<polygon points="${pts}" fill="${lvl === 100 ? '#F8FAFC' : 'none'}" stroke="#E2E8F0" stroke-width="1.2" />`;
+      return `<polygon points="${pts}" fill="${lvl === 100 ? 'rgba(19, 35, 62, 0.65)' : 'none'}" stroke="#1E3557" stroke-width="1.2" />`;
     })
     .join('');
 
-  // Spokes & Labels
   const spokes = axes
     .map((ax, i) => {
       const [x, y] = pointAt(i, 100);
@@ -41,27 +38,26 @@ export function renderRadarSvg({ axes, series, size = 250 }) {
       const anchor = Math.abs(lx - cx) < 10 ? 'middle' : lx > cx ? 'start' : 'end';
       const dy = isTop ? -4 : 4;
       return `
-        <line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="1.1" />
-        <text x="${lx.toFixed(1)}" y="${(ly + dy).toFixed(1)}" text-anchor="${anchor}" fill="#334155" font-size="11.5" font-weight="800">${esc(ax.label)}</text>
+        <line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#1E3557" stroke-width="1.1" />
+        <text x="${lx.toFixed(1)}" y="${(ly + dy).toFixed(1)}" text-anchor="${anchor}" fill="#CBD5E1" font-size="11" font-weight="800">${esc(ax.label)}</text>
       `;
     })
     .join('');
 
-  // Data Polygons
   const polygons = series
     .map((s, idx) => {
       const pal = s.color
-        ? { stroke: s.color, fill: s.fill || 'rgba(28, 176, 246, 0.2)' }
+        ? { stroke: s.color, fill: s.fill || 'rgba(56, 189, 248, 0.2)' }
         : SERIES_COLORS[idx % SERIES_COLORS.length];
       const pts = axes.map((ax, i) => pointAt(i, s.values[ax.key] ?? 0).map((v) => v.toFixed(1)).join(',')).join(' ');
       const dots = axes
         .map((ax, i) => {
           const [px, py] = pointAt(i, s.values[ax.key] ?? 0);
-          return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.4" fill="#FFFFFF" stroke="${pal.stroke}" stroke-width="2.2" />`;
+          return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.4" fill="#060D1A" stroke="${pal.stroke}" stroke-width="2.2" />`;
         })
         .join('');
       return `
-        <polygon points="${pts}" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="2.4" stroke-linejoin="round" />
+        <polygon points="${pts}" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="2.2" stroke-linejoin="round" />
         ${dots}
       `;
     })
@@ -78,11 +74,11 @@ export function renderRadarSvg({ axes, series, size = 250 }) {
 
 export function renderWosTrendSvg(trend) {
   const w = 640;
-  const h = 210;
+  const h = 205;
   const padL = 46;
   const padR = 20;
   const padT = 22;
-  const padB = 34;
+  const padB = 32;
   const innerW = w - padL - padR;
   const innerH = h - padT - padB;
   const minV = 8000;
@@ -98,8 +94,8 @@ export function renderWosTrendSvg(trend) {
     .map((v) => {
       const y = yAt(v);
       return `
-        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-dasharray="4 4" />
-        <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#64748B" font-size="10.5" font-weight="800">${(v / 1000).toFixed(0)}k</text>
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#1E3557" stroke-dasharray="4 4" />
+        <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#94A3B8" font-size="10.5" font-weight="700">${(v / 1000).toFixed(0)}k</text>
       `;
     })
     .join('');
@@ -110,11 +106,11 @@ export function renderWosTrendSvg(trend) {
       const y = yAt(d.wos);
       const isLast = i === trend.length - 1;
       return `
-        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 5.5 : 4}" fill="${isLast ? '#58CC02' : '#1CB0F6'}" stroke="#FFFFFF" stroke-width="2">
-          <title>${d.year} 年：全球开放指数 ${d.wos.toLocaleString()}（免签占比 ${d.vfShare}%）— ${d.note}</title>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 5.5 : 3.8}" fill="${isLast ? '#34D399' : '#38BDF8'}" stroke="#060D1A" stroke-width="2">
+          <title>${d.year} 年：WOS ${d.wos.toLocaleString()}（免签占比 ${d.vfShare}%）</title>
         </circle>
-        <text x="${x.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="#475569" font-size="11" font-weight="800">${d.year}</text>
-        ${isLast ? `<text x="${(x - 6).toFixed(1)}" y="${(y - 10).toFixed(1)}" text-anchor="end" fill="#166534" font-size="11.5" font-weight="900">${d.wos.toLocaleString()}</text>` : ''}
+        <text x="${x.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="#94A3B8" font-size="10.5" font-weight="700">${d.year}</text>
+        ${isLast ? `<text x="${(x - 6).toFixed(1)}" y="${(y - 10).toFixed(1)}" text-anchor="end" fill="#34D399" font-size="11.5" font-weight="800">${d.wos.toLocaleString()}</text>` : ''}
       `;
     })
     .join('');
@@ -122,14 +118,14 @@ export function renderWosTrendSvg(trend) {
   return `
     <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;" role="img" aria-label="全球开放度趋势图">
       <defs>
-        <linearGradient id="wosGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1CB0F6" stop-opacity="0.28" />
-          <stop offset="100%" stop-color="#1CB0F6" stop-opacity="0.02" />
+        <linearGradient id="wosGradDark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.02" />
         </linearGradient>
       </defs>
       ${gridLines}
-      <polygon points="${areaPts}" fill="url(#wosGrad)" />
-      <polyline points="${linePts}" fill="none" stroke="#1CB0F6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+      <polygon points="${areaPts}" fill="url(#wosGradDark)" />
+      <polyline points="${linePts}" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
       ${points}
     </svg>
   `;
