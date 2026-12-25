@@ -1,0 +1,27 @@
+{
+  "name": "Arara Passport · 全球护照指数与身份指南",
+  "short_name": "Arara Passport",
+  "description": "Arara 卡通风格全球护照指数：互动筛选、多国签证矩阵对比、双籍叠加模拟、迎客开放度与高清雷达海报导出。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "src/assets/arara/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "src/assets/arara/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

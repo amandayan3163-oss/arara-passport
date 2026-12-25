@@ -1,0 +1,15 @@
+{
+  "appId": "com.arara.passport",
+  "appName": "Arara Passport",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "backgroundColor": "#FFFFFF"
+    }
+  }
+}

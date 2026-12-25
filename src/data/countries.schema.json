@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arara-passport.local/schemas/countries.schema.json",
+  "title": "Arara Passport Index Country Profile",
+  "description": "Standalone schema for 190+ country/territory profiles powering Arara Passport Index (Passport Mobility + Country Profile + Legal Tax Planning + Money Velocity).",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "code",
+      "nameZh",
+      "nameEn",
+      "flag",
+      "region",
+      "blocs",
+      "coverColor",
+      "coverHex",
+      "mapPos",
+      "mobility",
+      "cities",
+      "demographics",
+      "economy",
+      "tax",
+      "livingAndMoney",
+      "highlights",
+      "summary"
+    ],
+    "properties": {
+      "code": { "type": "string", "pattern": "^[A-Z]{2}$" },
+      "nameZh": { "type": "string", "minLength": 1 },
+      "nameEn": { "type": "string", "minLength": 1 },
+      "flag": { "type": "string" },
+      "region": {
+        "type": "string",
+        "enum": ["americas", "europe", "asia", "middle_east", "oceania", "africa"]
+      },
+      "blocs": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "coverColor": {
+        "type": "string",
+        "enum": ["red", "blue", "green", "black"]
+      },
+      "coverHex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+      "mapPos": {
+        "type": "array",
+        "items": { "type": "number" },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "mobility": {
+        "type": "object",
+        "required": ["vf", "voa", "eta", "vr", "welcomingGlobal", "source", "asOf"],
+        "properties": {
+          "vf": { "type": "integer", "minimum": 0, "maximum": 198 },
+          "voa": { "type": "integer", "minimum": 0, "maximum": 198 },
+          "eta": { "type": "integer", "minimum": 0, "maximum": 198 },
+          "vr": { "type": "integer", "minimum": 0, "maximum": 198 },
+          "welcomingGlobal": { "type": "integer", "minimum": 0, "maximum": 198 },
+          "source": { "type": "string" },
+          "asOf": { "type": "string" }
+        }
+      },
+      "cities": {
+        "type": "object",
+        "required": ["business", "lifestyle"],
+        "properties": {
+          "business": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "nameEn", "note"],
+              "properties": {
+                "name": { "type": "string" },
+                "nameEn": { "type": "string" },
+                "note": { "type": "string" }
+              }
+            }
+          },
+          "lifestyle": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "nameEn", "note"],
+              "properties": {
+                "name": { "type": "string" },
+                "nameEn": { "type": "string" },
+                "note": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "demographics": {
+        "type": "object",
+        "required": ["populationM", "languages", "englishLevel", "censusSource", "ethnicComposition"],
+        "properties": {
+          "populationM": { "type": "number", "minimum": 0.01 },
+          "languages": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "englishLevel": { "type": "string" },
+          "censusSource": { "type": "string" },
+          "ethnicComposition": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["label", "pct", "color"],
+              "properties": {
+                "label": { "type": "string" },
+                "pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                "color": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "economy": {
+        "type": "object",
+        "required": ["currency", "currencyName", "gdpPerCapitaUsd", "pppPerCapitaUsd", "gdpGrowthPct", "cpiIndex", "monthlyNomadUsd", "purchasingPowerFeel"],
+        "properties": {
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "currencyName": { "type": "string" },
+          "gdpPerCapitaUsd": { "type": "number" },
+          "pppPerCapitaUsd": { "type": "number" },
+          "gdpGrowthPct": { "type": "number" },
+          "cpiIndex": { "type": "number", "minimum": 10, "maximum": 150 },
+          "monthlyNomadUsd": { "type": "number", "minimum": 300 },
+          "purchasingPowerFeel": { "type": "string" }
+        }
+      },
+      "tax": {
+        "type": "object",
+        "required": ["system", "pitTop", "cit", "capGains", "cfcIntensity", "residencySpeedMonths", "residencySpeedLabel", "scores", "planningSpace"],
+        "properties": {
+          "system": { "type": "string" },
+          "pitTop": { "type": "string" },
+          "cit": { "type": "string" },
+          "capGains": { "type": "string" },
+          "cfcIntensity": { "type": "string", "enum": ["低", "中", "高"] },
+          "residencySpeedMonths": { "type": "number" },
+          "residencySpeedLabel": { "type": "string" },
+          "scores": {
+            "type": "object",
+            "required": ["pit", "cit", "capGains", "territorial", "speed"],
+            "properties": {
+              "pit": { "type": "number", "minimum": 0, "maximum": 100 },
+              "cit": { "type": "number", "minimum": 0, "maximum": 100 },
+              "capGains": { "type": "number", "minimum": 0, "maximum": 100 },
+              "territorial": { "type": "number", "minimum": 0, "maximum": 100 },
+              "speed": { "type": "number", "minimum": 0, "maximum": 100 }
+            }
+          },
+          "planningSpace": { "type": "string" }
+        }
+      },
+      "livingAndMoney": {
+        "type": "object",
+        "required": ["consumptionExp", "immigrationEase", "immigrationPath", "developmentSpeed", "moneyVelocity"],
+        "properties": {
+          "consumptionExp": { "type": "number", "minimum": 0, "maximum": 100 },
+          "immigrationEase": { "type": "number", "minimum": 0, "maximum": 100 },
+          "immigrationPath": { "type": "string" },
+          "developmentSpeed": { "type": "number", "minimum": 0, "maximum": 100 },
+          "moneyVelocity": {
+            "type": "object",
+            "required": ["afterTaxRetention", "industrySalaryElasticity", "crossBorderPaymentEase", "note"],
+            "properties": {
+              "afterTaxRetention": { "type": "number", "minimum": 0, "maximum": 100 },
+              "industrySalaryElasticity": { "type": "number", "minimum": 0, "maximum": 100 },
+              "crossBorderPaymentEase": { "type": "number", "minimum": 0, "maximum": 100 },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      },
+      "highlights": {
+        "type": "array",
+        "items": { "type": "string" },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "summary": { "type": "string" }
+    }
+  }
+}
