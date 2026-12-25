@@ -145,12 +145,13 @@ export function parseInitialUrlParams(validCodesSet) {
   const rawTab = (params.get('tab') || '').toLowerCase().trim();
   const tabMap = {
     home: 'home',
-    discover: 'home',
+    identity: 'home',
+    combo: 'home',
     explore: 'explore',
     wall: 'explore',
+    national: 'national',
+    discover: 'national',
     passport: 'passport',
-    identity: 'identity',
-    combo: 'identity',
     compare: 'compare',
     my: 'my',
     pass: 'my',

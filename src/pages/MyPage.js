@@ -303,11 +303,29 @@ export function renderMyPage(state) {
 
   return `
     ${renderSkyHeroBanner({
-      titleHtml: '我的身份通行证',
-      subtitle: '收藏夹 · 30秒偏好测验 · 卡通分享海报 · 数据隐私',
-      mascot: 'arara_navigator_hd.png',
-      compact: true,
+      titleHtml: '我的身份<br/>与偏好档案',
+      subtitle: '收藏夹 · 测验 · 海报 · 隐私管理',
+      searchId: 'my-search-input',
+      searchValue: state.mySearch || '',
+      searchPlaceholder: '搜索任意国家，快速添加至我的收藏...',
+      searchSubmitAction: 'my',
     })}
+    ${
+      (state.mySearch || '').trim()
+        ? `<div class="quick-search-results">${state.ranked
+            .filter(({ country }) =>
+              `${country.code} ${country.iso3} ${country.nameZh} ${country.nameEn}`
+                .toLowerCase()
+                .includes(state.mySearch.trim().toLowerCase())
+            )
+            .slice(0, 5)
+            .map(({ country }) => {
+              const isFav = (state.bookmarks || []).includes(country.code);
+              return `<div class="qs-row" data-toggle-bookmark="${esc(country.code)}"><div style="display:flex;align-items:center;gap:8px;">${renderFlagSvg(country.code, 'sm')}<strong>${esc(country.nameZh)} (${esc(country.code)})</strong></div><span class="pill ${isFav ? 'pill-green' : 'pill-blue'}">${isFav ? '★ 已收藏' : '☆ 收藏'}</span></div>`;
+            })
+            .join('')}</div>`
+        : ''
+    }
 
     <div class="seg-4-card">
       <button type="button" class="seg-tab ${sub === 'favs' ? 'active' : ''}" data-my-sub="favs">

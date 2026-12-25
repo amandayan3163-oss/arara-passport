@@ -265,14 +265,51 @@ export function renderComparePage(state) {
     : `${shortZh(bestAll.country)}综合评分 ${bestAll.metrics.overall}/100，生活游玩五维 ${bestAll.metrics.compare5D.total}/100`;
   const subline = `${shortZh(bestMob.country)}免签/落地签通达 ${bestMob.metrics.mobilityTotal} 个目的地（覆盖率 ${bestMobPct}%），可展开下方五维明细与双边签证差异表。`;
 
+  const qCmp = (state.compareSearch || '').trim().toLowerCase();
+  const cmpHits = qCmp
+    ? state.ranked
+        .filter(({ country }) =>
+          `${country.code} ${country.iso3} ${country.nameZh} ${country.nameEn}`.toLowerCase().includes(qCmp)
+        )
+        .slice(0, 5)
+    : [];
+
   return `
     ${renderSkyHeroBanner({
       titleHtml: '护照对比台',
       subtitle: '多国护照对比，发现更优选择',
-      mascot: 'arara_navigator_hd.png',
+      searchId: 'compare-search-input',
+      searchValue: state.compareSearch || '',
+      searchPlaceholder: '搜索国家名称或代码，一键加入对比台...',
+      searchSubmitAction: 'compare',
       backAction: 'home',
-      compact: true,
     })}
+
+    ${
+      cmpHits.length
+        ? `
+      <div class="quick-search-results">
+        ${cmpHits
+          .map(({ country, metrics }) => {
+            const inCmp = codes.includes(country.code);
+            return `
+              <div class="qs-row" data-toggle-compare="${esc(country.code)}">
+                <div style="display:flex;align-items:center;gap:9px;">
+                  ${renderFlagSvg(country.code, 'sm')}
+                  <div>
+                    <strong style="font-size:13.5px;">${esc(country.nameZh)} (${esc(country.code)})</strong>
+                    <div style="font-size:11px;color:#5B718F;">免签 ${metrics.mobilityTotal} 地 · 综合 ${metrics.overall}/100</div>
+                  </div>
+                </div>
+                <span class="pill ${inCmp ? 'pill-green' : 'pill-blue'}">${inCmp ? '✓ 已在对比' : '+ 加入对比'}</span>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    `
+        : ''
+    }
 
     <!-- 1. 选择国家 (2-4 个) -->
     <section class="white-card">

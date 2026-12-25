@@ -173,21 +173,30 @@ export async function renderPosterToCanvas(canvas, state) {
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  const headGrad = ctx.createLinearGradient(60, 60, W - 60, 290);
-  headGrad.addColorStop(0, '#C7E5FF');
-  headGrad.addColorStop(1, '#E2F2FF');
-  ctx.fillStyle = headGrad;
-  roundRect(ctx, 60, 60, W - 120, 250, 28);
-  ctx.fill();
+  const bannerImg = await loadImage(`./src/assets/arara/banner_arara_compact.png?v=${ASSET_VER}`);
+  if (bannerImg) {
+    ctx.save();
+    roundRect(ctx, 60, 60, W - 120, 250, 28);
+    ctx.clip();
+    ctx.drawImage(bannerImg, 60, 60, W - 120, 250);
+    ctx.restore();
+  } else {
+    const headGrad = ctx.createLinearGradient(60, 60, W - 60, 290);
+    headGrad.addColorStop(0, '#C7E5FF');
+    headGrad.addColorStop(1, '#E2F2FF');
+    ctx.fillStyle = headGrad;
+    roundRect(ctx, 60, 60, W - 120, 250, 28);
+    ctx.fill();
+  }
 
-  ctx.fillStyle = '#FFFFFF';
-  roundRect(ctx, 90, 88, 250, 42, 21);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  roundRect(ctx, 86, 82, 236, 40, 20);
   ctx.fill();
-  ctx.font = '900 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.font = '900 21px "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillStyle = '#1E8E3E';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('🦜 Arara Passport', 108, 109);
+  ctx.fillText('🦜 Arara Passport', 102, 102);
 
   const axes = [
     { key: 'mobility', label: '出行自由' },
@@ -262,17 +271,19 @@ export async function renderPosterToCanvas(canvas, state) {
     presetSlug = `?preset=${codes.map((c) => c.toLowerCase()).join('-vs-')}&ref=${ref}${sa ? `&startapp=${sa}` : ''}`;
   }
 
-  ctx.font = '900 38px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.font = '900 36px "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillStyle = '#0F172A';
   ctx.textAlign = 'left';
-  ctx.fillText(titleText, 92, 182, 540);
+  ctx.fillText(titleText, 88, 178, 415);
 
-  ctx.font = '700 21px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillStyle = '#334155';
-  ctx.fillText(subText, 92, 238, 540);
+  ctx.font = '700 19.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#1E3A5F';
+  ctx.fillText(subText, 88, 228, 415);
 
-  const mascotImg = await loadImage(`./src/assets/arara/${mascotFile}?v=${ASSET_VER}`);
-  if (mascotImg) ctx.drawImage(mascotImg, W - 262, 86, 184, 184);
+  if (!bannerImg) {
+    const mascotImg = await loadImage(`./src/assets/arara/${mascotFile}?v=${ASSET_VER}`);
+    if (mascotImg) ctx.drawImage(mascotImg, W - 262, 86, 184, 184);
+  }
 
   const tileW = (W - 120 - 36) / 4;
   const tileBgs = ['#EDF6FF', '#ECFBF1', '#FFF7E6', '#F3EEFF'];
@@ -349,5 +360,5 @@ export async function renderPosterToCanvas(canvas, state) {
   ctx.textAlign = 'center';
   ctx.font = '700 15px ui-monospace, monospace';
   ctx.fillStyle = '#94A3B8';
-  ctx.fillText(`Arara Passport · v4.0.0 · 数据更新 ${state.meta.snapshotDate}`, W / 2, 1278);
+  ctx.fillText(`Arara Passport · v4.1.0 · 数据更新 ${state.meta.snapshotDate}`, W / 2, 1278);
 }

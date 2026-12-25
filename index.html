@@ -4,31 +4,37 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#EDF6FF" />
-  <meta name="description" content="Arara Passport — 全球购买力、护照对比台与生活质量指南（汇率·物价·幸福·游玩·税务·居留）" />
-  <title>Arara Passport · 全球购买力与护照对比台</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=4.0.0" />
-  <link rel="icon" type="image/png" href="./src/assets/arara/icon-192.png?v=4.0.0" />
-  <link rel="apple-touch-icon" href="./src/assets/arara/apple-touch-icon.png?v=4.0.0" />
-  <link rel="stylesheet" href="./src/styles/arara-passport.css?v=4.0.0" />
+  <meta name="description" content="Arara Passport — 全球身份、护照规划、探索、国情购买力与多国对比台" />
+  <title>Arara Passport · 全球身份与护照规划</title>
+  <link rel="manifest" href="./manifest.webmanifest?v=4.1.0" />
+  <link rel="icon" type="image/png" href="./src/assets/arara/icon-192.png?v=4.1.0" />
+  <link rel="apple-touch-icon" href="./src/assets/arara/apple-touch-icon.png?v=4.1.0" />
+  <link rel="stylesheet" href="./src/styles/arara-passport.css?v=4.1.0" />
 </head>
 <body>
   <div class="app-frame" id="arara-app">
     <header class="top-appbar" id="slot-header">
       <div class="appbar-brand" data-nav="home">
         <span class="appbar-avatar">
-          <img src="./src/assets/arara/arara_logo_hd.png?v=4.0.0" alt="Arara Passport" />
+          <img src="./src/assets/arara/arara_logo_hd.png?v=4.1.0" alt="Arara Passport" />
         </span>
         <span class="appbar-title">Arara Passport</span>
       </div>
       <div class="appbar-actions">
-        <button type="button" class="hdr-pill quiz" data-open-quiz="1">🧭 测验</button>
-        <button type="button" class="hdr-pill fav" data-open-favs="1">🔖 收藏</button>
+        <button type="button" class="hdr-pill quiz" data-open-quiz="1">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#E68A00" stroke-width="2.2"/><polygon points="16.2,7.8 13.6,13.6 7.8,16.2 10.4,10.4" fill="#EF6C00"/></svg>
+          <span>测验</span>
+        </button>
+        <button type="button" class="hdr-pill fav" data-open-favs="1">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5" stroke="#1570EF" stroke-width="2.1"/><path d="M9 4V2.8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V4" stroke="#1570EF" stroke-width="2"/><path d="M9.5 10.5l2.5 2 2.5-2V6.5h-5v4z" fill="#1570EF"/></svg>
+          <span>收藏</span>
+        </button>
       </div>
     </header>
 
     <main class="page-feed" id="slot-main">
       <div class="white-card" style="padding:28px;text-align:center;color:#5B718F;font-weight:700;">
-        正在加载全球购买力与护照数据包…
+        正在准备全球身份与护照数据…
       </div>
     </main>
 
@@ -38,6 +44,6 @@
   <div id="slot-modal"></div>
   <div id="slot-toast"></div>
 
-  <script type="module" src="./src/app.js?v=4.0.0"></script>
+  <script type="module" src="./src/app.js?v=4.1.0"></script>
 </body>
 </html>

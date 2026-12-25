@@ -1,19 +1,41 @@
 /**
- * Arara Passport Sky-Pastel Visual Suite
- * Replicates the exact reference visual language:
- * 1. Sky Hero Banner (pastel clouds, Eiffel/Pisa/BigBen/Airplane monochrome sky silhouettes, HD Arara mascot, optional pill search bar & back btn)
- * 2. 6 Glossy 3D-Cartoon Bento Module Icons (Passport, Residency, Tax, Lifestyle, Business, Risk)
- * 3. Scenic Country Cityscape Headers (Rio Christ Bay, Lisbon Coast, Singapore Marina Bay, China Skyline, Japan Fuji, Dubai, Alps, etc.)
- * 4. Cosmic Earth Horizon Insight Banner ("全球洞察 / 重要洞察")
+ * Arara Passport — 1:1 Master Visual Components
+ * Uses the literal 1:1 high-res Explorer Arara Sky Skyline Banner (banner_arara_1to1.png / banner_arara_compact.png)
+ * and 1:1 Photorealistic Glowing City-Lights Earth Insight Banner (banner_earth_1to1.png) across ALL pages!
  */
 
 import { esc } from './PassportBook.js';
 import { ASSET_VER } from '../services/scoreService.js';
 
+export const UI_ICONS = {
+  compass: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#E68A00" stroke-width="2.2"/><polygon points="16.2,7.8 13.6,13.6 7.8,16.2 10.4,10.4" fill="#EF6C00"/></svg>`,
+  bookmarkClip: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5" stroke="#1570EF" stroke-width="2.1"/><path d="M9 4V2.8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V4" stroke="#1570EF" stroke-width="2"/><path d="M9.5 10.5l2.5 2 2.5-2V6.5h-5v4z" fill="#1570EF"/></svg>`,
+  globeBlue: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><line x1="3.4" y1="9" x2="20.6" y2="9"/><line x1="3.4" y1="15" x2="20.6" y2="15"/></svg>`,
+  barsBlue: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="13" width="3.8" height="7" rx="1.2"/><rect x="10.1" y="9" width="3.8" height="11" rx="1.2"/><rect x="16.2" y="5" width="3.8" height="15" rx="1.2"/></svg>`,
+  starBlue: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12,3 14.8,8.7 21,9.6 16.5,14 17.6,20.2 12,17.3 6.4,20.2 7.5,14 3,9.6 9.2,8.7"/></svg>`,
+  cartBlue: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="19.5" r="1.6" fill="currentColor"/><circle cx="17.5" cy="19.5" r="1.6" fill="currentColor"/><path d="M3 4h2.5l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.4-1.1L20.5 7H6"/></svg>`,
+  idCardBlue: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M6 16c.6-1.3 1.5-2 2.5-2s1.9.7 2.5 2"/><line x1="14" y1="10" x2="18" y2="10"/><line x1="14" y1="14" x2="17" y2="14"/></svg>`,
+  comboBlue: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="10" height="14" rx="2"/><rect x="9" y="7" width="10" height="14" rx="2" fill="#E4F1FF"/></svg>`,
+  homeRouteBlue: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.8L12 3.5l9 7.3"/><path d="M5.5 9.8V20h13V9.8"/><path d="M9.5 20v-5.5h5V20"/></svg>`,
+  calcBlue: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><line x1="8" y1="7.5" x2="16" y2="7.5"/><circle cx="8.5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="15.5" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="16" r="1" fill="currentColor"/><circle cx="12" cy="16" r="1" fill="currentColor"/><circle cx="15.5" cy="16" r="1" fill="currentColor"/></svg>`,
+  dollarCircle: `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#1884F7"/><text x="12" y="16.2" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900" font-family="sans-serif">$</text></svg>`,
+  cartMini: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1884F7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="19.5" r="1.5" fill="#1884F7"/><circle cx="17.5" cy="19.5" r="1.5" fill="#1884F7"/><path d="M2.5 4h2.5l2.2 10.2h9.6L19.5 7H6"/></svg>`,
+  smileGreen: `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#22B356"/><circle cx="8.8" cy="10" r="1.3" fill="#FFF"/><circle cx="15.2" cy="10" r="1.3" fill="#FFF"/><path d="M8 14.2c1.1 1.8 2.5 2.6 4 2.6s2.9-.8 4-2.6" fill="none" stroke="#FFF" stroke-width="2" stroke-linecap="round"/></svg>`,
+  smileAmber: `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#F6B92B"/><circle cx="8.8" cy="10" r="1.3" fill="#FFF"/><circle cx="15.2" cy="10" r="1.3" fill="#FFF"/><path d="M8 14.2c1.1 1.8 2.5 2.6 4 2.6s2.9-.8 4-2.6" fill="none" stroke="#FFF" stroke-width="2" stroke-linecap="round"/></svg>`,
+  smileOrange: `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#F59E0B"/><circle cx="8.8" cy="10" r="1.3" fill="#FFF"/><circle cx="15.2" cy="10" r="1.3" fill="#FFF"/><path d="M8 14.2c1.1 1.8 2.5 2.6 4 2.6s2.9-.8 4-2.6" fill="none" stroke="#FFF" stroke-width="2" stroke-linecap="round"/></svg>`,
+  houseBlue: `<svg width="16" height="16" viewBox="0 0 24 24" fill="#1884F7" aria-hidden="true"><path d="M12 3.5L3 11h2.6v8.5h4.8v-5.2h3.2v5.2h4.8V11H21L12 3.5z"/></svg>`,
+  housePurple: `<svg width="16" height="16" viewBox="0 0 24 24" fill="#635BFF" aria-hidden="true"><path d="M12 3.5L3 11h2.6v8.5h4.8v-5.2h3.2v5.2h4.8V11H21L12 3.5z"/></svg>`,
+  houseTeal: `<svg width="16" height="16" viewBox="0 0 24 24" fill="#0EA5E9" aria-hidden="true"><path d="M12 3.5L3 11h2.6v8.5h4.8v-5.2h3.2v5.2h4.8V11H21L12 3.5z"/></svg>`,
+};
+
+/**
+ * 1:1 Signature Explorer Arara Sky Skyline Banner (Used across ALL pages per user instruction!)
+ * - When `searchId` is present: uses `banner_arara_1to1.png` with the real interactive white pill Search Bar inside the bottom of the banner!
+ * - When `searchId` is omitted: uses `banner_arara_compact.png` showing the exact same beloved Explorer Arara parrot holding PASSPORT against Eiffel Tower / Pisa / clouds!
+ */
 export function renderSkyHeroBanner({
   titleHtml,
   subtitle = '',
-  mascot = 'arara_navigator_hd.png',
   searchId = '',
   searchValue = '',
   searchPlaceholder = '',
@@ -21,61 +43,14 @@ export function renderSkyHeroBanner({
   backAction = '',
   compact = false,
 }) {
+  const hasSearch = Boolean(searchId);
+  const bgFile = hasSearch ? 'banner_arara_1to1.png' : 'banner_arara_compact.png';
+
   return `
-    <section class="sky-hero ${compact ? 'is-compact' : ''}">
-      <svg class="sky-hero-bg" viewBox="0 0 720 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="skyHeroGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#C6E4FF"/>
-            <stop offset="52%" stop-color="#DCEFFF"/>
-            <stop offset="100%" stop-color="#CBE7FF"/>
-          </linearGradient>
-          <linearGradient id="cloudWhite" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82"/>
-            <stop offset="100%" stop-color="#E6F4FF" stop-opacity="0.35"/>
-          </linearGradient>
-        </defs>
-        <rect width="720" height="230" fill="url(#skyHeroGrad)"/>
-
-        <!-- Soft fluffy clouds -->
-        <g fill="url(#cloudWhite)">
-          <circle cx="110" cy="48" r="36"/><circle cx="146" cy="54" r="28"/><circle cx="78" cy="58" r="24"/>
-          <circle cx="385" cy="44" r="42"/><circle cx="428" cy="52" r="32"/><circle cx="344" cy="54" r="28"/>
-          <circle cx="645" cy="40" r="44"/><circle cx="602" cy="50" r="30"/>
-          <ellipse cx="220" cy="196" rx="160" ry="38"/>
-          <ellipse cx="520" cy="202" rx="190" ry="42"/>
-        </g>
-
-        <!-- Flying airplane silhouette -->
-        <g transform="translate(382, 34) rotate(-12)" fill="#4D9BE8" opacity="0.78">
-          <path d="M0,10 L18,7 L28,0 L31,1 L25,7 L35,6 L38,3 L40,4 L37,9 L40,12 L38,13 L34,10 L24,11 L29,18 L26,19 L17,12 L0,12 Z"/>
-        </g>
-
-        <!-- Monochrome pastel-blue world landmark silhouettes (Eiffel Tower, Pisa, Big Ben) -->
-        <g fill="#8EC4F7" opacity="0.46">
-          <!-- Eiffel Tower -->
-          <path d="M402,195 L414,195 L419,166 L433,166 L438,195 L450,195 L437,140 L433,102 L428,62 L426,48 L424,62 L419,102 L415,140 Z"/>
-          <rect x="413" y="138" width="26" height="4" rx="1.5"/>
-          <rect x="417" y="104" width="18" height="3.5" rx="1.5"/>
-          <path d="M416,195 A10,13 0 0,1 436,195 Z" fill="#D6ECFF"/>
-
-          <!-- Leaning Tower of Pisa -->
-          <g transform="translate(466, 118) rotate(5)">
-            <rect x="0" y="0" width="24" height="76" rx="3"/>
-            <rect x="-2" y="14" width="28" height="3"/><rect x="-2" y="28" width="28" height="3"/>
-            <rect x="-2" y="42" width="28" height="3"/><rect x="-2" y="56" width="28" height="3"/>
-            <rect x="4" y="-8" width="16" height="9" rx="2"/>
-          </g>
-
-          <!-- Big Ben & Skyline -->
-          <rect x="358" y="116" width="22" height="80" rx="2"/>
-          <polygon points="358,116 369,92 380,116"/>
-          <circle cx="369" cy="130" r="5.5" fill="#D8EEFF"/>
-          <rect x="332" y="146" width="20" height="50" rx="2"/>
-          <rect x="504" y="134" width="22" height="62" rx="2"/>
-        </g>
-      </svg>
-
+    <section
+      class="sky-hero ${hasSearch ? 'has-search' : 'is-compact'} ${compact && !hasSearch ? 'is-compact' : ''}"
+      style="background-image: url('./src/assets/arara/${bgFile}?v=${ASSET_VER}');"
+    >
       <div class="sky-hero-body">
         <div class="sky-hero-text">
           ${
@@ -86,17 +61,14 @@ export function renderSkyHeroBanner({
           <h1 class="sky-hero-title">${titleHtml}</h1>
           ${subtitle ? `<p class="sky-hero-sub">${esc(subtitle)}</p>` : ''}
         </div>
-        <div class="sky-hero-mascot">
-          <img src="./src/assets/arara/${esc(mascot)}?v=${ASSET_VER}" alt="Arara 领航员" />
-        </div>
       </div>
 
       ${
-        searchId
+        hasSearch
           ? `
         <div class="sky-search-pill">
           <span class="sky-search-ico" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475B78" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
           </span>
           <input
             type="search"
@@ -106,7 +78,7 @@ export function renderSkyHeroBanner({
             autocomplete="off"
           />
           <button type="button" class="sky-search-go" ${searchSubmitAction ? `data-search-go="${esc(searchSubmitAction)}"` : ''} aria-label="立即搜索">
-            →
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
           </button>
         </div>
       `
@@ -217,7 +189,6 @@ export function renderScenicLandmarkSvg(code, variant = 'wide') {
 
   let scene = '';
   if (c === 'BR') {
-    // Rio Christ the Redeemer, Sugarloaf & Guanabara Bay
     scene = `
       <defs>
         <linearGradient id="scBr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6DB3F8"/><stop offset="100%" stop-color="#BBE0FF"/></linearGradient>
@@ -226,7 +197,6 @@ export function renderScenicLandmarkSvg(code, variant = 'wide') {
       <path d="M0,92 Q90,62 180,86 T360,72 L400,82 V120 H0 Z" fill="#5A9EE0" opacity="0.55"/>
       <path d="M180,120 L230,78 Q255,58 282,84 L320,120 Z" fill="#2F7A4D"/>
       <path d="M295,120 L338,52 L382,120 Z" fill="#1F5F3B"/>
-      <!-- Christ the Redeemer silhouette on Corcovado -->
       <rect x="335.5" y="31" width="5" height="22" rx="1" fill="#E2E8F0"/>
       <rect x="326" y="36" width="24" height="3.8" rx="1.5" fill="#E2E8F0"/>
       <circle cx="338" cy="29" r="2.8" fill="#E2E8F0"/>
@@ -234,7 +204,6 @@ export function renderScenicLandmarkSvg(code, variant = 'wide') {
       <path d="M40,104 H165 M210,109 H310" stroke="#BAE6FD" stroke-width="1.6" stroke-linecap="round"/>
     `;
   } else if (c === 'PT' || c === 'ES' || c === 'IT' || c === 'GR' || c === 'MT') {
-    // Lisbon / Mediterranean sunny terracotta rooftops & Atlantic bay
     scene = `
       <defs>
         <linearGradient id="scPt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7CC2FF"/><stop offset="100%" stop-color="#D4EEFF"/></linearGradient>
@@ -253,7 +222,6 @@ export function renderScenicLandmarkSvg(code, variant = 'wide') {
       <rect y="100" width="400" height="20" fill="#1D78C8" opacity="0.78"/>
     `;
   } else if (c === 'SG' || c === 'HK' || c === 'AE' || c === 'US') {
-    // Marina Bay Sands / Modern waterfront skyline
     scene = `
       <defs>
         <linearGradient id="scSg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6EB6FA"/><stop offset="100%" stop-color="#CBE7FF"/></linearGradient>
@@ -263,7 +231,6 @@ export function renderScenicLandmarkSvg(code, variant = 'wide') {
         <rect x="190" y="54" width="18" height="50"/><rect x="214" y="44" width="22" height="60"/>
         <rect x="242" y="58" width="16" height="46"/>
       </g>
-      <!-- Iconic 3-tower SkyPark silhouette -->
       <g fill="#1E4E8C">
         <rect x="304" y="44" width="12" height="56" rx="1"/>
         <rect x="326" y="44" width="12" height="56" rx="1"/>
@@ -274,7 +241,6 @@ export function renderScenicLandmarkSvg(code, variant = 'wide') {
       <path d="M90,106 H240 M275,112 H375" stroke="#BAE6FD" stroke-width="1.6"/>
     `;
   } else if (c === 'CN' || c === 'JP' || c === 'KR' || c === 'TW') {
-    // East Asia mountain silhouette + iconic tower/pagoda skyline
     scene = `
       <defs>
         <linearGradient id="scCn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6FB5F9"/><stop offset="100%" stop-color="#D2ECFF"/></linearGradient>
@@ -290,7 +256,6 @@ export function renderScenicLandmarkSvg(code, variant = 'wide') {
       <rect y="100" width="400" height="20" fill="#1B6EC2" opacity="0.78"/>
     `;
   } else {
-    // Alpine / Global scenic coastline & peaks
     scene = `
       <defs>
         <linearGradient id="scGl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#70B7FA"/><stop offset="100%" stop-color="#D5EEFF"/></linearGradient>
@@ -310,47 +275,21 @@ export function renderScenicLandmarkSvg(code, variant = 'wide') {
   `;
 }
 
+/**
+ * 1:1 Photorealistic Glowing City-Lights Earth Insight Card
+ */
 export function renderEarthInsightCard({ title = '全球洞察', bullets = [], moreLabel = '查看更多 →', moreAction = 'go-compare' }) {
   return `
-    <section class="earth-insight-card">
-      <svg class="earth-bg-svg" viewBox="0 0 680 185" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="spaceNavy" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#07193C"/>
-            <stop offset="58%" stop-color="#0B285E"/>
-            <stop offset="100%" stop-color="#13428C"/>
-          </linearGradient>
-          <radialGradient id="earthRim" cx="78%" cy="128%" r="62%">
-            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.95"/>
-            <stop offset="52%" stop-color="#1E6AD4" stop-opacity="0.75"/>
-            <stop offset="76%" stop-color="#60A5FA" stop-opacity="0.38"/>
-            <stop offset="100%" stop-color="#0B285E" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="earthBody" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#1D6FE2"/>
-            <stop offset="55%" stop-color="#0D3C84"/>
-            <stop offset="100%" stop-color="#061A3E"/>
-          </linearGradient>
-        </defs>
-        <rect width="680" height="185" fill="url(#spaceNavy)"/>
-        <circle cx="430" cy="34" r="1" fill="#BAE6FD" opacity="0.7"/>
-        <circle cx="520" cy="24" r="1.3" fill="#FFFFFF" opacity="0.8"/>
-        <circle cx="610" cy="42" r="1" fill="#BAE6FD" opacity="0.65"/>
-        <circle cx="545" cy="265" r="190" fill="url(#earthRim)"/>
-        <circle cx="552" cy="268" r="168" fill="url(#earthBody)" stroke="#7DD3FC" stroke-width="2.5" stroke-opacity="0.85"/>
-        <!-- City lights & clouds along curved Earth -->
-        <path d="M430,175 Q490,136 575,134 Q630,134 672,152" fill="none" stroke="#E0F2FE" stroke-width="3" opacity="0.55"/>
-        <g fill="#FDE68A" opacity="0.75">
-          <circle cx="496" cy="154" r="1.8"/><circle cx="508" cy="149" r="2.2"/><circle cx="522" cy="152" r="1.5"/>
-          <circle cx="548" cy="143" r="2.4"/><circle cx="562" cy="147" r="1.8"/><circle cx="585" cy="156" r="2.1"/>
-          <circle cx="604" cy="150" r="1.6"/><circle cx="622" cy="160" r="2.2"/>
-        </g>
-      </svg>
-
+    <section
+      class="earth-insight-card"
+      style="background-image: url('./src/assets/arara/banner_earth_1to1.png?v=${ASSET_VER}');"
+    >
       <div class="earth-insight-content">
         <div class="earth-insight-head">
           <div class="earth-insight-title">
-            <span class="bulb-badge" aria-hidden="true">💡</span>
+            <span class="bulb-svg" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4.6 12.3c.7.6 1.1 1.4 1.2 2.2h6.8c.1-.8.5-1.6 1.2-2.2A7 7 0 0 0 12 2z" fill="#FACC15"/><rect x="9.5" y="18" width="5" height="2" rx="1" fill="#94A3B8"/><rect x="10.3" y="20.5" width="3.4" height="1.5" rx="0.7" fill="#94A3B8"/></svg>
+            </span>
             <strong>${esc(title)}</strong>
           </div>
           <button type="button" class="earth-more-btn" data-insight-more="${esc(moreAction)}">${esc(moreLabel)}</button>

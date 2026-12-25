@@ -61,7 +61,7 @@ button { cursor: pointer; border: none; background: none; color: inherit; paddin
 /* === UNIVERSAL APP SHELL === */
 .app-frame {
   width: 100%;
-  max-width: 720px;
+  max-width: 540px;
   min-height: 100dvh;
   margin: 0 auto;
   background: linear-gradient(180deg, var(--app-bg-top) 0%, var(--app-bg-bot) 100%);
@@ -117,10 +117,11 @@ button { cursor: pointer; border: none; background: none; color: inherit; paddin
 }
 .appbar-avatar img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
 .appbar-title {
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 900;
   color: var(--brand-green);
   letter-spacing: -0.2px;
+  white-space: nowrap;
 }
 
 .appbar-actions { display: inline-flex; align-items: center; gap: 7px; }
@@ -181,94 +182,95 @@ button { cursor: pointer; border: none; background: none; color: inherit; paddin
   background: #FFFFFF;
 }
 
-/* === SKY HERO BANNER === */
+/* === SKY HERO BANNER (1:1 Explorer Arara Master Illustration + Search Pill) === */
 .sky-hero {
   position: relative;
   border-radius: 22px;
   overflow: hidden;
-  padding: 16px 16px 14px;
-  border: 1.5px solid #C5E1FE;
-  box-shadow: 0 8px 22px rgba(19, 121, 240, 0.08);
-  background: #D6ECFF;
+  padding: 18px 14px 13px;
+  border: 1.5px solid #BFE0FE;
+  box-shadow: 0 8px 22px rgba(19, 121, 240, 0.09);
+  background-color: #C7E3FD;
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: 100% 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
-.sky-hero.is-compact { padding: 14px 16px; }
-.sky-hero-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+.sky-hero.has-search {
+  min-height: 174px;
+}
+.sky-hero.is-compact {
+  min-height: 132px;
+  padding: 16px 16px;
+  justify-content: center;
+  background-position: right center;
+  background-size: cover;
+}
+@media (min-width: 460px) {
+  .sky-hero.has-search { min-height: 196px; padding: 20px 16px 14px; }
+  .sky-hero.is-compact { min-height: 146px; }
 }
 .sky-hero-body {
   position: relative;
   z-index: 2;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: flex-start;
+  justify-content: flex-start;
 }
-.sky-hero-text { flex: 1; min-width: 0; }
+.sky-hero-text {
+  max-width: 58%;
+  min-width: 0;
+}
 .sky-back-btn {
-  width: 30px;
-  height: 30px;
+  width: 29px;
+  height: 29px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.85);
   border: 1px solid #B5D8FC;
   color: #1570EF;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 900;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   box-shadow: 0 2px 6px rgba(15, 31, 56, 0.06);
 }
 .sky-hero-title {
   margin: 0 0 6px;
-  font-size: clamp(21px, 5vw, 25px);
+  font-size: clamp(22px, 5.4vw, 26px);
   font-weight: 900;
-  line-height: 1.24;
-  color: #0E1E36;
+  line-height: 1.22;
+  color: #0B1D39;
   letter-spacing: -0.3px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 .sky-hero-sub {
   margin: 0;
   font-size: 12.5px;
   font-weight: 700;
-  color: #365275;
-  line-height: 1.45;
+  color: #173258;
+  line-height: 1.4;
+  white-space: nowrap;
 }
-.sky-hero-mascot {
-  width: 118px;
-  height: 118px;
-  flex-shrink: 0;
-  margin: -8px -4px -8px 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.sky-hero-mascot img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 14px rgba(18, 72, 138, 0.18));
-}
-@media (max-width: 400px) {
-  .sky-hero-mascot { width: 100px; height: 100px; }
+@media (max-width: 390px) {
+  .sky-hero-sub { white-space: normal; font-size: 11.5px; }
 }
 
 .sky-search-pill {
   position: relative;
   z-index: 2;
-  margin-top: 10px;
+  margin-top: 12px;
   background: #FFFFFF;
   border-radius: 999px;
-  padding: 5px 5px 5px 14px;
+  padding: 5px 6px 5px 14px;
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid #D3E8FE;
-  box-shadow: 0 4px 14px rgba(17, 74, 146, 0.07);
+  border: 1.5px solid rgba(206, 230, 253, 0.95);
+  box-shadow: 0 4px 14px rgba(15, 58, 118, 0.10);
 }
 .sky-search-ico { display: inline-flex; align-items: center; flex-shrink: 0; }
 .sky-search-pill input {
@@ -652,30 +654,29 @@ button { cursor: pointer; border: none; background: none; color: inherit; paddin
 .vbar-lbl { font-size: 11px; font-weight: 700; color: var(--ink-700); margin-top: 6px; line-height: 1.25; }
 .vbar-unit { font-size: 9.5px; font-weight: 600; color: var(--ink-400); }
 
-/* === DARK COSMIC EARTH INSIGHT CARD === */
+/* === DARK COSMIC EARTH INSIGHT CARD (1:1 Photorealistic Glowing Earth Horizon) === */
 .earth-insight-card {
   position: relative;
   border-radius: 20px;
   overflow: hidden;
-  padding: 15px 16px;
+  padding: 14px 16px;
   color: #FFFFFF;
-  box-shadow: 0 8px 24px rgba(8, 28, 68, 0.2);
+  background-color: #071A42;
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: cover;
+  box-shadow: 0 8px 24px rgba(8, 28, 68, 0.22);
 }
-.earth-bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .earth-insight-content { position: relative; z-index: 2; }
-.earth-insight-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.earth-insight-title { display: inline-flex; align-items: center; gap: 7px; font-size: 15.5px; font-weight: 900; }
-.bulb-badge {
-  width: 24px; height: 24px; border-radius: 50%;
-  background: rgba(251, 191, 36, 0.22);
-  display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
-}
+.earth-insight-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+.earth-insight-title { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 900; }
+.bulb-svg { display: inline-flex; align-items: center; filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.55)); }
 .earth-more-btn { font-size: 12px; font-weight: 700; color: #93C5FD; }
-.earth-bullet-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; max-width: 88%; }
-.earth-bullet-list li { display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; font-weight: 600; color: #E2EEFF; line-height: 1.45; }
+.earth-bullet-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; max-width: 82%; }
+.earth-bullet-list li { display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; font-weight: 600; color: #EDF4FF; line-height: 1.45; text-shadow: 0 1px 3px rgba(4, 14, 36, 0.65); }
 .earth-check {
   width: 17px; height: 17px; border-radius: 50%;
-  background: #10B981; color: #FFFFFF;
+  background: #0EA5A4; color: #FFFFFF;
   font-size: 10.5px; font-weight: 900;
   display: inline-flex; align-items: center; justify-content: center;
   flex-shrink: 0; margin-top: 1px;
@@ -1121,7 +1122,7 @@ button { cursor: pointer; border: none; background: none; color: inherit; paddin
   left: 50%;
   transform: translate3d(-50%, 0, 0);
   width: 100%;
-  max-width: 720px;
+  max-width: 540px;
   z-index: 45;
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(14px);
