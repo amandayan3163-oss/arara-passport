@@ -1,15 +1,17 @@
 /**
- * Center 7: Global Risk — 5-Pillar Resilience Ratings, Chronological Policy Timeline, Alerts & Sources
+ * Sub-Page 6 (under 探索): 全球风险 (5-Pillar Country Resilience, Policy Alerts & Global Timeline)
+ * Bright Sky-Pastel Style
  */
 
 import { esc } from '../components/PassportBook.js';
+import { renderFlagSvg } from '../components/FlagIcon.js';
+import { renderSkyHeroBanner } from '../components/AraraVisuals.js';
 import { computeRiskProfile } from '../services/riskService.js';
-import { ASSET_VER } from '../services/scoreService.js';
 
 export function renderRiskPage(state) {
   const shard = state.shards.risk;
   if (!shard) {
-    return `<div class="card shimmer" style="height:220px;display:flex;align-items:center;justify-content:center;">正在按需加载全球风险监控分片…</div>`;
+    return `<div class="white-card" style="padding:26px;text-align:center;color:#5B718F;font-weight:700;">正在加载全球风险与政策预警数据包…</div>`;
   }
 
   const riskRows = Object.keys(shard.countryRisks)
@@ -21,52 +23,30 @@ export function renderRiskPage(state) {
     .sort((a, b) => (b.risk.resilienceScore || 0) - (a.risk.resilienceScore || 0));
 
   return `
-    <section class="hero-banner">
-      <div class="hero-copy">
-        <span class="hero-eyebrow">GLOBAL RISK MONITOR · PILLARS, TIMELINE & POLICY ALERTS</span>
-        <h1 class="hero-title">全球风险分项、政策时间线与官方来源预警</h1>
-        <p class="hero-desc">
-          聚焦签证收紧、税制切换、新兴市场汇率波动与跨境银行可达性，每条预警均附公开官方或机构来源。
-        </p>
-      </div>
-      <div class="hero-mascot-wrap">
-        <div class="mascot-medallion lg">
-          <img src="./src/assets/arara/arara_logo_hd.png?v=${ASSET_VER}" alt="Arara 风险监控" />
-        </div>
-      </div>
-    </section>
+    ${renderSkyHeroBanner({
+      titleHtml: '全球风险与政策动态',
+      subtitle: '国家五维安全韧性 · 签证税制变更预警 · 官方来源时间线',
+      mascot: 'arara_navigator_hd.png',
+      backAction: 'explore',
+      compact: true,
+    })}
 
-    <div class="two-col-grid" style="margin-bottom:16px;align-items:start;">
-      <div class="card">
-        <strong style="font-size:15px;display:block;margin-bottom:10px;">⚠️ 重点政策与宏观预警 (${shard.alerts.length})</strong>
+    <div class="white-card">
+      <div class="section-head">
+        <span class="section-title">⚠️ 重点政策与宏观预警 (${shard.alerts.length})</span>
+        <span class="prov-badge prov-SECONDARY">公开来源核验</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
         ${shard.alerts
           .map(
             (al) => `
-            <div class="synergy-card ${al.severity === 'HIGH' ? 'synergy-amber' : 'synergy-blue'}">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+            <div class="alert-card ${al.severity === 'HIGH' ? 'alert-amber' : 'alert-blue'}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
                 <strong>${esc(al.region)} · ${esc(al.title)}</strong>
-                <span class="prov-badge prov-${esc(al.dataStatus)}">${esc(al.severity)} · ${esc(al.dataStatus)}</span>
+                <span class="pill ${al.severity === 'HIGH' ? 'pill-rose' : 'pill-blue'}">${esc(al.severity)}</span>
               </div>
-              <div style="font-size:12px;opacity:0.94;">${esc(al.detail)}</div>
-              <div style="font-size:10.5px;opacity:0.75;margin-top:4px;">时间：${esc(al.date)} · 来源：${esc(al.source)}</div>
-            </div>
-          `
-          )
-          .join('')}
-      </div>
-
-      <div class="card">
-        <strong style="font-size:15px;display:block;margin-bottom:10px;">🗓️ 全球身份与税制变更时间线</strong>
-        ${shard.timeline
-          .map(
-            (ev) => `
-            <div class="card-soft" style="margin-bottom:8px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <span class="pill pill-blue mono">${esc(ev.date)} · ${esc(ev.country)}</span>
-                <span class="pill pill-green">${esc(ev.tag)}</span>
-              </div>
-              <div style="font-size:12.5px;color:#F1F5F9;margin-top:6px;line-height:1.5;">${esc(ev.event)}</div>
-              <div style="font-size:10.5px;color:#64748B;margin-top:4px;">来源：${esc(ev.source)}</div>
+              <div style="font-size:12px;">${esc(al.detail)}</div>
+              <div style="font-size:10.5px;opacity:0.78;margin-top:4px;">日期：${esc(al.date)} · 来源：${esc(al.source)}</div>
             </div>
           `
           )
@@ -74,37 +54,56 @@ export function renderRiskPage(state) {
       </div>
     </div>
 
-    <div class="card">
-      <strong style="font-size:15px;display:block;margin-bottom:10px;">🛡️ 14 大热门国五维抗风险韧性分项（越高越稳健）</strong>
-      <div class="cmp-table-wrap">
-        <table class="cmp-table">
+    <div class="white-card">
+      <div class="section-head">
+        <span class="section-title">🗓️ 全球移居与税制政策时间线</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${shard.timeline
+          .map(
+            (t) => `
+            <div style="background:#F6FAFF;border:1px solid #E2EFFC;border-radius:14px;padding:10px 12px;">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <strong style="font-size:13px;color:#0F1F38;">[${esc(t.tag || '动态')}] ${esc(state.profilesMap[t.country]?.nameZh || t.country)}</strong>
+                <span class="mono" style="font-size:11px;color:#1379F0;font-weight:800;">${esc(t.date)}</span>
+              </div>
+              <div style="font-size:12px;color:#2C415E;margin-top:4px;line-height:1.45;">${esc(t.event || t.title || '')}</div>
+              <div style="font-size:10.5px;color:#8297B2;margin-top:3px;">来源：${esc(t.source)}</div>
+            </div>
+          `
+          )
+          .join('')}
+      </div>
+    </div>
+
+    <div class="white-card">
+      <div class="section-head">
+        <span class="section-title">🛡️ 14 个重点国家五维韧性评估</span>
+        <span class="section-sub">分数越高代表稳定性越强</span>
+      </div>
+      <div class="pastel-table-wrap">
+        <table class="pastel-table">
           <thead>
             <tr>
-              <th>国家</th>
+              <th>国家/地区</th>
               <th>综合韧性</th>
-              <th>风险等级</th>
-              <th>地缘稳定</th>
-              <th>汇率通胀</th>
-              <th>税政可预期</th>
-              <th>治安基建</th>
+              <th>治安稳定</th>
+              <th>政策连续</th>
+              <th>汇率抗压</th>
               <th>银行可达</th>
-              <th>状态</th>
             </tr>
           </thead>
           <tbody>
             ${riskRows
               .map(
                 ({ country, risk }) => `
-                <tr>
-                  <td><button type="button" style="font-weight:800;" data-open-drawer="${esc(country.code)}">${esc(country.nameZh)} (${esc(country.code)})</button></td>
-                  <td class="mono" style="color:${risk.resilienceScore >= 80 ? '#34D399' : risk.resilienceScore >= 65 ? '#38BDF8' : '#F59E0B'};font-weight:900;">${risk.resilienceScore}</td>
-                  <td>${esc(risk.riskLevel)}</td>
-                  <td class="mono">${risk.pillars.geopolitical}</td>
-                  <td class="mono">${risk.pillars.fxInflation}</td>
-                  <td class="mono">${risk.pillars.taxRegulatory}</td>
+                <tr data-open-country="${esc(country.code)}" style="cursor:pointer;">
+                  <td><div style="display:inline-flex;align-items:center;gap:6px;">${renderFlagSvg(country.code, 'xs')} <strong>${esc(country.nameZh)}</strong></div></td>
+                  <td class="mono" style="font-weight:900;color:#0E67DC;">${risk.resilienceScore}/100</td>
                   <td class="mono">${risk.pillars.safetyInfra}</td>
+                  <td class="mono">${risk.pillars.taxRegulatory}</td>
+                  <td class="mono">${risk.pillars.fxInflation}</td>
                   <td class="mono">${risk.pillars.bankingAccess}</td>
-                  <td><span class="prov-badge prov-${esc(risk.dataStatus)}">${esc(risk.dataStatus)}</span></td>
                 </tr>
               `
               )
@@ -113,7 +112,5 @@ export function renderRiskPage(state) {
         </table>
       </div>
     </div>
-
-    <div class="disclaimer-box"><strong>风险数据声明：</strong>${esc(shard.disclaimer)}</div>
   `;
 }

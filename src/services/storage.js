@@ -14,8 +14,8 @@ export function loadPersistedState(defaultWeights) {
     const def = makeDefaultState(defaultWeights);
     const cmp =
       Array.isArray(parsed.compareCodes) && parsed.compareCodes.length
-        ? parsed.compareCodes.slice(0, 3)
-        : ['CN'];
+        ? parsed.compareCodes.slice(0, 4)
+        : ['CN', 'PT', 'SG'];
     return {
       ...def,
       ...parsed,
@@ -71,14 +71,14 @@ export function clearAllAraraPassportLocalData() {
 
 function makeDefaultState(defaultWeights) {
   return {
-    weights: { ...defaultWeights },
-    compareCodes: ['CN'],
-    comboCodes: ['CN', 'SG'],
+    weights: { ...(defaultWeights || { mobility: 28, tax: 20, money: 24, living: 14, residency: 14 }) },
+    compareCodes: ['CN', 'PT', 'SG'],
+    comboCodes: ['CN', 'PT'],
     taxCompareCodes: ['CN', 'SG', 'AE'],
     lifestyleCityIds: ['shanghai', 'tokyo', 'singapore'],
     businessCompareCodes: ['CN', 'SG', 'AE'],
-    fxBase: 'CNY',
-    fxTarget: 'USD',
+    fxBase: 'USD',
+    fxTarget: 'BRL',
     fxAmount: 10000,
     planTierPreview: 'FREE',
     savedCombos: [
@@ -124,7 +124,7 @@ export function parseInitialUrlParams(validCodesSet) {
   };
 
   const country = (params.get('country') || '').toUpperCase().trim();
-  if (country && validCodesSet.has(country)) {
+  if (country && (!validCodesSet || validCodesSet.has(country))) {
     out.country = country;
   }
 
@@ -134,7 +134,7 @@ export function parseInitialUrlParams(validCodesSet) {
       .toUpperCase()
       .split(/(?:-VS-|-PLUS-|[-,|+])/)
       .map((s) => s.trim())
-      .filter((c) => validCodesSet.has(c));
+      .filter((c) => !validCodesSet || validCodesSet.has(c));
     const unique = [...new Set(codes)].slice(0, 5);
     if (unique.length >= 1) {
       out.presetCodes = unique;
@@ -144,21 +144,23 @@ export function parseInitialUrlParams(validCodesSet) {
 
   const rawTab = (params.get('tab') || '').toLowerCase().trim();
   const tabMap = {
-    discover: 'discover',
-    wall: 'discover',
-    compare: 'discover',
+    home: 'home',
+    discover: 'home',
+    explore: 'explore',
+    wall: 'explore',
     passport: 'passport',
-    combo: 'passport',
-    welcoming: 'passport',
+    identity: 'identity',
+    combo: 'identity',
+    compare: 'compare',
+    my: 'my',
+    pass: 'my',
     residency: 'residency',
     tax: 'tax',
     lifestyle: 'lifestyle',
     business: 'business',
     risk: 'risk',
-    pass: 'pass',
   };
   if (tabMap[rawTab]) out.tab = tabMap[rawTab];
-  if (rawTab === 'compare') out.focusCompare = true;
 
   return out;
 }
@@ -180,8 +182,8 @@ export function buildShareUrl({ country, presetCodes, mode = 'compare', tab = ''
   return url.toString();
 }
 
-export function buildExternalPortalUrl(baseUrl, { ref = '', startapp = '' }) {
-  const url = new URL(baseUrl);
+export function buildExternalPortalUrl(baseUrl = 'https://amandayan3163-oss.github.io/portuguese-250/', { ref = '', startapp = '' } = {}) {
+  const url = new URL(typeof baseUrl === 'string' ? baseUrl : 'https://amandayan3163-oss.github.io/portuguese-250/');
   if (ref) url.searchParams.set('ref', ref);
   if (startapp) url.searchParams.set('startapp', startapp);
   return url.toString();

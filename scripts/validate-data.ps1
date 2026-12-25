@@ -89,7 +89,7 @@ if ($visaBarSrc -match 'type="range"' -or $visaBarSrc -match 'pointerdown') { $e
 $mapSrc = Get-Content "$root\src\components\WorldMap.js" -Raw -Encoding UTF8
 if ($mapSrc -notmatch 'stroke="none"') { $errors.Add("WorldMap must use stroke=none") }
 $storageSrc = Get-Content "$root\src\services\storage.js" -Raw -Encoding UTF8
-if ($storageSrc -notmatch "compareCodes:\s*\['CN'\]") { $errors.Add("storage.js default compareCodes must be ['CN']") }
+if ($storageSrc -notmatch "compareCodes:\s*\['CN'") { $errors.Add("storage.js default compareCodes must start with 'CN'") }
 $swSrc = Get-Content "$root\sw.js" -Raw -Encoding UTF8
 if ($swSrc -notmatch "startsWith\(CACHE_PREFIX\)") { $errors.Add("sw.js must scope cache cleanup strictly to arara-passport-*") }
 

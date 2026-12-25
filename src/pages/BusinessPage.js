@@ -1,15 +1,17 @@
 /**
- * Center 6: Global Business — 10 Major Industries + 2–5 Country Rule-Based Comparison
+ * Sub-Page 5 (under 探索): 商业机会 (10 Major Industries x 12 Global Business Hubs)
+ * Bright Sky-Pastel Style
  */
 
 import { esc } from '../components/PassportBook.js';
+import { renderFlagSvg } from '../components/FlagIcon.js';
+import { renderSkyHeroBanner } from '../components/AraraVisuals.js';
 import { scoreBusinessHub, rankHubsForIndustry } from '../services/businessService.js';
-import { ASSET_VER } from '../services/scoreService.js';
 
 export function renderBusinessPage(state) {
   const shard = state.shards.business;
   if (!shard) {
-    return `<div class="card shimmer" style="height:220px;display:flex;align-items:center;justify-content:center;">正在按需加载 10 大行业商业分片…</div>`;
+    return `<div class="white-card" style="padding:26px;text-align:center;color:#5B718F;font-weight:700;">正在加载全球 10 大行业商业评估数据包…</div>`;
   }
 
   const indId = state.businessIndustryId || shard.industries[0].id;
@@ -20,24 +22,20 @@ export function renderBusinessPage(state) {
   const rankedHubs = rankHubsForIndustry(industry, shard.hubs, state.profilesMap);
 
   return `
-    <section class="hero-banner">
-      <div class="hero-copy">
-        <span class="hero-eyebrow">GLOBAL BUSINESS · 10 INDUSTRIES & RULE-BASED HUB SCORING</span>
-        <h1 class="hero-title">10 大行业全球商业落地与 2–5 国规则对比</h1>
-        <p class="hero-desc">
-          完全公开可验证的四因子规则打分（市场生态 · 合法税制与监管 · 人才基建 · 跨境收款便利），支持 2–5 个商业枢纽同屏评估。
-        </p>
-      </div>
-      <div class="hero-mascot-wrap">
-        <div class="mascot-medallion lg">
-          <img src="./src/assets/arara/arara_compare_hd.png?v=${ASSET_VER}" alt="Arara 商业评估" />
-        </div>
-      </div>
-    </section>
+    ${renderSkyHeroBanner({
+      titleHtml: '全球商业机会评估',
+      subtitle: '10 大重点赛道 · 12 大全球商业枢纽透明规则评分',
+      mascot: 'arara_compare_hd.png',
+      backAction: 'explore',
+      compact: true,
+    })}
 
-    <div class="card" style="margin-bottom:14px;">
-      <strong style="font-size:14px;display:block;margin-bottom:8px;">🏭 选择核心赛道（共 10 大行业）</strong>
-      <div class="filter-chip-row" style="margin-bottom:10px;">
+    <div class="white-card">
+      <div class="section-head">
+        <span class="section-title">🏭 选择评估行业（共 10 大赛道）</span>
+        <span class="prov-badge prov-SECONDARY">透明规则引擎</span>
+      </div>
+      <div class="chip-row" style="margin-bottom:8px;">
         ${shard.industries
           .map(
             (ind) =>
@@ -45,21 +43,21 @@ export function renderBusinessPage(state) {
           )
           .join('')}
       </div>
-      <div style="font-size:11.5px;color:#94A3B8;">
-        当前赛道透明权重：市场生态 <strong class="mono">${Math.round(industry.weights.market * 100)}%</strong> · 监管税制 <strong class="mono">${Math.round(industry.weights.taxReg * 100)}%</strong> · 人才基建 <strong class="mono">${Math.round(industry.weights.talent * 100)}%</strong> · 跨境收款 <strong class="mono">${Math.round(industry.weights.payment * 100)}%</strong>
+      <div style="font-size:11.5px;color:#5B718F;font-weight:600;">
+        当前权重：市场生态 <strong class="mono">${Math.round(industry.weights.market * 100)}%</strong> · 监管与合法税制 <strong class="mono">${Math.round(industry.weights.taxReg * 100)}%</strong> · 人才基建 <strong class="mono">${Math.round(industry.weights.talent * 100)}%</strong> · 跨境收款 <strong class="mono">${Math.round(industry.weights.payment * 100)}%</strong>
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:14px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <strong style="font-size:15px;">⚖️ ${industry.icon} ${esc(industry.nameZh)} · 2–5 国并排对比 (${cmpCodes.length}/5)</strong>
+    <div class="white-card">
+      <div class="section-head" style="flex-wrap:wrap;">
+        <span class="section-title">⚖️ ${industry.icon} ${esc(industry.nameZh)} · 2–5 国对比 (${cmpCodes.length}/5)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           ${cmpCodes
             .map(
               (c) => `
-              <span class="dock-pill">
-                ${esc(state.profilesMap[c]?.nameZh || c)} (${esc(c)})
-                ${cmpCodes.length > 2 ? `<button type="button" data-biz-remove="${esc(c)}">×</button>` : ''}
+              <span class="pill pill-blue">
+                ${esc(state.profilesMap[c]?.nameZh || c)}
+                ${cmpCodes.length > 2 ? `<button type="button" style="font-weight:900;margin-left:3px;" data-biz-remove="${esc(c)}">×</button>` : ''}
               </span>
             `
             )
@@ -67,69 +65,70 @@ export function renderBusinessPage(state) {
           ${
             cmpCodes.length < 5 && addable.length
               ? `
-            <select id="biz-add-select" class="select-pill" aria-label="添加商业对比国">
-              <option value="">+ 添加枢纽国…</option>
-              ${addable.map((c) => `<option value="${esc(c)}">${esc(state.profilesMap[c]?.nameZh || c)} (${esc(c)})</option>`).join('')}
-            </select>
-          `
+              <select id="biz-add-select" class="select-pill" aria-label="添加商业对比国">
+                <option value="">+ 添加枢纽</option>
+                ${addable.map((c) => `<option value="${esc(c)}">${esc(state.profilesMap[c]?.nameZh || c)} (${esc(c)})</option>`).join('')}
+              </select>
+            `
               : ''
           }
         </div>
       </div>
 
-      <div class="cmp-table-wrap">
-        <table class="cmp-table">
+      <div class="pastel-table-wrap">
+        <table class="pastel-table">
           <thead>
             <tr>
-              <th>规则打分因子</th>
-              ${cmpCodes.map((c) => `<th>${esc(state.profilesMap[c]?.nameZh || c)} (${esc(c)})</th>`).join('')}
+              <th>评分维度</th>
+              ${cmpCodes
+                .map(
+                  (c) => `<th><div style="display:inline-flex;align-items:center;gap:5px;">${renderFlagSvg(c, 'xs')} ${esc(state.profilesMap[c]?.nameZh || c)}</div></th>`
+                )
+                .join('')}
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>赛道规则总分</td>
+              <td><strong>赛道综合得分</strong></td>
               ${cmpCodes
                 .map((c) => {
-                  const s = scoreBusinessHub(industry, c, shard.hubs);
-                  return `<td class="mono" style="color:#34D399;font-size:15px;font-weight:900;">${s.total ?? '—'} / 100</td>`;
+                  const sc = scoreBusinessHub(industry, c, shard.hubs);
+                  return `<td class="mono" style="font-size:16px;font-weight:900;color:#0E67DC;">${sc.total} / 100</td>`;
                 })
                 .join('')}
             </tr>
-            <tr>
-              <td>市场规模与生态</td>
-              ${cmpCodes.map((c) => `<td class="mono">${scoreBusinessHub(industry, c, shard.hubs).market ?? '—'}</td>`).join('')}
-            </tr>
-            <tr>
-              <td>监管与合法税制效率</td>
-              ${cmpCodes.map((c) => `<td class="mono">${scoreBusinessHub(industry, c, shard.hubs).taxReg ?? '—'}</td>`).join('')}
-            </tr>
-            <tr>
-              <td>人才密度与基建</td>
-              ${cmpCodes.map((c) => `<td class="mono">${scoreBusinessHub(industry, c, shard.hubs).talent ?? '—'}</td>`).join('')}
-            </tr>
-            <tr>
-              <td>跨境收款与结汇便利</td>
-              ${cmpCodes.map((c) => `<td class="mono">${scoreBusinessHub(industry, c, shard.hubs).payment ?? '—'}</td>`).join('')}
-            </tr>
+            <tr><td>市场与供应链</td>${cmpCodes.map((c) => `<td class="mono">${scoreBusinessHub(industry, c, shard.hubs).market}</td>`).join('')}</tr>
+            <tr><td>监管与合法税率</td>${cmpCodes.map((c) => `<td class="mono">${scoreBusinessHub(industry, c, shard.hubs).taxReg}</td>`).join('')}</tr>
+            <tr><td>人才与数字基建</td>${cmpCodes.map((c) => `<td class="mono">${scoreBusinessHub(industry, c, shard.hubs).talent}</td>`).join('')}</tr>
+            <tr><td>跨境结算便利度</td>${cmpCodes.map((c) => `<td class="mono">${scoreBusinessHub(industry, c, shard.hubs).payment}</td>`).join('')}</tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <div class="card">
-      <strong style="font-size:14.5px;display:block;margin-bottom:10px;">🏆 ${esc(industry.nameZh)} · 12 大商业枢纽全排行</strong>
-      ${rankedHubs
-        .map(
-          (item, idx) => `
-          <div class="fx-row" style="margin-bottom:6px;cursor:pointer;" data-open-drawer="${esc(item.code)}">
-            <span><strong class="mono" style="color:${idx < 3 ? '#FBBF24' : '#94A3B8'};margin-right:8px;">#${idx + 1}</strong>${esc(item.country.nameZh)} (${esc(item.code)})</span>
-            <span class="mono" style="color:#38BDF8;font-weight:800;">${item.score.total} / 100 <span style="font-size:10.5px;color:#64748B;">(市场${item.score.market}·税制${item.score.taxReg}·收款${item.score.payment})</span></span>
-          </div>
-        `
-        )
-        .join('')}
+    <div class="white-card">
+      <div class="section-head">
+        <span class="section-title">🏆 12 大全球商业枢纽排名 · ${esc(industry.nameZh)}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        ${rankedHubs
+          .map(
+            (row, idx) => `
+            <div class="qs-row" style="background:#F6FAFF;border:1px solid #E2EFFC;" data-open-country="${esc(row.code)}">
+              <div style="display:flex;align-items:center;gap:9px;">
+                <span class="mono" style="width:24px;font-weight:900;color:${idx < 3 ? '#D97706' : '#5B718F'};">#${idx + 1}</span>
+                ${renderFlagSvg(row.code, 'sm')}
+                <div>
+                  <strong style="font-size:13.5px;">${esc(row.country.nameZh)} (${esc(row.code)})</strong>
+                  <div style="font-size:11px;color:#5B718F;">${esc((row.country.highlights || []).join(' · '))}</div>
+                </div>
+              </div>
+              <strong class="mono" style="font-size:15.5px;color:#0E67DC;">${row.score.total} 分</strong>
+            </div>
+          `
+          )
+          .join('')}
+      </div>
     </div>
-
-    <div class="disclaimer-box"><strong>计算规则：</strong>${esc(shard.scoringFormula)}；当前口径为 <code>SECONDARY</code> 宏观参考，不构成商业投资建议。</div>
   `;
 }

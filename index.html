@@ -3,36 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#060D1A" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ARARA GLOBAL" />
-  <meta name="description" content="ARARA GLOBAL 2.0 全球身份、护照矩阵、五维对比、税务居民计算器、18城生活成本与全球风险智能终端（数据与计算驱动，不含AI聊天顾问）。" />
-  <title>ARARA GLOBAL 2.0 · 全球身份与生活智能终端</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=3.0.0" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./src/assets/arara/icon-192.png?v=3.0.0" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./src/assets/arara/apple-touch-icon.png?v=3.0.0" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./src/styles/arara-passport.css?v=3.0.0" />
+  <meta name="theme-color" content="#EDF6FF" />
+  <meta name="description" content="Arara Passport — 全球购买力、护照对比台与生活质量指南（汇率·物价·幸福·游玩·税务·居留）" />
+  <title>Arara Passport · 全球购买力与护照对比台</title>
+  <link rel="manifest" href="./manifest.webmanifest?v=4.0.0" />
+  <link rel="icon" type="image/png" href="./src/assets/arara/icon-192.png?v=4.0.0" />
+  <link rel="apple-touch-icon" href="./src/assets/arara/apple-touch-icon.png?v=4.0.0" />
+  <link rel="stylesheet" href="./src/styles/arara-passport.css?v=4.0.0" />
 </head>
 <body>
-  <div id="app">
-    <div class="skeleton-shell" aria-busy="true" aria-label="ARARA GLOBAL 2.0 终端载入骨架屏">
-      <div class="sk-topbar shimmer"></div>
-      <div class="sk-hero shimmer"></div>
-      <div class="sk-grid">
-        <div class="sk-card shimmer"></div>
-        <div class="sk-card shimmer"></div>
-        <div class="sk-card shimmer"></div>
-        <div class="sk-card shimmer"></div>
-        <div class="sk-card shimmer"></div>
-        <div class="sk-card shimmer"></div>
+  <div class="app-frame" id="arara-app">
+    <header class="top-appbar" id="slot-header">
+      <div class="appbar-brand" data-nav="home">
+        <span class="appbar-avatar">
+          <img src="./src/assets/arara/arara_logo_hd.png?v=4.0.0" alt="Arara Passport" />
+        </span>
+        <span class="appbar-title">Arara Passport</span>
       </div>
-    </div>
+      <div class="appbar-actions">
+        <button type="button" class="hdr-pill quiz" data-open-quiz="1">🧭 测验</button>
+        <button type="button" class="hdr-pill fav" data-open-favs="1">🔖 收藏</button>
+      </div>
+    </header>
+
+    <main class="page-feed" id="slot-main">
+      <div class="white-card" style="padding:28px;text-align:center;color:#5B718F;font-weight:700;">
+        正在加载全球购买力与护照数据包…
+      </div>
+    </main>
+
+    <nav class="bottom-tabbar" id="slot-tabbar" aria-label="主导航"></nav>
   </div>
-  <script type="module" src="./src/app.js?v=3.0.0"></script>
+
+  <div id="slot-modal"></div>
+  <div id="slot-toast"></div>
+
+  <script type="module" src="./src/app.js?v=4.0.0"></script>
 </body>
 </html>

@@ -1,16 +1,18 @@
 /**
- * Center 5: Global Lifestyle — First Batch 18 Global Cities + 2–5 City Comparison + Cost of Living Calculator
+ * Sub-Page 4 (under 探索): 生活城市 (18 Global Cities + 2-5 City Comparison + Cost of Living Calculator)
+ * Bright Sky-Pastel Style
  */
 
 import { esc } from '../components/PassportBook.js';
+import { renderFlagSvg } from '../components/FlagIcon.js';
+import { renderSkyHeroBanner } from '../components/AraraVisuals.js';
 import { calculateCityMonthlyCost } from '../services/lifestyleService.js';
 import { convertAmount, formatMoneyShort } from '../services/fx.js';
-import { ASSET_VER } from '../services/scoreService.js';
 
 export function renderLifestylePage(state) {
   const shard = state.shards.cities;
   if (!shard) {
-    return `<div class="card shimmer" style="height:220px;display:flex;align-items:center;justify-content:center;">正在按需加载 18 城生活成本分片…</div>`;
+    return `<div class="white-card" style="padding:26px;text-align:center;color:#5B718F;font-weight:700;">正在加载全球 18 城生活成本数据包…</div>`;
   }
 
   const cities = shard.cities;
@@ -31,143 +33,143 @@ export function renderLifestylePage(state) {
   }));
 
   return `
-    <section class="hero-banner">
-      <div class="hero-copy">
-        <span class="hero-eyebrow">GLOBAL LIFESTYLE · 18 CITIES & COST OF LIVING CALCULATOR</span>
-        <h1 class="hero-title">首批 18 城生活情报 · 2–5 城并排对比 & 成本计算器</h1>
-        <p class="hero-desc">
-          按家庭规模、居住档位与办公需求实时拆分房租、餐饮、交通、水电网与医疗预算，并同步按置顶基准币种（${esc(baseCur)}）折算。
-        </p>
-      </div>
-      <div class="hero-mascot-wrap">
-        <div class="mascot-medallion lg">
-          <img src="./src/assets/arara/arara_world_hd.png?v=${ASSET_VER}" alt="Arara 18城生活" />
-        </div>
-      </div>
-    </section>
+    ${renderSkyHeroBanner({
+      titleHtml: '全球生活城市成本',
+      subtitle: '首批 18 座全球标杆城市 · 2-5 城并排对比与分项计算器',
+      mascot: 'arara_world_hd.png',
+      backAction: 'explore',
+      compact: true,
+    })}
 
-    <div class="card" style="margin-bottom:14px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-        <strong style="font-size:15px;">🧮 Cost of Living Calculator · 生活成本参数</strong>
-        <span class="prov-badge prov-SECONDARY">SECONDARY · 18 城中位月度参考</span>
+    <div class="white-card">
+      <div class="section-head">
+        <span class="section-title">🧮 生活成本计算器参数</span>
+        <span class="prov-badge prov-SECONDARY">18 城月度样本</span>
       </div>
 
-      <div class="three-col-grid" style="margin-bottom:12px;">
+      <div class="three-col-grid">
         <div class="form-field" style="margin-bottom:0;">
-          <label for="city-household">居住规模</label>
+          <label for="city-household">家庭规模</label>
           <select id="city-household">
-            <option value="single" ${calcCfg.household === 'single' ? 'selected' : ''}>单人游民 / 职场（1居）</option>
-            <option value="couple" ${calcCfg.household === 'couple' ? 'selected' : ''}>两人伴侣（宽敞1–2居）</option>
+            <option value="single" ${calcCfg.household === 'single' ? 'selected' : ''}>单人旅居 / 职场（1居）</option>
+            <option value="couple" ${calcCfg.household === 'couple' ? 'selected' : ''}>双人伴侣（1-2居）</option>
             <option value="family" ${calcCfg.household === 'family' ? 'selected' : ''}>三口及以上家庭（3居）</option>
           </select>
         </div>
+
         <div class="form-field" style="margin-bottom:0;">
-          <label for="city-tier">生活品质档位</label>
+          <label for="city-tier">消费与地段档位</label>
           <select id="city-tier">
-            <option value="lean" ${calcCfg.tier === 'lean' ? 'selected' : ''}>精简本地性价比 (0.78×)</option>
-            <option value="comfort" ${calcCfg.tier === 'comfort' ? 'selected' : ''}>品质舒适标准 (1.00×)</option>
+            <option value="lean" ${calcCfg.tier === 'lean' ? 'selected' : ''}>精打细算 / 非核心区 (0.78×)</option>
+            <option value="comfort" ${calcCfg.tier === 'comfort' ? 'selected' : ''}>品质舒适 / 便捷生活圈 (1.0×)</option>
             <option value="luxury" ${calcCfg.tier === 'luxury' ? 'selected' : ''}>高端核心地段 (1.48×)</option>
           </select>
         </div>
+
         <div style="display:flex;align-items:flex-end;">
           <label class="toggle-check" style="width:100%;">
             <input type="checkbox" id="city-cowork" ${calcCfg.includeCoworking ? 'checked' : ''} />
-            <span>计入共享办公 / 商业空间</span>
+            <span>计入共享办公工位</span>
           </label>
         </div>
       </div>
+    </div>
 
-      <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
-        <span class="filter-label">已选对比城市 (${selectedCities.length}/5)：</span>
-        ${selectedCities
-          .map(
-            (c) => `
-            <span class="dock-pill">
-              ${esc(c.nameZh)} (${esc(c.countryCode)})
-              ${selectedCities.length > 2 ? `<button type="button" data-city-remove="${esc(c.id)}">×</button>` : ''}
-            </span>
-          `
-          )
-          .join('')}
-        ${
-          selectedCities.length < 5 && addable.length
-            ? `
-          <select id="city-add-select" class="select-pill" aria-label="添加对比城市">
-            <option value="">+ 添加城市（最多 5 城）…</option>
-            ${addable.map((c) => `<option value="${esc(c.id)}">${esc(c.nameZh)} (${esc(c.nameEn)})</option>`).join('')}
-          </select>
-        `
-            : ''
-        }
+    <div class="white-card">
+      <div class="section-head" style="flex-wrap:wrap;">
+        <span class="section-title">🏙️ 2–5 城分项预算对比 (${selectedCities.length}/5)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          ${selectedCities
+            .map(
+              (c) => `
+              <span class="pill pill-blue">
+                ${esc(c.nameZh)}
+                ${selectedCities.length > 2 ? `<button type="button" style="font-weight:900;margin-left:3px;" data-city-remove="${esc(c.id)}">×</button>` : ''}
+              </span>
+            `
+            )
+            .join('')}
+          ${
+            selectedCities.length < 5 && addable.length
+              ? `
+              <select id="city-add-select" class="select-pill" aria-label="添加对比城市">
+                <option value="">+ 添加城市</option>
+                ${addable.map((c) => `<option value="${esc(c.id)}">${esc(c.nameZh)} · ${esc(state.profilesMap[c.countryCode]?.nameZh || c.countryCode)}</option>`).join('')}
+              </select>
+            `
+              : ''
+          }
+        </div>
+      </div>
+
+      <div class="pastel-table-wrap">
+        <table class="pastel-table">
+          <thead>
+            <tr>
+              <th>月度项目</th>
+              ${calcs
+                .map(
+                  ({ city }) => `<th><div style="display:inline-flex;align-items:center;gap:5px;">${renderFlagSvg(city.countryCode, 'xs')} ${esc(city.nameZh)}</div></th>`
+                )
+                .join('')}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>月度合计 (USD)</strong></td>
+              ${calcs
+                .map(
+                  ({ cost }) => `<td class="mono" style="font-size:15px;font-weight:900;color:#0E67DC;">$${cost.totalUsd.toLocaleString()}</td>`
+                )
+                .join('')}
+            </tr>
+            <tr>
+              <td><strong>折合 ${esc(baseCur)}</strong></td>
+              ${calcs
+                .map(({ cost }) => {
+                  const localAmt = convertAmount(cost.totalUsd, 'USD', baseCur, state.fx.rates);
+                  return `<td class="mono" style="font-weight:800;color:#15803D;">${formatMoneyShort(localAmt)} ${esc(baseCur)}</td>`;
+                })
+                .join('')}
+            </tr>
+            <tr><td>公寓月租</td>${calcs.map(({ cost }) => `<td class="mono">$${cost.rent.toLocaleString()}</td>`).join('')}</tr>
+            <tr><td>餐饮与生鲜</td>${calcs.map(({ cost }) => `<td class="mono">$${cost.food.toLocaleString()}</td>`).join('')}</tr>
+            <tr><td>市内交通</td>${calcs.map(({ cost }) => `<td class="mono">$${cost.transit.toLocaleString()}</td>`).join('')}</tr>
+            <tr><td>水电网通讯</td>${calcs.map(({ cost }) => `<td class="mono">$${cost.utilities.toLocaleString()}</td>`).join('')}</tr>
+            <tr><td>基础医疗保险</td>${calcs.map(({ cost }) => `<td class="mono">$${cost.health.toLocaleString()}</td>`).join('')}</tr>
+            <tr><td>安全 / 网速</td>${calcs.map(({ city }) => `<td>安全 ${city.safetyScore} · ${city.internetMbps}M</td>`).join('')}</tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
-    <div class="cmp-table-wrap" style="margin-bottom:16px;">
-      <table class="cmp-table">
-        <thead>
-          <tr>
-            <th>月度分项 / 城市体验</th>
-            ${calcs
-              .map(
-                ({ city }) =>
-                  `<th><button type="button" style="font-weight:800;" data-open-drawer="${esc(city.countryCode)}">${esc(city.nameZh)} <span style="color:#64748B;">${esc(city.countryCode)}</span></button></th>`
-              )
-              .join('')}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>月度估算总计 (USD)</td>
-            ${calcs.map(({ cost }) => `<td class="mono" style="color:#34D399;font-size:15px;font-weight:900;">$${cost.totalUsd.toLocaleString()}</td>`).join('')}
-          </tr>
-          <tr>
-            <td>折合 ${esc(baseCur)} / 月</td>
-            ${calcs
-              .map(({ cost }) => {
-                const v = convertAmount(cost.totalUsd, 'USD', baseCur, state.fx.rates);
-                return `<td class="mono" style="color:#38BDF8;font-weight:800;">${formatMoneyShort(v)} ${esc(baseCur)}</td>`;
-              })
-              .join('')}
-          </tr>
-          <tr><td>房租预算</td>${calcs.map(({ cost }) => `<td class="mono">$${cost.rent.toLocaleString()}</td>`).join('')}</tr>
-          <tr><td>餐饮日常</td>${calcs.map(({ cost }) => `<td class="mono">$${cost.food.toLocaleString()}</td>`).join('')}</tr>
-          <tr><td>通勤交通</td>${calcs.map(({ cost }) => `<td class="mono">$${cost.transit.toLocaleString()}</td>`).join('')}</tr>
-          <tr><td>水电网账单</td>${calcs.map(({ cost }) => `<td class="mono">$${cost.utilities.toLocaleString()}</td>`).join('')}</tr>
-          <tr><td>共享办公</td>${calcs.map(({ cost }) => `<td class="mono">$${cost.coworking.toLocaleString()}</td>`).join('')}</tr>
-          <tr><td>医疗保险参考</td>${calcs.map(({ cost }) => `<td class="mono">$${cost.health.toLocaleString()}</td>`).join('')}</tr>
-          <tr><td>宽带均值</td>${calcs.map(({ city }) => `<td class="mono">${city.internetMbps} Mbps</td>`).join('')}</tr>
-          <tr><td>安全 / 气候 / 游玩</td>${calcs.map(({ city }) => `<td class="mono">${city.safetyScore} / ${city.climateScore} / ${city.travelScore}</td>`).join('')}</tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="card">
-      <strong style="font-size:15px;display:block;margin-bottom:10px;">🏙️ 首批 18 城全览（点击一键加入上方对比）</strong>
-      <div class="three-col-grid">
+    <div class="white-card">
+      <div class="section-head">
+        <span class="section-title">🌍 全部 18 座全球城市名录 <span class="section-sub">点击加入或移出对比</span></span>
+      </div>
+      <div class="two-col-grid">
         ${cities
-          .map((city) => {
-            const c = calculateCityMonthlyCost(city, calcCfg);
-            const active = selectedIds.includes(city.id);
+          .map((c) => {
+            const active = selectedIds.includes(c.id);
+            const est = calculateCityMonthlyCost(c, calcCfg);
             return `
-              <div class="card-soft" style="${active ? 'border-color:#38BDF8;' : ''}">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                  <strong style="font-size:14px;">${esc(city.nameZh)} <span style="font-size:11px;color:#64748B;">${esc(city.countryCode)}</span></strong>
-                  <span class="mono" style="color:#34D399;font-weight:900;">$${c.totalUsd.toLocaleString()}/月</span>
+              <button type="button" class="qs-row" style="text-align:left;border:1.5px solid ${active ? '#1379F0' : '#E2EFFC'};background:${active ? '#EDF6FF' : '#F8FBFF'};" data-city-toggle="${esc(c.id)}">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                  ${renderFlagSvg(c.countryCode, 'sm')}
+                  <div style="min-width:0;">
+                    <strong style="font-size:13.5px;display:block;">${esc(c.nameZh)} · ${esc(state.profilesMap[c.countryCode]?.nameZh || c.countryCode)}</strong>
+                    <span style="font-size:11px;color:#5B718F;">${esc(c.vibe || '国际化生活圈')}</span>
+                  </div>
                 </div>
-                <p style="margin:5px 0 8px;font-size:11.5px;color:#94A3B8;line-height:1.45;">${esc(city.vibe)}</p>
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <span class="mono" style="font-size:10.5px;color:#CBD5E1;">安全${city.safetyScore} · 游玩${city.travelScore} · ${city.internetMbps}M</span>
-                  <button type="button" class="btn ${active ? 'btn-blue' : 'btn-ghost'} btn-sm" data-city-toggle="${esc(city.id)}">
-                    ${active ? '✓ 对比中' : '+ 对比'}
-                  </button>
+                <div style="text-align:right;flex-shrink:0;">
+                  <strong class="mono" style="color:#0E67DC;font-size:14px;">$${est.totalUsd.toLocaleString()}</strong>
+                  <div style="font-size:10px;color:${active ? '#1379F0' : '#8297B2'};font-weight:800;">${active ? '✓ 对比中' : '+ 对比'}</div>
                 </div>
-              </div>
+              </button>
             `;
           })
           .join('')}
       </div>
     </div>
-
-    <div class="disclaimer-box"><strong>口径说明：</strong>${esc(shard.note)}</div>
   `;
 }

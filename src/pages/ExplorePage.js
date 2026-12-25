@@ -1,0 +1,248 @@
+/**
+ * Tab 2: 探索 (ExplorePage) — Replicates User Mockup 4 ("探索全球，规划更好的生活")
+ * - Sky Hero Banner + Search bar
+ * - 4-column Global KPI Strip (199 国家和地区 | 177 免签目的地 | 74.2 全球自由度 | 2026 数据更新)
+ * - 2x3 Pastel Bento Grid of the 6 Intelligence Modules:
+ *     护照智能 / 居留规划 / 全球税务 / 生活城市 / 商业机会 / 全球风险
+ * - ⭐ 全球护照对比 Your Global Comparison (3 scenic mini-cards)
+ * - 📰 全球动态 Global News (verified policy & migration updates)
+ * - Delegates smoothly to any of the 6 pastel sub-pages when state.exploreSub is active.
+ */
+
+import { esc } from '../components/PassportBook.js';
+import { renderFlagSvg } from '../components/FlagIcon.js';
+import {
+  renderSkyHeroBanner,
+  renderBentoIconSvg,
+  renderScenicLandmarkSvg,
+} from '../components/AraraVisuals.js';
+import { renderPassportPage } from './PassportPage.js';
+import { renderResidencyPage } from './ResidencyPage.js';
+import { renderTaxPage } from './TaxPage.js';
+import { renderLifestylePage } from './LifestylePage.js';
+import { renderBusinessPage } from './BusinessPage.js';
+import { renderRiskPage } from './RiskPage.js';
+
+const BENTO_MODULES = [
+  { id: 'passport', cls: 'bento-passport', title: '护照智能', line1: '全球护照能力', line2: '与免签地图' },
+  { id: 'residency', cls: 'bento-residency', title: '居留规划', line1: '居留路线与', line2: '入籍方案' },
+  { id: 'tax', cls: 'bento-tax', title: '全球税务', line1: '各国税率比较', line2: '与税务模拟' },
+  { id: 'lifestyle', cls: 'bento-lifestyle', title: '生活城市', line1: '全球城市生活成本', line2: '与宜居指数' },
+  { id: 'business', cls: 'bento-business', title: '商业机会', line1: '全球商业环境', line2: '与市场机会' },
+  { id: 'risk', cls: 'bento-risk', title: '全球风险', line1: '国家风险评估', line2: '与预警提醒' },
+];
+
+const STATIC_NEWS_FALLBACK = [
+  {
+    icon: '🌐',
+    title: '全球流动性与免签互免协定持续扩容',
+    desc: '多国推进电子旅行授权 (eTA) 与互免签证便利化，跨国商务与旅居通达效率稳步提升。',
+    date: '2026-12-24',
+  },
+  {
+    icon: '🏡',
+    title: '欧洲与亚太数字游民及高才居留政策年度盘点',
+    desc: '葡萄牙 IFICI 科研优惠、西班牙游民居留、新加坡 ONE Pass 与日本高度人才通道维持高关注度。',
+    date: '2026-12-18',
+  },
+];
+
+function renderExploreSearchHits(state) {
+  const q = (state.exploreSearch || '').trim().toLowerCase();
+  if (!q) return '';
+
+  const countryHits = state.ranked
+    .filter(({ country }) =>
+      `${country.code} ${country.iso3} ${country.nameZh} ${country.nameEn} ${country.highlights.join(' ')}`
+        .toLowerCase()
+        .includes(q)
+    )
+    .slice(0, 5);
+
+  const moduleHits = BENTO_MODULES.filter((m) =>
+    `${m.title} ${m.line1} ${m.line2}`.toLowerCase().includes(q)
+  );
+
+  if (!countryHits.length && !moduleHits.length) {
+    return `
+      <div class="quick-search-results">
+        <div style="padding:8px 10px;font-size:12.5px;color:#5B718F;font-weight:700;">
+          未找到“${esc(state.exploreSearch)}”匹配的核心档案，可点击下方「护照智能」检索 199 国家与地区全索引。
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="quick-search-results">
+      ${moduleHits
+        .map(
+          (m) => `
+          <div class="qs-row" data-go-explore-sub="${esc(m.id)}">
+            <div>
+              <strong style="font-size:13.5px;">进入专题：${esc(m.title)}</strong>
+              <div style="font-size:11px;color:#5B718F;">${esc(m.line1)}${esc(m.line2)}</div>
+            </div>
+            <span class="pill pill-blue">打开模块 →</span>
+          </div>
+        `
+        )
+        .join('')}
+      ${countryHits
+        .map(
+          ({ country, metrics }) => `
+          <div class="qs-row" data-open-country="${esc(country.code)}">
+            <div style="display:flex;align-items:center;gap:9px;">
+              ${renderFlagSvg(country.code, 'sm')}
+              <div>
+                <strong style="font-size:13.5px;">${esc(country.nameZh)} (${esc(country.code)})</strong>
+                <div style="font-size:11px;color:#5B718F;">综合 ${metrics.overall}/100 · 免签 ${metrics.mobilityTotal} 地 · 五维 ${metrics.compare5D.total}/100</div>
+              </div>
+            </div>
+            <span class="pill pill-green">详情 →</span>
+          </div>
+        `
+        )
+        .join('')}
+    </div>
+  `;
+}
+
+export function renderExplorePage(state) {
+  if (state.exploreSub === 'passport') return renderPassportPage(state);
+  if (state.exploreSub === 'residency') return renderResidencyPage(state);
+  if (state.exploreSub === 'tax') return renderTaxPage(state);
+  if (state.exploreSub === 'lifestyle') return renderLifestylePage(state);
+  if (state.exploreSub === 'business') return renderBusinessPage(state);
+  if (state.exploreSub === 'risk') return renderRiskPage(state);
+
+  const topMobility = Math.max(...state.ranked.map((r) => r.metrics.mobilityTotal || 0));
+  const avgFreedom = (
+    state.ranked.reduce((acc, r) => acc + (r.metrics.overall || 0), 0) / Math.max(1, state.ranked.length)
+  ).toFixed(1);
+
+  const showcaseCodes = ['BR', 'PT', 'SG'].filter((c) => state.rankedMap[c]);
+
+  const riskShard = state.shards.risk;
+  const newsItems = riskShard?.timeline
+    ? riskShard.timeline.slice(0, 2).map((t) => ({
+        icon: '🌐',
+        title: `${state.profilesMap[t.country]?.nameZh || t.country} · ${t.tag || '全球动态'}`,
+        desc: t.event || t.title || '',
+        date: t.date,
+      }))
+    : STATIC_NEWS_FALLBACK;
+
+  return `
+    ${renderSkyHeroBanner({
+      titleHtml: '探索全球，<br/>规划更好的生活',
+      subtitle: '护照 · 居留 · 税务 · 生活 · 商业 · 风险',
+      mascot: 'arara_navigator_hd.png',
+      searchId: 'explore-search-input',
+      searchValue: state.exploreSearch || '',
+      searchPlaceholder: '搜索国家、城市、护照或居留方案...',
+      searchSubmitAction: 'explore',
+    })}
+
+    ${renderExploreSearchHits(state)}
+
+    <!-- 4-Column KPI Strip -->
+    <section class="kpi-4-card" aria-label="全球核心数据概览">
+      <div class="kpi-cell">
+        <span class="kpi-ico">🌐</span>
+        <strong class="kpi-num mono">${state.countriesIndex.length}</strong>
+        <span class="kpi-lbl">国家和地区</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-ico">✈️</span>
+        <strong class="kpi-num mono">${topMobility}</strong>
+        <span class="kpi-lbl">最高免签目的地</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-ico">📊</span>
+        <strong class="kpi-num mono">${avgFreedom}</strong>
+        <span class="kpi-lbl">核心综合均值</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-ico">📅</span>
+        <strong class="kpi-num mono">2026</strong>
+        <span class="kpi-lbl">数据快照年份</span>
+      </div>
+    </section>
+
+    <!-- 2x3 Pastel Bento Grid -->
+    <section class="bento-6-grid" aria-label="六大全球智能模块">
+      ${BENTO_MODULES.map(
+        (m) => `
+        <button type="button" class="bento-card ${m.cls}" data-go-explore-sub="${esc(m.id)}">
+          <div class="bento-ico">${renderBentoIconSvg(m.id)}</div>
+          <div class="bento-copy">
+            <strong>${esc(m.title)}</strong>
+            <span>${esc(m.line1)}<br/>${esc(m.line2)}</span>
+          </div>
+          <span class="bento-go" aria-hidden="true">→</span>
+        </button>
+      `
+      ).join('')}
+    </section>
+
+    <!-- ⭐ 全球护照对比 Your Global Comparison -->
+    <section class="white-card">
+      <div class="section-head">
+        <span class="section-title">⭐ 全球护照对比 <span class="section-sub">Your Global Comparison</span></span>
+        <button type="button" class="section-link" data-nav="compare">查看全部 →</button>
+      </div>
+
+      <div class="scenic-mini-trio">
+        ${showcaseCodes
+          .map((code) => {
+            const { country, metrics } = state.rankedMap[code];
+            return `
+              <article class="scenic-mini-card" data-open-country="${esc(country.code)}">
+                <div class="smc-top">
+                  <div class="smc-head">
+                    ${renderFlagSvg(country.code, 'sm')}
+                    <div>
+                      <strong>${esc(country.nameZh)}</strong>
+                      <span>${esc(country.nameEn)}</span>
+                    </div>
+                  </div>
+                  <div class="smc-score mono">${metrics.overall} <small>/100</small></div>
+                  <div class="smc-delta">▲ 五维 ${metrics.compare5D.total} · ${metrics.mobilityTotal}免签</div>
+                </div>
+                <div class="smc-art">
+                  ${renderScenicLandmarkSvg(country.code, 'mini')}
+                </div>
+              </article>
+            `;
+          })
+          .join('')}
+      </div>
+    </section>
+
+    <!-- 📰 全球动态 Global News -->
+    <section class="white-card">
+      <div class="section-head">
+        <span class="section-title">📰 全球动态 <span class="section-sub">Global Policy & Mobility</span></span>
+        <button type="button" class="section-link" data-go-explore-sub="risk">更多 →</button>
+      </div>
+
+      ${newsItems
+        .map(
+          (n) => `
+          <div class="news-row" data-go-explore-sub="risk">
+            <div class="news-thumb" aria-hidden="true">${n.icon}</div>
+            <div class="news-body">
+              <div class="news-title-line">
+                <strong>${esc(n.title)}</strong>
+                <span class="news-date">● ${esc(n.date)}</span>
+              </div>
+              <div class="news-desc">${esc(n.desc)}</div>
+            </div>
+          </div>
+        `
+        )
+        .join('')}
+    </section>
+  `;
+}

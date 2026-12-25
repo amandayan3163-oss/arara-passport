@@ -1,5 +1,5 @@
 /**
- * ARARA GLOBAL 2.0 — Borderless Color-Block World Map (Deep Navy Terminal + Zero Country Strokes!)
+ * Arara Passport — Bright Sky-Pastel Borderless Color-Block World Map (Zero Country Strokes!)
  * Strictly distinguishes VF / VOA / ETA / EVISA / VR / SELF / UNVERIFIED.
  */
 
@@ -8,13 +8,13 @@ import { VISA_META } from '../services/visaService.js';
 import { BACKDROP_LANDMASSES, COUNTRY_SHAPES } from '../data/world_map_shapes.js';
 
 const FILL_MAP = {
-  SELF: '#FBBF24',
-  VF: '#34D399',
-  VOA: '#38BDF8',
+  SELF: '#1570EF',
+  VF: '#2FB344',
+  VOA: '#2394FF',
   ETA: '#F59E0B',
-  EVISA: '#A78BFA',
-  VR: '#334155',
-  UNVERIFIED: '#1E293B',
+  EVISA: '#8B5CF6',
+  VR: '#B9CCE2',
+  UNVERIFIED: '#D5E3F2',
 };
 
 export function renderWorldMapSvg({
@@ -22,14 +22,14 @@ export function renderWorldMapSvg({
   selectedCode = null,
   countries,
   statusResolver,
-  title = '无边界色块世界地图（点击任意国家呼出侧滑抽屉）',
+  title = '全球免签色块地图（点击国家查看档案）',
   showIslandFallback = true,
 }) {
   const activeSel = selectedCode || anchorCode;
   const selShape = COUNTRY_SHAPES[activeSel];
 
   const backdropPaths = BACKDROP_LANDMASSES.map(
-    (d) => `<path d="${d}" fill="#13233E" stroke="none" stroke-width="0" />`
+    (d) => `<path d="${d}" fill="#D2E4F6" stroke="none" stroke-width="0" />`
   ).join('');
 
   const countryPaths = countries
@@ -64,12 +64,12 @@ export function renderWorldMapSvg({
     const selCountry = countries.find((x) => x.code === selectedCode);
     pulseOverlay = `
       <g class="map-selection-fx" transform="translate(${cx}, ${cy})" pointer-events="none">
-        <circle class="map-pulse-ring" cx="0" cy="0" r="14" fill="none" stroke="#38BDF8" stroke-width="2.5" />
-        <circle class="map-pulse-ring delay" cx="0" cy="0" r="14" fill="none" stroke="#FBBF24" stroke-width="2.5" />
-        <circle cx="0" cy="0" r="4.8" fill="#FBBF24" stroke="#060D1A" stroke-width="2" />
+        <circle class="map-pulse-ring" cx="0" cy="0" r="14" fill="none" stroke="#1570EF" stroke-width="2.4" />
+        <circle class="map-pulse-ring delay" cx="0" cy="0" r="14" fill="none" stroke="#F59E0B" stroke-width="2.4" />
+        <circle cx="0" cy="0" r="4.8" fill="#1570EF" stroke="#FFFFFF" stroke-width="2" />
         <g class="map-plane-badge">
-          <rect x="10" y="-22" width="80" height="22" rx="11" fill="#060D1A" stroke="#38BDF8" stroke-width="1.2" />
-          <text x="50" y="-8" text-anchor="middle" fill="#F1F5F9" font-size="10.5" font-weight="800">✈ ${esc(selCountry ? selCountry.nameZh : selectedCode)}</text>
+          <rect x="10" y="-22" width="82" height="22" rx="11" fill="#FFFFFF" stroke="#1570EF" stroke-width="1.4" />
+          <text x="51" y="-8" text-anchor="middle" fill="#0F172A" font-size="10.5" font-weight="800">✈ ${esc(selCountry ? selCountry.nameZh : selectedCode)}</text>
         </g>
       </g>
     `;
@@ -79,7 +79,7 @@ export function renderWorldMapSvg({
   const islandStrip = showIslandFallback
     ? `
       <div class="island-fallback-bar">
-        <span class="island-lbl">🏝️ 小岛国 / 微缩枢纽兜底点击：</span>
+        <span class="island-lbl">🏝️ 岛国与枢纽直达：</span>
         <div class="island-pills">
           ${islands
             .map((c) => {
@@ -102,18 +102,18 @@ export function renderWorldMapSvg({
   return `
     <div class="world-map-wrap">
       <div class="world-map-head">
-        <strong style="font-size:13px;color:#F1F5F9;">🗺️ ${esc(title)}</strong>
+        <strong class="map-title-txt">🗺️ ${esc(title)}</strong>
         <div class="world-map-legend">
-          <span class="legend-dot"><i style="background:#34D399"></i>免签</span>
-          <span class="legend-dot"><i style="background:#38BDF8"></i>落地签</span>
+          <span class="legend-dot"><i style="background:#2FB344"></i>免签</span>
+          <span class="legend-dot"><i style="background:#2394FF"></i>落地签</span>
           <span class="legend-dot"><i style="background:#F59E0B"></i>eTA</span>
-          <span class="legend-dot"><i style="background:#A78BFA"></i>电子签</span>
-          <span class="legend-dot"><i style="background:#334155"></i>需签</span>
-          <span class="legend-dot"><i style="background:#FBBF24"></i>锚点</span>
+          <span class="legend-dot"><i style="background:#8B5CF6"></i>电子签</span>
+          <span class="legend-dot"><i style="background:#B9CCE2"></i>需签</span>
+          <span class="legend-dot"><i style="background:#1570EF"></i>本国</span>
         </div>
       </div>
       <svg class="world-map-svg" viewBox="0 0 1000 470" role="img" aria-label="无边界色块签证地图">
-        <rect x="0" y="0" width="1000" height="470" rx="16" fill="#071222" />
+        <rect x="0" y="0" width="1000" height="470" rx="16" fill="#E6F3FF" />
         <g class="map-backdrop-layer">${backdropPaths}</g>
         <g class="map-countries-layer">${countryPaths}</g>
         ${pulseOverlay}

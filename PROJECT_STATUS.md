@@ -1,9 +1,9 @@
-# ARARA GLOBAL 2.0 (`v3.0.0`) — PROJECT STATUS & AUDIT RECORD
+# Arara Passport (`v4.0.0`) — PROJECT STATUS & AUDIT RECORD
 
 **仓库**：`amandayan3163-oss/arara-passport`  
 **在线地址**：https://amandayan3163-oss.github.io/arara-passport/  
 **审计与构建日期**：2026-12-25  
-**架构版本**：`v3.0.0`（零构建原生 ES Modules · 分片 `/data/*` · PWA + GitHub Pages）
+**架构版本**：`v4.0.0`（明亮天空蓝手账 App 框架 · 零构建原生 ES Modules · 13 分片 `/data/*` · PWA + GitHub Pages）
 
 ---
 
