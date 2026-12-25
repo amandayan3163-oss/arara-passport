@@ -1,18 +1,27 @@
-/* Arara Passport Index — Network-First Code/Data + Offline Fallback Service Worker */
-const CACHE_NAME = 'arara-passport-v1.0.1';
+/* Arara Passport Index v2.0 — Strictly Isolated Cache Namespace (`arara-passport-*` only!)
+ * NEVER deletes or interferes with caches from sibling sites (e.g., portuguese-250).
+ * Network-first for HTML/JS/CSS/JSON + Cache-first for versioned static HD PNGs.
+ * No forced page reload on activate.
+ */
+const CACHE_PREFIX = 'arara-passport-';
+const CACHE_NAME = 'arara-passport-v2.0.0';
 
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.webmanifest',
-  './src/styles/arara-passport.css',
-  './src/app.js',
+  './manifest.webmanifest?v=2.0.0',
+  './src/styles/arara-passport.css?v=2.0.0',
+  './src/app.js?v=2.0.0',
   './src/engine/scoring.js',
   './src/services/fx.js',
   './src/services/storage.js',
+  './src/data/world_map_shapes.js',
   './src/components/PassportBook.js',
   './src/components/RadarChart.js',
   './src/components/WorldMap.js',
+  './src/components/VisaStepBar.js',
+  './src/components/FxTopBar.js',
+  './src/components/Motion.js',
   './src/components/PosterCanvas.js',
   './src/pages/WallPage.js',
   './src/pages/CountryDetailPage.js',
@@ -20,20 +29,14 @@ const CORE_ASSETS = [
   './src/pages/ComboPage.js',
   './src/pages/WelcomingPage.js',
   './src/pages/PassPage.js',
-  './src/data/countries.json',
-  './src/data/visa_matrix.json',
-  './src/data/scores_meta.json',
-  './src/data/fx_fallback.json',
-  './src/assets/arara/arara_logo_head.png',
-  './src/assets/arara/parrot_s3_travel.png',
-  './src/assets/arara/parrot_scale.png',
-  './src/assets/arara/parrot_cash.png',
-  './src/assets/arara/parrot_trophy.png',
-  './src/assets/arara/parrot_diamond.png',
-  './src/assets/arara/parrot_wand.png',
-  './src/assets/arara/parrot_champ_leap.png',
-  './src/assets/arara/parrot_point.png',
-  './src/assets/arara/parrot_s1_daily.png',
+  './src/data/countries.json?v=2.0.0',
+  './src/data/visa_matrix.json?v=2.0.0',
+  './src/data/scores_meta.json?v=2.0.0',
+  './src/data/fx_fallback.json?v=2.0.0',
+  './src/assets/arara/arara_logo_hd.png?v=2.0.0',
+  './src/assets/arara/arara_navigator_hd.png?v=2.0.0',
+  './src/assets/arara/arara_compare_hd.png?v=2.0.0',
+  './src/assets/arara/arara_world_hd.png?v=2.0.0',
 ];
 
 self.addEventListener('install', (event) => {
@@ -44,22 +47,23 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+          .map((k) => caches.delete(k))
+      )
+    )
   );
 });
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  // Let live FX API bypass SW so fx.js handles 12h TTL & fallback cleanly
   if (url.origin !== self.location.origin) return;
 
   const isStaticMedia = /\.(png|jpg|jpeg|webp|svg|ico)$/i.test(url.pathname);
-
   if (isStaticMedia) {
-    // Cache-first for static Arara mascot images
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
@@ -75,7 +79,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first with offline cache fallback for HTML, JS, CSS, JSON
   event.respondWith(
     fetch(event.request, { cache: 'no-cache' })
       .then((res) => {

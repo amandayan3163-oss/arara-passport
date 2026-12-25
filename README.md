@@ -1,32 +1,30 @@
-# 🦜 Arara Passport · 全球护照指数与身份指南（独立项目）
+# 🦜 Arara Passport v2.0 · 全球护照指数与四维对比台（独立仓库）
 
-全量复刻 `passportindex.org/?country=br` 核心能力（交互筛选、2–4 国矩阵对比、双/多籍叠加模拟、反向迎客榜与全球开放度），并升级为 **Arara 卡通风格 PWA / Capacitor-ready 应用**，新增国情城市、官方人口结构统计、实时/缓存汇率与购买力标尺、合法税务筹划五维雷达以及「赚钱速度」三因子打分模型。
+在线地址：https://amandayan3163-oss.github.io/arara-passport/  
+代码仓库：https://github.com/amandayan3163-oss/arara-passport
 
-## 核心架构
-- **零构建原生 ES Modules + PWA**：无需 `node_modules` 或打包即可在 Windows / GitHub Pages / Cloudflare Pages 直接运行；同时预置 `capacitor.config.json`（`webDir: "."`），后续可在有 Node.js 的环境直接 `npx cap add android/ios` 出双端 App 包。
-- **离线静态数据包 + 增量汇率刷新**：
-  - `src/data/countries.json`：48 个核心热门国家/地区（覆盖红/蓝/绿/黑全四色封面与六大洲），遵循 `src/data/countries.schema.json`，可平滑扩充至 199 国。
-  - `src/data/visa_matrix.json`：48 × 48 = 2,304 组精确双边签证矩阵。
-  - `src/data/scores_meta.json`：可调权重预设、段位徽章与 2018–2026 全球开放指数（WOS）趋势。
-  - `src/services/fx.js`：客户端拉取最新汇率并写入 `localStorage`（TTL 12h），离线自动回退至 `fx_fallback.json` 并展示 `Cached` 状态标签。
+> **强隔离声明**：本仓库与外语站 `amandayan3163-oss/portuguese-250` 在代码仓、GitHub Pages 路径、Service Worker 缓存前缀（`arara-passport-*`）及 `localStorage` 命名空间（`arara_passport_*`）层面 100% 独立，跨站导流仅使用普通外链（支持 `ref` / `startapp` 参数）。
 
-## 五大核心模块
-1. **护照墙（Explore / Wall）**：按红/蓝/绿/黑封面、大洲、国际联盟（欧盟/申根/南共市/东盟/GCC/金砖/英联邦）、免签门槛与 6 种排序实时筛选；卡片首屏分层呈现综合分 + 流动度 + 搞钱速 + 3 个核心标签。
-2. **单国深度档案（支持 `?country=br` 直达）**：交互式世界签证着色地图 + 5 栏抽屉（签证与地图 / 城市与人口 / 汇率与物价 / 税制与筹划 / 生活与搞钱）+ 「赚钱速度」三因子弹窗拆解。
-3. **矩阵与对比台（Compare Matrix）**：2–4 国同屏横评 + 五维叠加雷达图 + 目的地签证色块矩阵 +「仅看差异目的地」开关。
-4. **双/多籍叠加模拟器（Combo Lab）**：精确计算叠加第 2/3 本护照后的边际免签增量、新解锁目的地列表、税籍切换影响与策略协同提示。
-5. **迎客榜与海报工坊（Welcoming & Passport Pass）**：反向查看各国对全球的入境开放度与 WOS 趋势；本地 Canvas 一键导出 900×1350 高清 Arara 卡通雷达海报，自动注入 `ref` 渠道码与 `preset` 回显链接。
+---
 
-## 快速本地预览与校验
+## 核心能力（v2.0 终极规范落地）
+1. **无边界色块世界地图 + 小岛国兜底直达**：50 个核心国家/地区（含马尔代夫、新加坡、香港、台湾、塞舌尔、毛里求斯、马耳他、塞浦路斯、圣基茨、冰岛等）采用无国界描边（`stroke: none`）纯色块填充；点击即刻触发质心脉冲环 + 纸飞机角标并平滑滑出侧边国家档案抽屉，零刷新不闪屏。
+2. **纯点击免签分段条**：彻底禁用 `input[type="range"]` 与拖动/滑扫，仅响应离散档位胶囊点击，带 `scale(0.96 -> 1.04 -> 1)` 微弹、数字平滑滚动与局部交叉淡入。
+3. **四维对比台与置顶换汇报价条**：
+   - 置顶换汇条默认基准 `CNY`（可切 `USD / EUR`），支持正反向汇率、默认 `10,000` 双向换算、显式缓存时间戳及「参考报价 / 非实盘」标签。
+   - 对比台槽位 1 锁定默认 **中国 (`CN`)**，槽位 2/3 默认为空（最多 3 国同屏），无巴西/葡萄牙默认残留；每列支持一键「设为换算目标」。
+   - 首屏锁定四行核心对比（汇率 + 迷你走势、物价 + 普通/远程双口径、幸福指数、气候 + 12 个月气温降水柱图）并直接输出等权 100 分打分（中国参考口径：`汇率 18 + 物价 21 + 幸福 16 + 气候 16 = 71 / 100`）。
+4. **高清手账卡通素材与 GPU 动效**：全站重做 512×512 透明高清卡通旅行手账插画（`?v=2.0.0`），动效严格限定 `transform` / `opacity` 并完整支持 `prefers-reduced-motion: reduce`。
+5. **扩展钩子**：内置 4 题身份/合法税务场景小测验、黄金（XAU）与本币购买力宏观对照位、高清 900×1350 Canvas 海报工坊，以及 Telegram Mini App `startapp` / `ref` 导流参数解析。
+
+## 数据来源与免责声明
+- **签证流动度**：综合参考 Arton Capital Passport Index / Henley 2026 公开快照（198 核心目的地口径）与 50×50 双边矩阵（数据包版本 `v2.0.0`，快照日期 `2026-12-25`）。
+- **汇率与宏观**：客户端增量拉取公开汇率接口并缓存 12 小时，离线自动回退至 `src/data/fx_fallback.json`，明确标注「参考报价 / 非实盘」。
+- **物价、幸福与气候**：参考公开生活成本基准（纽约=100）、World Happiness Report 2025/2026 公开分值及长期月均气象数据；缺省项均标注「估算/待补充」。
+- **合规免责**：本应用仅作出行研究与宏观对比科普参考，不构成任何投资、移民、法律、合法税务筹划或实盘外汇建议。
+
+## 本地校验与预览
 ```powershell
-# 1. 运行数据完整性与合规校验（须 0 错误）
 powershell -ExecutionPolicy Bypass -File scripts\validate-data.ps1
-
-# 2. 启动零依赖本地预览服务（默认 http://127.0.0.1:8090/）
-powershell -ExecutionPolicy Bypass -File scripts\serve.ps1
+powershell -ExecutionPolicy Bypass -File scripts\serve.ps1 -Port 8090
 ```
-
-## 支持的直达 URL 参数
-- `http://127.0.0.1:8090/?country=br` — 直达巴西深度档案页
-- `http://127.0.0.1:8090/?preset=br-vs-ae&ref=xhs01` — 直达「巴西 vs 阿联酋」对比矩阵并写入渠道码
-- `http://127.0.0.1:8090/?preset=cn-plus-br-plus-pt&ref=vip` — 直达「中国 + 巴西 + 葡萄牙」多籍叠加模拟器

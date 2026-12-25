@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "snapshotDate": "2026-12-25",
-  "dataSourceNote": "签证流动口径综合参考 Arton Capital Passport Index / Henley 2026 公开数据（满分 198 个联合国成员及核心地区），并辅以 43 个热门国家/地区精确双边矩阵。",
+  "dataSourceNote": "签证流动口径综合参考 Arton Capital Passport Index / Henley 2026 公开快照（满分 198 个核心目的地），辅以 50 国/地区精确双边矩阵；幸福指数参考 World Happiness Report 2025/2026 公开数据，物价参考公开生活成本基准（纽约=100），气候参考长期月均气象数据。",
   "defaultWeights": {
     "mobility": 28,
     "tax": 20,
@@ -11,9 +11,9 @@
   },
   "weightLabels": {
     "mobility": { "title": "出行自由度", "desc": "免签 + 落地签 + eTA/电子签覆盖与核心强国通达度" },
-    "tax": { "title": "税制效率", "desc": "合法税务筹划空间、个税/企税/资本利得与办理落地速度" },
+    "tax": { "title": "合法税务筹划", "desc": "属地税制友好度、个税/企税/资本利得与居留落地速度" },
     "money": { "title": "赚钱速度", "desc": "税后可支配留存 × 产业薪资弹性 × 跨境收款便利度" },
-    "living": { "title": "消费与物价", "desc": "消费体验、城市品质与收入折算后的购买力体感" },
+    "living": { "title": "物价与消费", "desc": "生活成本体验、城市品质与收入折算后的真实购买力" },
     "residency": { "title": "移居与成长", "desc": "居留/入籍路径友好度、人口活力与发展速度" }
   },
   "weightPresets": [
@@ -42,12 +42,13 @@
       "weights": { "mobility": 20, "tax": 15, "money": 15, "living": 25, "residency": 25 }
     }
   ],
+  "visaSteps": [0, 60, 100, 130, 150, 165, 170],
   "tiers": [
-    { "grade": "S+", "min": 84, "label": "传奇金翼", "color": "#D97706", "bg": "#FEF3C7", "mascot": "parrot_trophy.png" },
-    { "grade": "S", "min": 76, "label": "钻石领航", "color": "#0284C7", "bg": "#E0F2FE", "mascot": "parrot_diamond.png" },
-    { "grade": "A", "min": 68, "label": "翡翠先锋", "color": "#46A302", "bg": "#EDF9E7", "mascot": "parrot_s3_travel.png" },
-    { "grade": "B", "min": 58, "label": "琥珀进阶", "color": "#B45309", "bg": "#FFF4E3", "mascot": "parrot_scale.png" },
-    { "grade": "C", "min": 0, "label": "探索起步", "color": "#475569", "bg": "#F1F5F9", "mascot": "parrot_s1_daily.png" }
+    { "grade": "S+", "min": 84, "label": "传奇金翼", "color": "#B45309", "bg": "#FEF3C7", "mascot": "arara_navigator_hd.png" },
+    { "grade": "S", "min": 76, "label": "钻石领航", "color": "#0369A1", "bg": "#E0F2FE", "mascot": "arara_world_hd.png" },
+    { "grade": "A", "min": 68, "label": "翡翠先锋", "color": "#3F9A00", "bg": "#EDF9E7", "mascot": "arara_compare_hd.png" },
+    { "grade": "B", "min": 58, "label": "琥珀进阶", "color": "#B45309", "bg": "#FFF4E3", "mascot": "arara_logo_hd.png" },
+    { "grade": "C", "min": 0, "label": "探索起步", "color": "#475569", "bg": "#F1F5F9", "mascot": "arara_logo_hd.png" }
   ],
   "worldOpennessTrend": [
     { "year": 2018, "wos": 18250, "vfShare": 43.2, "evisaShare": 11.4, "note": "疫情前传统免签缓步扩容" },
@@ -61,8 +62,8 @@
     { "year": 2026, "wos": 22580, "vfShare": 50.8, "evisaShare": 21.7, "note": "全球开放度创新高 · 数字签证提速" }
   ],
   "disclaimers": {
-    "general": "本工具仅供出行研究、宏观对比与身份规划科普参考，不构成任何法律、税务、移民或金融投资建议。签证与税法条款动态变化，行前请务必以目的国使领馆及官方税务机关最新公告为准。",
-    "tax": "税制效率与合法税务筹划空间仅基于公开税法结构（属地原则、税率阶梯、双边协定与合规居留工具）进行量化展示，所有跨境安排均须遵循当地与原籍国合法申报义务。",
-    "demographics": "人口结构与族裔构成标签均援引各国官方统计局/人口普查公开分类（如巴西 IBGE 普查分类、美国 Census 分类），仅用于客观呈现多元社会与语言文化背景。"
+    "general": "本工具仅供护照出行研究、宏观指标对比与科普参考，不构成任何投资、移民、法律、税务或外汇实盘交易建议。签证政策、汇率及税法条款动态变化，实际决策请务必以官方使领馆、持牌金融机构及专业税务顾问意见为准。",
+    "tax": "合法税务筹划与属地税制友好度仅基于公开税制结构（属地原则、税率阶梯、双边协定与合规居留工具）进行量化参考，所有跨境安排均须严格履行当地与原籍国法定申报义务。",
+    "demographics": "人口结构与族裔构成标签均援引各国官方统计局/人口普查公开分类（如巴西 IBGE 普查、美国 Census 等），仅用于客观呈现多元社会与语言文化背景。"
   }
 }

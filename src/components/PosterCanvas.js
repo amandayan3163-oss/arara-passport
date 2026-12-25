@@ -1,10 +1,9 @@
 /**
- * Arara HD Canvas Radar Poster Generator (900 x 1350 social-ready vertical card)
- * Supports Single Country, Multi Compare, and Multi-Passport Combo posters
- * Includes Arara mascot cutout, 5-axis radar, Money Velocity / Delta KPIs, and ref/preset attribution badge.
+ * Arara HD Canvas Radar Poster Generator v2.0 (900 x 1350 vertical travel-journal card)
+ * Uses bespoke HD transparent PNGs (?v=2.0.0) & displays 4D 100-pt comparison score + ref/startapp attribution.
  */
 
-import { computeComboOverlay } from '../engine/scoring.js';
+import { computeComboOverlay, ASSET_VER } from '../engine/scoring.js';
 
 const imageCache = new Map();
 
@@ -31,7 +30,6 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 function drawStylizedQr(ctx, x, y, size, seedStr) {
-  // Deterministic crisp visual matrix badge representing share parameter hash
   let hash = 2166136261;
   for (let i = 0; i < seedStr.length; i++) {
     hash ^= seedStr.charCodeAt(i);
@@ -48,10 +46,7 @@ function drawStylizedQr(ctx, x, y, size, seedStr) {
 
   for (let r = 0; r < grid; r++) {
     for (let c = 0; c < grid; c++) {
-      const corner =
-        (r < 3 && c < 3) ||
-        (r < 3 && c >= grid - 3) ||
-        (r >= grid - 3 && c < 3);
+      const corner = (r < 3 && c < 3) || (r < 3 && c >= grid - 3) || (r >= grid - 3 && c < 3);
       let on = false;
       if (corner) {
         const rr = r >= grid - 3 ? r - (grid - 3) : r;
@@ -79,7 +74,6 @@ function drawCanvasRadar(ctx, cx, cy, rMax, axes, seriesList) {
     return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
   };
 
-  // Rings
   [25, 50, 75, 100].forEach((lvl) => {
     ctx.beginPath();
     axes.forEach((_, i) => {
@@ -97,7 +91,6 @@ function drawCanvasRadar(ctx, cx, cy, rMax, axes, seriesList) {
     ctx.stroke();
   });
 
-  // Spokes & Labels
   ctx.font = '800 22px "Nunito", "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillStyle = '#334155';
   axes.forEach((ax, i) => {
@@ -116,7 +109,6 @@ function drawCanvasRadar(ctx, cx, cy, rMax, axes, seriesList) {
     ctx.fillText(ax.label, lx, isTop ? ly - 6 : ly);
   });
 
-  // Polygons
   const strokes = ['#58CC02', '#1CB0F6', '#FF9600'];
   const fills = ['rgba(88, 204, 2, 0.24)', 'rgba(28, 176, 246, 0.22)', 'rgba(255, 150, 0, 0.20)'];
   seriesList.forEach((s, idx) => {
@@ -158,8 +150,8 @@ export async function renderPosterToCanvas(canvas, state) {
   const mode = cfg.mode || 'single';
   const nickname = (state.userNickname || 'Arara 探索家').slice(0, 18);
   const ref = (state.refCode || 'arara_vip').slice(0, 22);
+  const sa = (state.startAppParam || '').trim();
 
-  // Soft white + pastel sky/mint canvas background
   const bg = ctx.createLinearGradient(0, 0, W, H);
   bg.addColorStop(0, '#F3FBF4');
   bg.addColorStop(0.45, '#FFFFFF');
@@ -167,7 +159,6 @@ export async function renderPosterToCanvas(canvas, state) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Outer card frame
   ctx.fillStyle = '#FFFFFF';
   roundRect(ctx, 36, 36, W - 72, H - 72, 42);
   ctx.fill();
@@ -175,7 +166,6 @@ export async function renderPosterToCanvas(canvas, state) {
   ctx.lineWidth = 4;
   ctx.stroke();
 
-  // Header gradient banner inside card
   const headGrad = ctx.createLinearGradient(56, 56, W - 56, 290);
   headGrad.addColorStop(0, '#EDF9E7');
   headGrad.addColorStop(0.55, '#E8F6FE');
@@ -184,25 +174,24 @@ export async function renderPosterToCanvas(canvas, state) {
   roundRect(ctx, 60, 60, W - 120, 250, 32);
   ctx.fill();
 
-  // Brand tag
   ctx.fillStyle = '#FFFFFF';
-  roundRect(ctx, 90, 88, 300, 44, 22);
+  roundRect(ctx, 90, 88, 315, 44, 22);
   ctx.fill();
   ctx.font = '900 20px "Nunito", "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillStyle = '#46A302';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('🦜 ARARA PASSPORT INDEX', 112, 111);
+  ctx.fillText('🦜 ARARA PASSPORT v2.0', 112, 111);
 
   const axes = [
     { key: 'mobility', label: '出行自由' },
-    { key: 'tax', label: '税制效率' },
+    { key: 'tax', label: '税务筹划' },
     { key: 'money', label: '赚钱速度' },
-    { key: 'living', label: '消费体验' },
+    { key: 'living', label: '物价体验' },
     { key: 'residency', label: '移居成长' },
   ];
 
-  let mascotFile = 'parrot_trophy.png';
+  let mascotFile = 'arara_navigator_hd.png';
   let titleText = '';
   let subText = '';
   let seriesList = [];
@@ -211,82 +200,79 @@ export async function renderPosterToCanvas(canvas, state) {
   let presetSlug = '';
 
   if (mode === 'single') {
-    const entry = state.rankedMap[cfg.singleCode] || state.rankedMap.BR;
+    const entry = state.rankedMap[cfg.singleCode] || state.rankedMap.CN || state.ranked[0];
     const { country, metrics } = entry;
-    mascotFile = metrics.tier.mascot || 'parrot_s3_travel.png';
-    titleText = `${country.nameZh} (${country.code}) 全维护照档案`;
-    subText = `${country.nameEn} · 全球通行 #${metrics.powerRank} · ${metrics.tier.grade} ${metrics.tier.label}`;
+    mascotFile = metrics.tier.mascot || 'arara_navigator_hd.png';
+    titleText = `${country.nameZh} (${country.code}) 护照与四维档案`;
+    subText = `${country.nameEn} · 四维 ${metrics.compare4D.total}/100 · ${metrics.tier.grade} ${metrics.tier.label}`;
     seriesList = [{ name: country.nameZh, values: metrics.sub }];
     kpiCards = [
-      { label: 'Arara 综合分', val: `${metrics.overall}`, color: '#46A302' },
+      { label: '四维总分', val: `${metrics.compare4D.total}/100`, color: '#46A302' },
       { label: '全球流动度', val: `${metrics.mobilityTotal}/198`, color: '#0369A1' },
-      { label: '合法税制效率', val: `${metrics.sub.tax}分`, color: '#B45309' },
+      { label: '属地税制友好', val: `${metrics.sub.tax}分`, color: '#B45309' },
       { label: '赚钱速度', val: `${metrics.sub.money}分`, color: '#166534' },
     ];
-    highlightLine = `核心标签：${country.highlights.join('  ·  ')}`;
-    presetSlug = `?country=${country.code.toLowerCase()}&ref=${ref}`;
+    highlightLine = `四维明细：汇率${metrics.compare4D.fx} · 物价${metrics.compare4D.cost} · 幸福${metrics.compare4D.happiness} · 气候${metrics.compare4D.climate}`;
+    presetSlug = `?country=${country.code.toLowerCase()}&ref=${ref}${sa ? `&startapp=${sa}` : ''}`;
   } else if (mode === 'compare') {
-    const codes = (state.compareCodes || ['BR', 'AE']).slice(0, 3);
+    const codes = (state.compareCodes || ['CN']).slice(0, 3);
     const items = codes.map((c) => state.rankedMap[c]).filter(Boolean);
-    mascotFile = 'parrot_scale.png';
+    mascotFile = 'arara_compare_hd.png';
     titleText = items.map((i) => i.country.nameZh).join(' vs ');
-    subText = `多护照五维能力 & 税制赚钱速度横评`;
+    subText = `汇率 · 物价 · 幸福 · 气候 四维 100 分同屏横评`;
     seriesList = items.map((i) => ({ name: i.country.nameZh, values: i.metrics.sub }));
-    const topItem = [...items].sort((a, b) => b.metrics.overall - a.metrics.overall)[0];
-    const topMoney = [...items].sort((a, b) => b.metrics.sub.money - a.metrics.sub.money)[0];
+    const top4d = [...items].sort((a, b) => b.metrics.compare4D.total - a.metrics.compare4D.total)[0];
     const topMob = [...items].sort((a, b) => b.metrics.mobilityTotal - a.metrics.mobilityTotal)[0];
     const topTax = [...items].sort((a, b) => b.metrics.sub.tax - a.metrics.sub.tax)[0];
+    const topMoney = [...items].sort((a, b) => b.metrics.sub.money - a.metrics.sub.money)[0];
     kpiCards = [
-      { label: '综合胜出', val: `${topItem.country.nameZh} ${topItem.metrics.overall}`, color: '#46A302' },
-      { label: '免签领先', val: `${topMob.country.nameZh} ${topMob.metrics.mobilityTotal}`, color: '#0369A1' },
-      { label: '税制领先', val: `${topTax.country.nameZh} ${topTax.metrics.sub.tax}`, color: '#B45309' },
+      { label: '四维领先', val: `${top4d.country.nameZh} ${top4d.metrics.compare4D.total}`, color: '#46A302' },
+      { label: '流动度领先', val: `${topMob.country.nameZh} ${topMob.metrics.mobilityTotal}`, color: '#0369A1' },
+      { label: '税制友好', val: `${topTax.country.nameZh} ${topTax.metrics.sub.tax}`, color: '#B45309' },
       { label: '搞钱领先', val: `${topMoney.country.nameZh} ${topMoney.metrics.sub.money}`, color: '#166534' },
     ];
     highlightLine = items
-      .map((i) => `${i.country.nameZh}(综合${i.metrics.overall}/流动${i.metrics.mobilityTotal})`)
+      .map((i) => `${i.country.nameZh}(四维${i.metrics.compare4D.total}/流动${i.metrics.mobilityTotal})`)
       .join('  |  ');
-    presetSlug = `?preset=${codes.map((c) => c.toLowerCase()).join('-vs-')}&ref=${ref}`;
+    presetSlug = `?preset=${codes.map((c) => c.toLowerCase()).join('-vs-')}&ref=${ref}${sa ? `&startapp=${sa}` : ''}`;
   } else {
-    const base = state.comboBase || 'BR';
-    const extras = state.comboExtras && state.comboExtras.length ? state.comboExtras : ['PT'];
+    const base = state.comboBase || 'CN';
+    const extras = state.comboExtras && state.comboExtras.length ? state.comboExtras : ['SG'];
     const combo = computeComboOverlay(base, extras, state.countriesMap, state.visaMatrix, state.weights, state.meta);
-    mascotFile = 'parrot_wand.png';
+    mascotFile = 'arara_world_hd.png';
     titleText = combo.allCodes.map((c) => state.countriesMap[c].nameZh).join(' + ');
-    subText = `双/多籍叠加战报 · 边际解锁 +${combo.marginalGlobalGain} 全球目的地`;
+    subText = `多身份叠加战报 · 边际解锁 +${combo.marginalGlobalGain} 全球目的地`;
     seriesList = [
       { name: '叠加组合', values: combo.comboSub },
       { name: `单持${state.countriesMap[base].nameZh}`, values: combo.baseMetrics.sub },
     ];
     kpiCards = [
-      { label: '组合综合战力', val: `${combo.comboOverall} (${combo.comboTier.grade})`, color: '#46A302' },
+      { label: '组合战力', val: `${combo.comboOverall} (${combo.comboTier.grade})`, color: '#46A302' },
       { label: '叠加流动度', val: `${combo.estimatedGlobalMob} (+${combo.marginalGlobalGain})`, color: '#0369A1' },
       { label: '税制跃升', val: `${combo.comboSub.tax} (+${Math.max(0, combo.taxDelta)})`, color: '#B45309' },
       { label: '搞钱速度', val: `${combo.comboSub.money}分`, color: '#166534' },
     ];
     const unlockedNames = combo.newlyUnlocked.slice(0, 5).map((u) => u.destName).join('、');
     highlightLine = unlockedNames
-      ? `新解锁关键目的地：${unlockedNames}${combo.newlyUnlocked.length > 5 ? ' 等' : ''}`
-      : `核心策略：税籍与居留弹性互补（最优税籍：${combo.bestTaxHolder.country.nameZh}）`;
-    presetSlug = `?preset=${combo.allCodes.map((c) => c.toLowerCase()).join('-plus-')}&ref=${ref}`;
+      ? `新解锁目的地：${unlockedNames}${combo.newlyUnlocked.length > 5 ? ' 等' : ''}`
+      : `核心策略：属地税制友好与多币种收款互补`;
+    presetSlug = `?preset=${combo.allCodes.map((c) => c.toLowerCase()).join('-plus-')}&ref=${ref}${sa ? `&startapp=${sa}` : ''}`;
   }
 
-  // Title & Subtitle in header
-  ctx.font = '900 42px "Nunito", "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.font = '900 40px "Nunito", "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillStyle = '#0F172A';
   ctx.textAlign = 'left';
   ctx.fillText(titleText, 92, 184, 540);
 
-  ctx.font = '800 22px "Nunito", "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.font = '800 21px "Nunito", "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillStyle = '#475569';
   ctx.fillText(subText, 92, 240, 540);
 
-  // Mascot image on right of header
-  const mascotImg = await loadImage(`./src/assets/arara/${mascotFile}`);
+  const mascotImg = await loadImage(`./src/assets/arara/${mascotFile}?v=${ASSET_VER}`);
   if (mascotImg) {
-    ctx.drawImage(mascotImg, W - 265, 92, 180, 180);
+    ctx.drawImage(mascotImg, W - 262, 92, 180, 180);
   }
 
-  // 4 KPI tiles
   const tileW = (W - 120 - 36) / 4;
   kpiCards.forEach((k, idx) => {
     const tx = 60 + idx * (tileW + 12);
@@ -303,12 +289,11 @@ export async function renderPosterToCanvas(canvas, state) {
     ctx.textAlign = 'center';
     ctx.fillText(k.label, tx + tileW / 2, ty + 34);
 
-    ctx.font = '900 28px "JetBrains Mono", "Nunito", sans-serif';
+    ctx.font = '900 26px "JetBrains Mono", "Nunito", sans-serif';
     ctx.fillStyle = k.color;
     ctx.fillText(k.val, tx + tileW / 2, ty + 78, tileW - 16);
   });
 
-  // Center Radar Panel
   ctx.fillStyle = '#FFFFFF';
   roundRect(ctx, 60, 474, W - 120, 480, 30);
   ctx.fill();
@@ -318,7 +303,6 @@ export async function renderPosterToCanvas(canvas, state) {
 
   drawCanvasRadar(ctx, W / 2, 718, 152, axes, seriesList);
 
-  // Radar legend strip
   const legendColors = ['#58CC02', '#1CB0F6', '#FF9600'];
   const totalLegW = seriesList.length * 195;
   const legStartX = (W - totalLegW) / 2;
@@ -333,7 +317,6 @@ export async function renderPosterToCanvas(canvas, state) {
     ctx.fillText(s.name, lx + 26, 918);
   });
 
-  // Highlight strip
   ctx.fillStyle = '#EDF9E7';
   roundRect(ctx, 60, 976, W - 120, 74, 20);
   ctx.fill();
@@ -342,7 +325,6 @@ export async function renderPosterToCanvas(canvas, state) {
   ctx.textAlign = 'center';
   ctx.fillText(highlightLine, W / 2, 1014, W - 170);
 
-  // Footer attribution + stylized QR
   ctx.fillStyle = '#F8FAFC';
   roundRect(ctx, 60, 1072, W - 120, 168, 26);
   ctx.fill();
@@ -355,19 +337,18 @@ export async function renderPosterToCanvas(canvas, state) {
   ctx.textAlign = 'left';
   ctx.font = '900 24px "Nunito", "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillStyle = '#0F172A';
-  ctx.fillText(`制图：${nickname} · 专属通道 ${ref}`, 90, 1118);
+  ctx.fillText(`制图：${nickname} · 渠道 ${ref}`, 90, 1118);
 
-  ctx.font = '700 18px "JetBrains Mono", monospace';
+  ctx.font = '700 17px "JetBrains Mono", monospace';
   ctx.fillStyle = '#0369A1';
-  ctx.fillText(`arara-passport.app/${presetSlug}`, 90, 1158, 560);
+  ctx.fillText(`amandayan3163-oss.github.io/arara-passport/${presetSlug}`, 90, 1158, 560);
 
-  ctx.font = '700 16px "Nunito", "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.font = '700 15.5px "Nunito", "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillStyle = '#64748B';
-  ctx.fillText('免责声明：签证与税制数据仅供研究对比科普参考，不构成法律或税务建议。', 90, 1204, 570);
+  ctx.fillText('免责声明：参考报价非实盘，不构成投资、移民或法律税务建议。', 90, 1204, 570);
 
-  // Bottom tiny brand mark
   ctx.textAlign = 'center';
   ctx.font = '800 16px "Nunito", sans-serif';
   ctx.fillStyle = '#94A3B8';
-  ctx.fillText(`ARARA PASSPORT V1.0 · 快照 ${state.meta.snapshotDate}`, W / 2, 1278);
+  ctx.fillText(`ARARA PASSPORT v${state.meta.version} · 数据快照 ${state.meta.snapshotDate}`, W / 2, 1278);
 }

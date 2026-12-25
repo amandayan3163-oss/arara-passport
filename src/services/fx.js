@@ -1,10 +1,10 @@
 /**
- * Arara Passport Index — Incremental FX Service with 12-hour localStorage TTL
- * Automatically falls back to build-time snapshot (`fx_fallback.json`) on offline/error.
+ * Arara Passport Index v2.0 — Non-Blocking FX Service (`arara_passport_fx_v2`)
+ * 12h localStorage TTL + instant static fallback + explicit timestamp & non-live quote disclaimer
  */
 
-const CACHE_KEY = 'arara_passport_fx_v1';
-const TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+const CACHE_KEY = 'arara_passport_fx_v2';
+const TTL_MS = 12 * 60 * 60 * 1000;
 const FX_API_URL = 'https://open.er-api.com/v6/latest/USD';
 
 export function readCachedFx() {
@@ -19,6 +19,30 @@ export function readCachedFx() {
   }
 }
 
+export function getInitialFxState(fallbackData) {
+  const cached = readCachedFx();
+  if (cached) {
+    return {
+      rates: { ...fallbackData.rates, ...cached.rates },
+      goldBenchmark: fallbackData.goldBenchmark,
+      status: 'cached_live',
+      isFallback: false,
+      updatedAt: cached.fetchedAt,
+      label: `缓存于 ${formatShortTime(cached.fetchedAt)}`,
+      source: cached.source || 'Open ER API (12h 缓存)',
+    };
+  }
+  return {
+    rates: { ...fallbackData.rates },
+    goldBenchmark: fallbackData.goldBenchmark,
+    status: 'fallback',
+    isFallback: true,
+    updatedAt: null,
+    label: `静态兜底 · ${fallbackData.snapshotDate}`,
+    source: fallbackData.source || '本地静态快照',
+  };
+}
+
 export async function loadFxRates(fallbackData, { forceRefresh = false } = {}) {
   const cached = readCachedFx();
   const now = Date.now();
@@ -26,27 +50,28 @@ export async function loadFxRates(fallbackData, { forceRefresh = false } = {}) {
   if (!forceRefresh && cached && now - cached.fetchedAt < TTL_MS) {
     return {
       rates: { ...fallbackData.rates, ...cached.rates },
+      goldBenchmark: fallbackData.goldBenchmark,
       status: 'cached_live',
+      isFallback: false,
       updatedAt: cached.fetchedAt,
-      label: `Cached · ${formatShortTime(cached.fetchedAt)}`,
+      label: `缓存于 ${formatShortTime(cached.fetchedAt)}`,
       source: cached.source || 'Open ER API (12h 缓存)',
     };
   }
 
-  // Attempt live fetch with short timeout so UI never stalls
   try {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4500);
+    const timer = setTimeout(() => ctrl.abort(), 3800);
     const res = await fetch(FX_API_URL, { signal: ctrl.signal });
     clearTimeout(timer);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    if (data && data.rates && data.rates.BRL && data.rates.CNY) {
+    if (data && data.rates && data.rates.CNY && data.rates.EUR) {
       const merged = { ...fallbackData.rates, ...data.rates };
       const payload = {
         rates: merged,
         fetchedAt: now,
-        source: 'Open ER API Live',
+        source: 'Open ER API',
       };
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
@@ -55,49 +80,61 @@ export async function loadFxRates(fallbackData, { forceRefresh = false } = {}) {
       }
       return {
         rates: merged,
+        goldBenchmark: fallbackData.goldBenchmark,
         status: 'live',
+        isFallback: false,
         updatedAt: now,
-        label: `Live · ${formatShortTime(now)}`,
-        source: 'Open ER API Live',
+        label: `更新于 ${formatShortTime(now)}`,
+        source: 'Open ER API',
       };
     }
   } catch {
-    // Graceful fallback below
+    // Immediate silent fallback below
   }
 
-  // If expired cache exists, prefer it over older build snapshot but clearly mark Cached
   if (cached) {
     return {
       rates: { ...fallbackData.rates, ...cached.rates },
+      goldBenchmark: fallbackData.goldBenchmark,
       status: 'cached_stale',
+      isFallback: true,
       updatedAt: cached.fetchedAt,
-      label: `Cached · ${formatShortTime(cached.fetchedAt)}`,
-      source: '本地缓存兜底',
+      label: `兜底缓存 · ${formatShortTime(cached.fetchedAt)}`,
+      source: '本地过期缓存兜底',
     };
   }
 
   return {
     rates: { ...fallbackData.rates },
+    goldBenchmark: fallbackData.goldBenchmark,
     status: 'fallback',
+    isFallback: true,
     updatedAt: null,
-    label: `Cached · 快照 ${fallbackData.snapshotDate}`,
-    source: fallbackData.source || '构建时静态快照',
+    label: `静态兜底 · ${fallbackData.snapshotDate}`,
+    source: fallbackData.source || '本地静态快照',
   };
 }
 
 export function formatFxRate(rate) {
   if (!Number.isFinite(rate)) return '—';
   if (rate >= 1000) return Math.round(rate).toLocaleString('en-US');
-  if (rate >= 100) return rate.toFixed(1);
-  if (rate >= 10) return rate.toFixed(2);
-  return rate.toFixed(3);
+  if (rate >= 100) return rate.toFixed(2);
+  if (rate >= 10) return rate.toFixed(3);
+  if (rate >= 1) return rate.toFixed(4);
+  return rate.toFixed(4);
+}
+
+export function formatMoneyShort(val) {
+  if (!Number.isFinite(val)) return '—';
+  if (Math.abs(val) >= 10000) return Math.round(val).toLocaleString('en-US');
+  if (Math.abs(val) >= 100) return val.toLocaleString('en-US', { maximumFractionDigits: 1 });
+  return val.toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
 
 export function convertAmount(amount, fromCode, toCode, rates) {
   const fromRate = rates[fromCode] || 1;
   const toRate = rates[toCode] || 1;
-  const inUsd = amount / fromRate;
-  return inUsd * toRate;
+  return (amount / fromRate) * toRate;
 }
 
 function formatShortTime(ts) {

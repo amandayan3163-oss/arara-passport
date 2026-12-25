@@ -1,18 +1,24 @@
 /**
- * Arara Passport Index — Persistent Profile, Saved Combos & Deep-Link URL Parser
- * Supports: ?country=br, ?preset=br-vs-ae, ?tab=compare, ?ref=arara_vip
+ * Arara Passport Index v2.0 — Strictly Isolated Storage & Deep-Link / Telegram Mini App Hook
+ * All localStorage/sessionStorage keys strictly prefixed with `arara_passport_`
+ * Default Compare Slot 1 = CN (China); Slots 2 & 3 empty (NO BR/PT defaults!)
  */
 
-const STORAGE_KEY = 'arara_passport_state_v1';
+const STATE_KEY = 'arara_passport_state_v2';
 
 export function loadPersistedState(defaultWeights) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STATE_KEY);
     if (!raw) return makeDefaultState(defaultWeights);
     const parsed = JSON.parse(raw);
+    const def = makeDefaultState(defaultWeights);
+    const cmp = Array.isArray(parsed.compareCodes) && parsed.compareCodes.length
+      ? parsed.compareCodes.slice(0, 3)
+      : ['CN'];
     return {
-      ...makeDefaultState(defaultWeights),
+      ...def,
       ...parsed,
+      compareCodes: cmp,
       weights: { ...defaultWeights, ...(parsed.weights || {}) },
     };
   } catch {
@@ -22,51 +28,65 @@ export function loadPersistedState(defaultWeights) {
 
 export function savePersistedState(partial) {
   try {
-    const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const prev = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
     const next = { ...prev, ...partial, updatedAt: Date.now() };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    localStorage.setItem(STATE_KEY, JSON.stringify(next));
   } catch {
-    // Ignore private browsing quota errors
+    // Ignore storage errors in private browsing
   }
 }
 
 function makeDefaultState(defaultWeights) {
   return {
     weights: { ...defaultWeights },
-    compareCodes: ['BR', 'AE', 'PT'],
-    comboBase: 'BR',
-    comboExtras: ['PT'],
+    // Section 6 requirement: Slot 1 locked to CN; Slot 2 & Slot 3 empty by default (no BR/PT defaults!)
+    compareCodes: ['CN'],
+    comboBase: 'CN',
+    comboExtras: ['SG'],
+    fxBase: 'CNY',
+    fxTarget: 'USD',
+    fxAmount: 10000,
     savedCombos: [
       {
-        id: 'preset_br_pt',
-        title: '葡语跨大西洋双栖（巴西 + 葡萄牙）',
-        type: 'combo',
-        base: 'BR',
-        codes: ['BR', 'PT'],
+        id: 'preset_cn_sg_ae',
+        title: '亚洲与中东双极对比（中国 vs 新加坡 vs 阿联酋）',
+        type: 'compare',
+        codes: ['CN', 'SG', 'AE'],
         createdAt: '2026-12-25',
       },
       {
-        id: 'preset_br_ae',
-        title: '拉美护照 vs 零税枢纽（巴西 vs 阿联酋）',
-        type: 'compare',
-        codes: ['BR', 'AE'],
+        id: 'preset_cn_hk_my',
+        title: '华语圈出海方案（中国 + 中国香港 + 马来西亚）',
+        type: 'combo',
+        base: 'CN',
+        codes: ['CN', 'HK', 'MY'],
         createdAt: '2026-12-25',
       },
     ],
-    bookmarks: ['BR', 'AE', 'PT', 'SG'],
+    bookmarks: ['CN', 'SG', 'AE', 'JP'],
     userNickname: 'Arara 探索家',
     refCode: 'arara_vip',
-    fxDisplayBase: 'CNY',
+    startAppParam: '',
   };
 }
 
 export function parseInitialUrlParams(validCodesSet) {
   const params = new URLSearchParams(window.location.search);
+  const tgStart =
+    (typeof window !== 'undefined' &&
+      window.Telegram &&
+      window.Telegram.WebApp &&
+      window.Telegram.WebApp.initDataUnsafe &&
+      window.Telegram.WebApp.initDataUnsafe.start_param) ||
+    '';
+
   const out = {
     country: null,
     presetCodes: null,
+    presetMode: 'compare',
     tab: null,
     ref: params.get('ref') || null,
+    startapp: params.get('startapp') || tgStart || '',
   };
 
   const country = (params.get('country') || '').toUpperCase().trim();
@@ -74,15 +94,16 @@ export function parseInitialUrlParams(validCodesSet) {
     out.country = country;
   }
 
-  const preset = (params.get('preset') || '').trim();
+  const compareParam = (params.get('compare') || '').trim();
+  const preset = (params.get('preset') || compareParam).trim();
   if (preset) {
     const codes = preset
       .toUpperCase()
       .split(/(?:-VS-|-PLUS-|[-,|+])/)
       .map((s) => s.trim())
       .filter((c) => validCodesSet.has(c));
-    const unique = [...new Set(codes)].slice(0, 4);
-    if (unique.length >= 2) {
+    const unique = [...new Set(codes)].slice(0, 3);
+    if (unique.length >= 1) {
       out.presetCodes = unique;
       out.presetMode = preset.toLowerCase().includes('plus') ? 'combo' : 'compare';
     }
@@ -93,15 +114,29 @@ export function parseInitialUrlParams(validCodesSet) {
     out.tab = tab;
   }
 
+  // Telegram Mini App startapp deep-link decoder (e.g. startapp=cmp_cn_jp_sg or startapp=c_jp)
+  if (out.startapp && !out.country && !out.presetCodes) {
+    const sa = out.startapp.toUpperCase();
+    if (sa.startsWith('C_') && validCodesSet.has(sa.slice(2))) {
+      out.country = sa.slice(2);
+    } else if (sa.startsWith('CMP_')) {
+      const codes = sa.slice(4).split('_').filter((c) => validCodesSet.has(c)).slice(0, 3);
+      if (codes.length) {
+        out.presetCodes = codes;
+        out.presetMode = 'compare';
+      }
+    }
+  }
+
   return out;
 }
 
-export function buildShareUrl({ country, presetCodes, mode = 'compare', ref = 'arara_vip' }) {
+export function buildShareUrl({ country, presetCodes, mode = 'compare', ref = 'arara_vip', startapp = '' }) {
   const url = new URL(window.location.href);
   url.search = '';
   if (country) {
     url.searchParams.set('country', country.toLowerCase());
-  } else if (presetCodes && presetCodes.length >= 2) {
+  } else if (presetCodes && presetCodes.length >= 1) {
     const sep = mode === 'combo' ? '-plus-' : '-vs-';
     url.searchParams.set('preset', presetCodes.map((c) => c.toLowerCase()).join(sep));
     url.searchParams.set('tab', mode === 'combo' ? 'combo' : 'compare');
@@ -109,5 +144,15 @@ export function buildShareUrl({ country, presetCodes, mode = 'compare', ref = 'a
   if (ref && ref.trim()) {
     url.searchParams.set('ref', ref.trim());
   }
+  if (startapp && startapp.trim()) {
+    url.searchParams.set('startapp', startapp.trim());
+  }
+  return url.toString();
+}
+
+export function buildExternalPortalUrl(baseUrl, { ref = '', startapp = '' }) {
+  const url = new URL(baseUrl);
+  if (ref) url.searchParams.set('ref', ref);
+  if (startapp) url.searchParams.set('startapp', startapp);
   return url.toString();
 }

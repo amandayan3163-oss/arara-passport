@@ -8,24 +8,32 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Arara Passport" />
-  <meta name="description" content="Arara 护照指数与全球身份指南：全量复刻 Passport Index 核心能力，融合国情城市、实时汇率购买力、合法税制效率与赚钱速度模型，支持多国矩阵对比、双籍叠加模拟与高清雷达海报导出。" />
-  <title>Arara Passport · 全球护照指数与身份指南</title>
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./src/assets/arara/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./src/assets/arara/apple-touch-icon.png" />
+  <meta name="description" content="Arara Passport 全球护照指数与对比台：无边界签证色块地图、纯点击免签分档、置顶换汇报价、四维对比与100分打分、双籍叠加模拟与高清海报导出。" />
+  <title>Arara Passport · 全球护照指数与对比台</title>
+  <link rel="manifest" href="./manifest.webmanifest?v=2.0.0" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./src/assets/arara/icon-192.png?v=2.0.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./src/assets/arara/apple-touch-icon.png?v=2.0.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./src/styles/arara-passport.css" />
+  <link rel="stylesheet" href="./src/styles/arara-passport.css?v=2.0.0" />
 </head>
 <body>
   <div id="app">
-    <div class="boot-splash">
-      <img src="./src/assets/arara/parrot_s3_travel.png" alt="Arara 护照领航员" width="112" height="112" />
-      <div class="boot-title">Arara Passport 正在准备全球护照墙…</div>
-      <div class="boot-sub">离线数据包 + 汇率缓存初始化</div>
+    <!-- Non-blocking immediate skeleton shell (never blocks on initialization screen) -->
+    <div class="skeleton-shell" aria-busy="true" aria-label="正在载入护照墙骨架屏">
+      <div class="sk-topbar shimmer"></div>
+      <div class="sk-hero shimmer"></div>
+      <div class="sk-grid">
+        <div class="sk-card shimmer"></div>
+        <div class="sk-card shimmer"></div>
+        <div class="sk-card shimmer"></div>
+        <div class="sk-card shimmer"></div>
+        <div class="sk-card shimmer"></div>
+        <div class="sk-card shimmer"></div>
+      </div>
     </div>
   </div>
-  <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/app.js?v=2.0.0"></script>
 </body>
 </html>

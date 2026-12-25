@@ -1,7 +1,14 @@
 {
+  "version": "2.0.0",
   "base": "USD",
   "snapshotDate": "2026-12-25",
-  "source": "Arara Built-in Snapshot",
+  "source": "Arara Built-in Snapshot v2.0.0",
+  "goldBenchmark": {
+    "xauUsdPerOz": 2665.0,
+    "xauChangeYtdPct": 24.8,
+    "asOf": "2026-12-25",
+    "note": "现货黄金宏观参考口径（非实盘行情，用于对比本币长期购买力波动）"
+  },
   "rates": {
     "USD": 1.0,
     "CNY": 7.24,
@@ -39,6 +46,8 @@
     "GEL": 2.78,
     "CRC": 512.0,
     "INR": 85.4,
-    "SCR": 14.1
+    "SCR": 14.1,
+    "MVR": 15.42,
+    "ISK": 138.5
   }
 }
