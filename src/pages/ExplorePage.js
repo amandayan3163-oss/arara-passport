@@ -184,7 +184,14 @@ export function renderExplorePage(state) {
           </div>
           <span class="bento-featured-desc">交互式无边界免签世界地图 · 实时航线光弧 · 199 区域全索引</span>
         </div>
-        <span class="bento-go bento-go-outline" aria-hidden="true">→</span>
+        <span class="bento-go-cta" aria-hidden="true">
+          <span class="go-ripple"></span>
+          <span class="go-ripple go-ripple-2"></span>
+          <span class="go-core">
+            <span class="go-txt">GO</span>
+            <svg class="go-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+          </span>
+        </span>
       </button>
 
       ${SECONDARY_BENTO_MODULES.map(
