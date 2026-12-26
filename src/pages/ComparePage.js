@@ -6,7 +6,7 @@
  * - Live partial DOM patching helpers (renderCompareRadarAndLegendInner / renderCompareWeightBarInner) so dragging sliders never flickers or loses focus!
  */
 
-import { esc, renderPassportBook } from '../components/PassportBook.js';
+import { esc, renderPassportBook, getPassportGlowTone } from '../components/PassportBook.js';
 import { renderFlagSvg } from '../components/FlagIcon.js';
 import { renderSkyHeroBanner } from '../components/AraraVisuals.js';
 import { renderRadarSvg, COMPARE_SERIES_PALETTE } from '../components/RadarChart.js';
@@ -308,14 +308,15 @@ export function renderComparePage(state) {
 
   const slotsHtml = [];
   items.forEach(({ country }) => {
+    const glow = getPassportGlowTone(country);
     slotsHtml.push(`
-      <div class="pslot-card">
+      <div class="pslot-card glow-${glow}">
         ${
           items.length > 1
             ? `<button type="button" class="pslot-remove" data-remove-compare="${esc(country.code)}" aria-label="移除 ${esc(country.nameZh)}">×</button>`
             : ''
         }
-        <div data-open-country="${esc(country.code)}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <div data-open-country="${esc(country.code)}" class="pslot-body">
           ${renderPassportBook(country, 'md')}
           <div class="pslot-zh">${esc(shortZh(country))}</div>
           <div class="pslot-en">${esc(country.nameEn)}</div>
@@ -328,7 +329,7 @@ export function renderComparePage(state) {
     slotsHtml.push(`
       <button type="button" class="pslot-add" data-open-picker="compare">
         <span class="pslot-add-plus">＋</span>
-        <span style="font-size:12px;font-weight:800;">添加国家</span>
+        <span class="pslot-add-lbl">添加国家</span>
       </button>
     `);
   }
@@ -342,8 +343,11 @@ export function renderComparePage(state) {
         .slice(0, 5)
     : [];
 
+  const presetTones = ['tone-blue', 'tone-green', 'tone-sky', 'tone-amber'];
+
   return `
     ${renderSkyHeroBanner({
+      variant: 'compare',
       titleHtml: '护照对比台',
       subtitle: '多国护照对比 · 自选权重实时重算',
       searchId: 'compare-search-input',
@@ -393,22 +397,24 @@ export function renderComparePage(state) {
       </div>
     </section>
 
-    <!-- 2. FEATURED PROMINENT ANIMATED "自选权重实验室" -->
-    <section class="weight-lab-card" aria-label="自选评分权重调节器">
+    <!-- 2. CLEAN HIGH-FIDELITY "自选权重" CARD -->
+    <section class="weight-lab-card is-clean" aria-label="自选评分权重调节器">
       <div class="weight-lab-head">
         <div class="weight-lab-title">
-          <span>🎚️ 自选权重</span>
-          <span class="featured-live-pill"><i class="live-dot"></i>${customFlag ? '自定义生效中' : '实时重算'}</span>
+          <span aria-hidden="true">⚖️</span>
+          <span>自选权重</span>
+          <span class="wl-status-pill" id="wl-status-pill"><i class="wl-dot"></i>${customFlag ? '自定义生效中' : '实时重算'}</span>
         </div>
-        <button type="button" class="btn btn-soft btn-sm" data-weight-preset="balanced">重置默认</button>
+        <button type="button" class="wl-reset-btn" data-weight-preset="balanced">重置默认</button>
       </div>
 
       <div class="weight-preset-grid">
         ${state.meta.weightPresets
-          .map((p) => {
+          .map((p, idx) => {
             const isAct = Object.keys(p.weights).every((k) => Number(state.weights[k]) === Number(p.weights[k]));
             const shortName = String(p.name || p.label || p.id).replace(/\s*\([^)]*\)/, '');
-            return `<button type="button" class="wp-chip ${isAct ? 'active' : ''}" data-weight-preset="${esc(p.id)}">${esc(p.emoji || p.icon || '✨')} ${esc(shortName)}</button>`;
+            const tone = presetTones[idx % presetTones.length];
+            return `<button type="button" class="wp-chip ${tone} ${isAct ? 'active' : ''}" data-weight-preset="${esc(p.id)}"><span class="wp-ico">${esc(p.emoji || p.icon || '✨')}</span><span>${esc(shortName)}</span></button>`;
           })
           .join('')}
       </div>
@@ -420,19 +426,22 @@ export function renderComparePage(state) {
       <div class="weight-sliders-grid">
         ${WEIGHT_DIMS.map((d) => {
           const pct = Math.round((norm[d.key] || 0) * 100);
+          const sliderFill = Math.round((Math.min(60, Math.max(0, Number(state.weights[d.key] || 0))) / 60) * 100);
           return `
             <div class="ws-item">
               <div class="ws-row">
-                <span>${d.label}</span>
+                <span class="ws-label">${d.label}</span>
                 <span class="ws-pct mono" id="ws-pct-${d.key}" style="background:${d.color};">${pct}%</span>
               </div>
               <input
                 type="range"
                 class="ws-range"
+                id="ws-range-${d.key}"
                 min="0"
                 max="60"
                 step="1"
                 value="${state.weights[d.key]}"
+                style="--slider-color:${d.color};--slider-val:${sliderFill}%;"
                 data-weight-slider="${d.key}"
                 aria-label="${d.label} 权重"
               />

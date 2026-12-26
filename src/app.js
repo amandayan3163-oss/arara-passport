@@ -196,7 +196,16 @@ function patchCompareWeightsLive() {
   ['mobility', 'tax', 'money', 'living', 'residency'].forEach((k) => {
     const pill = document.getElementById(`ws-pct-${k}`);
     if (pill) pill.textContent = `${Math.round((norm[k] || 0) * 100)}%`;
+    const rangeEl = document.getElementById(`ws-range-${k}`);
+    if (rangeEl) {
+      const fillPct = Math.round((Math.min(60, Math.max(0, Number(state.weights[k] || 0))) / 60) * 100);
+      rangeEl.style.setProperty('--slider-val', `${fillPct}%`);
+    }
   });
+  const statusPill = document.getElementById('wl-status-pill');
+  if (statusPill) {
+    statusPill.innerHTML = `<i class="wl-dot"></i>自定义生效中`;
+  }
   const bar = document.getElementById('compare-weight-bar');
   if (bar) bar.innerHTML = renderCompareWeightBarInner(state);
 

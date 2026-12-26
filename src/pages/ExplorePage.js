@@ -136,6 +136,8 @@ export function renderExplorePage(state) {
 
   return `
     ${renderSkyHeroBanner({
+      variant: 'home',
+      searchBtnVariant: 'outline',
       titleHtml: '探索全球，<br/>规划更好的生活',
       subtitle: '地图 · 居留 · 税务 · 生活 · 商业 · 风险',
       searchId: 'explore-search-input',
@@ -170,29 +172,30 @@ export function renderExplorePage(state) {
       </div>
     </section>
 
-    <!-- Featured Animated "护照地图" Hero Spotlight + 2x3 Symmetrical Bento Grid -->
+    <!-- Featured "护照地图" White Spotlight + 2x3 Watercolor Pastel Bento Grid -->
     <section class="bento-6-grid" aria-label="全球智能模块">
-      <button type="button" class="bento-card bento-passport is-featured" data-go-explore-sub="passport">
-        <div class="bento-ico">${renderBentoIconSvg('passport')}</div>
+      <button type="button" class="bento-card bento-map-hero is-featured" data-go-explore-sub="passport">
+        <div class="bento-ico">${renderBentoIconSvg('map')}</div>
         <div class="bento-copy">
-          <strong style="font-size:17px;">
-            护照地图
-            <span class="featured-live-pill"><i class="live-dot"></i>航线动效 · 主推</span>
-          </strong>
-          <span style="font-size:12px;">交互式无边界免签世界地图 · 实时航线光弧 · 199 区域全索引</span>
+          <strong class="bento-featured-title">护照地图</strong>
+          <div class="map-featured-pill-bar">
+            <span class="map-live-dot" aria-hidden="true"></span>
+            <span>航线动效 · 主推</span>
+          </div>
+          <span class="bento-featured-desc">交互式无边界免签世界地图 · 实时航线光弧 · 199 区域全索引</span>
         </div>
-        <span class="bento-go" aria-hidden="true">→</span>
+        <span class="bento-go bento-go-outline" aria-hidden="true">→</span>
       </button>
 
       ${SECONDARY_BENTO_MODULES.map(
         (m) => `
         <button type="button" class="bento-card ${m.cls}" ${m.navAction ? `data-go-plan-combo="1"` : `data-go-explore-sub="${esc(m.id)}"`}>
-          <div class="bento-ico">${renderBentoIconSvg(m.id === 'plan-combo' ? 'passport' : m.id)}</div>
+          <div class="bento-ico">${renderBentoIconSvg(m.id)}</div>
           <div class="bento-copy">
             <strong>${esc(m.title)}</strong>
             <span>${esc(m.line1)}<br/>${esc(m.line2)}</span>
           </div>
-          <span class="bento-go" aria-hidden="true">→</span>
+          <span class="bento-go bento-go-outline" aria-hidden="true">→</span>
         </button>
       `
       ).join('')}

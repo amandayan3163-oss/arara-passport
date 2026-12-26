@@ -21,10 +21,79 @@ function shortZh(country) {
   return country.code === 'CN' ? '中国' : country.nameZh;
 }
 
-function getTaxTagMeta(taxScore) {
-  if (taxScore >= 82) return { label: '属地 / 高税效', cls: 'cost-low' };
-  if (taxScore >= 60) return { label: '税制均衡适中', cls: 'cost-mid' };
-  return { label: '全球综合征税', cls: 'cost-high' };
+function getPlanTierMeta(country, overall) {
+  if (overall >= 84) {
+    return {
+      medal: UI_ICONS.medalGold,
+      text: country.code === 'SG' ? 'S级 · 全球顶级' : 'S级 · 顶尖身份',
+    };
+  }
+  if (overall >= 72) {
+    return {
+      medal: UI_ICONS.medalBlue,
+      text: country.code === 'PT' ? 'A级 · 欧盟黄金' : 'A级 · 强效身份',
+    };
+  }
+  if (overall >= 58) {
+    return {
+      medal: UI_ICONS.medalBlue,
+      text: country.code === 'CN' ? 'B级 · 发展潜力' : 'B级 · 进阶潜力',
+    };
+  }
+  return { medal: UI_ICONS.medalBlue, text: 'C级 · 探索起步' };
+}
+
+function getPlanTaxShort(taxScore) {
+  if (taxScore >= 82) return '属地免税';
+  if (taxScore >= 58) return '税制适中';
+  return '综合征税';
+}
+
+function getPlanResidencyShort(country) {
+  const m = Number(country.tax?.residencySpeedMonths || 12);
+  if (country.code === 'PT') return '欧盟黄金通道';
+  if (m <= 4) return '极速审理';
+  if (m <= 9) return '快速通道';
+  return '长期审理';
+}
+
+function getShortHighlight(country) {
+  const map = {
+    CN: '供应链中心',
+    PT: '欧盟27国通行',
+    SG: '免签中美欧日',
+    AE: '0%个税黄金签',
+    JP: '高度人才永住',
+    BR: '南美游民友好',
+  };
+  return map[country.code] || String(country.highlights?.[0] || '核心身份样本').slice(0, 7);
+}
+
+function renderStarsSvg(mob) {
+  const count = mob >= 175 ? 5 : mob >= 155 ? 4 : mob >= 120 ? 3 : mob >= 80 ? 2 : 1;
+  let out = '';
+  for (let i = 0; i < count; i += 1) {
+    out += `<svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" aria-hidden="true"><polygon points="12,2.4 15,8.6 21.8,9.6 16.9,14.3 18.1,21 12,17.8 5.9,21 7.1,14.3 2.2,9.6 9,8.6"/></svg>`;
+  }
+  return `<div class="ptrio-stars" aria-label="${count}星通达度">${out}</div>`;
+}
+
+function renderDonutRingSvg(score, color) {
+  const r = 15;
+  const circ = 2 * Math.PI * r;
+  const pct = Math.max(0, Math.min(100, Number(score) || 0));
+  const offset = (circ * (1 - pct / 100)).toFixed(2);
+  return `
+    <div class="ptrio-donut" style="--ring-color:${color};">
+      <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+        <circle cx="20" cy="20" r="${r}" fill="none" stroke="#E5ECF5" stroke-width="4" />
+        <circle cx="20" cy="20" r="${r}" fill="none" stroke="${color}" stroke-width="4"
+          stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset}"
+          transform="rotate(-90 20 20)" class="ptrio-donut-arc" />
+      </svg>
+      <span class="ptrio-donut-num mono">${pct}</span>
+    </div>
+  `;
 }
 
 function renderPlanSearchDropdown(state) {
@@ -70,6 +139,33 @@ function renderPlanSearchDropdown(state) {
   `;
 }
 
+const PLAN_COL_THEMES = [
+  {
+    tint: 'tint-blue',
+    cart: UI_ICONS.cartOrange,
+    smile: UI_ICONS.smileGreen,
+    taxColor: '#F58220',
+    resColor: '#F58220',
+    ringColor: '#F58220',
+  },
+  {
+    tint: 'tint-lavender',
+    cart: UI_ICONS.cartPurple,
+    smile: UI_ICONS.smileAmber,
+    taxColor: '#9362F7',
+    resColor: '#8B5CF6',
+    ringColor: '#8B5CF6',
+  },
+  {
+    tint: 'tint-peach',
+    cart: UI_ICONS.cartGreen,
+    smile: UI_ICONS.smileOrange,
+    taxColor: '#22C55E',
+    resColor: '#EAB308',
+    ringColor: '#DFB13B',
+  },
+];
+
 function renderPlanOverviewTab(state) {
   const codes = (state.identityTrioCodes || ['CN', 'PT', 'SG']).filter((c) => state.rankedMap[c]).slice(0, 3);
   while (codes.length < 3) {
@@ -78,47 +174,63 @@ function renderPlanOverviewTab(state) {
     codes.push(fb);
   }
 
-  const tints = ['tint-blue', 'tint-lavender', 'tint-peach'];
-  const smiles = [UI_ICONS.smileGreen, UI_ICONS.smileAmber, UI_ICONS.smileOrange];
-  const houses = [UI_ICONS.houseBlue, UI_ICONS.housePurple, UI_ICONS.houseTeal];
   const entries = codes.map((c) => state.rankedMap[c]);
 
   const trioHtml = entries
     .map(({ country, metrics }, idx) => {
-      const m = country.mobility;
-      const taxMeta = getTaxTagMeta(metrics.sub.tax || 60);
+      const theme = PLAN_COL_THEMES[idx % 3];
+      const tier = getPlanTierMeta(country, metrics.overall || 0);
+      const mobPct = Math.min(98, Math.max(15, Math.round(((metrics.mobilityTotal || 0) / 198) * 100)));
+      const taxPct = Math.max(18, Math.min(96, metrics.sub.tax || 55));
+      const resPct = Math.max(16, Math.min(92, metrics.sub.residency || 50));
+
       return `
-        <article class="trio-col ${tints[idx % 3]}">
-          <div class="trio-country-head" data-open-country="${esc(country.code)}" role="button" tabindex="0">
-            ${renderFlagSvg(country.code, 'lg')}
-            <div class="trio-zh">${esc(shortZh(country))}</div>
-            <div class="trio-en">${esc(country.nameEn)}</div>
+        <article class="trio-col plan-trio-col ${theme.tint}">
+          <div class="ptrio-head" data-open-country="${esc(country.code)}" role="button" tabindex="0">
+            ${renderFlagSvg(country.code, 'md')}
+            <div class="ptrio-names">
+              <div class="ptrio-zh">${esc(shortZh(country))}</div>
+              <div class="ptrio-en">${esc(country.nameEn)}</div>
+            </div>
           </div>
 
-          <div class="trio-metric-box">
-            <div class="tm-label">${UI_ICONS.dollarCircle}<span>免签通达度</span></div>
-            <div class="tm-big mono">${metrics.mobilityTotal} 地</div>
-            <div class="tm-caption">(免签${m.vf} · 落地${m.voa})</div>
-            <span class="cost-tag cost-mid">通行第 ${metrics.powerRank} 档</span>
+          <div class="ptrio-tier-line">
+            ${tier.medal}
+            <span>${esc(tier.text)}</span>
           </div>
 
-          <div class="trio-metric-box">
-            <div class="tm-label">${UI_ICONS.cartMini}<span>税务效率分</span></div>
-            <div class="tm-big mono">${metrics.sub.tax} <small style="font-size:10.5px;font-weight:700;color:#5B718F;">/100</small></div>
-            <div class="tm-caption">(个税最高 ${esc(country.tax.pitTop)})</div>
-            <span class="cost-tag ${taxMeta.cls}">${taxMeta.label}</span>
+          <div class="ptrio-box ptrio-mob-box" data-open-country="${esc(country.code)}">
+            ${renderStarsSvg(metrics.mobilityTotal || 0)}
+            <div class="ptrio-mob-big mono">${metrics.mobilityTotal}地免签</div>
+            <div class="ptrio-mob-foot">
+              <span>全球第${metrics.powerRank}档</span>
+              <span class="mono">${mobPct}%</span>
+            </div>
           </div>
 
-          <div class="trio-metric-box">
-            <div class="tm-label">${smiles[idx % 3]}<span>居留友好度</span></div>
-            <div class="tm-big mono">${metrics.sub.residency} <small style="font-size:10.5px;font-weight:700;color:#5B718F;">/100</small></div>
-            <div class="tm-caption">落地周期 ~${country.tax.residencySpeedMonths}个月</div>
+          <div class="ptrio-box">
+            <div class="ptrio-lbl">${theme.cart}<span>税务效率</span></div>
+            <div class="ptrio-bar-track">
+              <div class="ptrio-bar-fill" style="width:${taxPct}%;background:${theme.taxColor};"></div>
+            </div>
+            <div class="ptrio-cap">${esc(getPlanTaxShort(metrics.sub.tax || 60))}</div>
           </div>
 
-          <div class="trio-metric-box">
-            <div class="tm-label">${houses[idx % 3]}<span>综合身份分</span></div>
-            <div class="tm-big mono" style="color:#0E2954;">${metrics.overall} / 100</div>
-            <div class="tm-caption">${esc(country.highlights[0] || '核心身份样本')}</div>
+          <div class="ptrio-box">
+            <div class="ptrio-lbl">${theme.smile}<span>居留友好</span></div>
+            <div class="ptrio-dot-track">
+              <div class="ptrio-dot-fill" style="width:${resPct}%;background:${theme.resColor};"></div>
+              <span class="ptrio-dot-knob" style="left:${resPct}%;border-color:${theme.resColor};"></span>
+            </div>
+            <div class="ptrio-cap">${esc(getPlanResidencyShort(country))}</div>
+          </div>
+
+          <div class="ptrio-box ptrio-score-box" data-open-country="${esc(country.code)}">
+            ${renderDonutRingSvg(metrics.overall || 0, theme.ringColor)}
+            <div class="ptrio-score-copy">
+              <div class="ptrio-score-val mono"><strong>${metrics.overall}</strong><small>/100</small></div>
+              <div class="ptrio-score-tag">${esc(getShortHighlight(country))}</div>
+            </div>
           </div>
         </article>
       `;
@@ -337,6 +449,7 @@ export function renderPlanPage(state) {
 
   return `
     ${renderSkyHeroBanner({
+      variant: 'plan',
       titleHtml: '全球身份<br/>与路线规划',
       subtitle: '身份 · 叠加 · 居留 · 税籍，一站规划',
       searchId: 'plan-search-input',

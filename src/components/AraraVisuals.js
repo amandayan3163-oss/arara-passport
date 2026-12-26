@@ -26,12 +26,27 @@ export const UI_ICONS = {
   houseBlue: `<svg width="16" height="16" viewBox="0 0 24 24" fill="#1884F7" aria-hidden="true"><path d="M12 3.5L3 11h2.6v8.5h4.8v-5.2h3.2v5.2h4.8V11H21L12 3.5z"/></svg>`,
   housePurple: `<svg width="16" height="16" viewBox="0 0 24 24" fill="#635BFF" aria-hidden="true"><path d="M12 3.5L3 11h2.6v8.5h4.8v-5.2h3.2v5.2h4.8V11H21L12 3.5z"/></svg>`,
   houseTeal: `<svg width="16" height="16" viewBox="0 0 24 24" fill="#0EA5E9" aria-hidden="true"><path d="M12 3.5L3 11h2.6v8.5h4.8v-5.2h3.2v5.2h4.8V11H21L12 3.5z"/></svg>`,
+  cartOrange: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EA7B20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="19.5" r="1.5" fill="#EA7B20"/><circle cx="17.5" cy="19.5" r="1.5" fill="#EA7B20"/><path d="M2.5 4h2.5l2.2 10.2h9.6L19.5 7H6"/></svg>`,
+  cartPurple: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="19.5" r="1.5" fill="#8B5CF6"/><circle cx="17.5" cy="19.5" r="1.5" fill="#8B5CF6"/><path d="M2.5 4h2.5l2.2 10.2h9.6L19.5 7H6"/></svg>`,
+  cartGreen: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22A947" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="19.5" r="1.5" fill="#22A947"/><circle cx="17.5" cy="19.5" r="1.5" fill="#22A947"/><path d="M2.5 4h2.5l2.2 10.2h9.6L19.5 7H6"/></svg>`,
+  medalBlue: `<svg width="15" height="16" viewBox="0 0 20 22" aria-hidden="true"><path d="M5 1h4l1 6H6L5 1z" fill="#3B82F6"/><path d="M15 1h-4l-1 6h4l1-6z" fill="#60A5FA"/><circle cx="10" cy="13.5" r="6" fill="#FBBF24" stroke="#D97706" stroke-width="1.2"/><circle cx="10" cy="13.5" r="3.6" fill="#FEF08A"/></svg>`,
+  medalGold: `<svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><path d="M7 14l-2 7 4.5-2.2L11 21l1.5-2.2L17 21l-2-7" fill="#EF4444"/><circle cx="11" cy="9.5" r="6.5" fill="#FBBF24" stroke="#D97706" stroke-width="1.3"/><polygon points="11,5.2 12.2,7.9 15.1,8.3 13,10.3 13.5,13.2 11,11.8 8.5,13.2 9,10.3 6.9,8.3 9.8,7.9" fill="#FFFBEB"/></svg>`,
+  myRibbonRed: `<svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="mrRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F87171"/><stop offset="100%" stop-color="#DC2626"/></linearGradient></defs><g transform="rotate(-32 14 14)"><path d="M8 4h12a2 2 0 0 1 2 2v17l-8-4.2L6 23V6a2 2 0 0 1 2-2z" fill="url(#mrRed)" stroke="#B91C1C" stroke-width="1.2"/><circle cx="14" cy="9.5" r="2.2" fill="#FEF2F2" opacity="0.9"/><path d="M12 14.5l2 1.8 2.8-3.2" fill="none" stroke="#FEE2E2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`,
+  myCompassGold: `<svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="mcGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><circle cx="14" cy="14" r="10.5" fill="#FFFBEB" stroke="url(#mcGold)" stroke-width="2.6"/><circle cx="14" cy="14" r="7.2" fill="none" stroke="#FCD34D" stroke-width="1" stroke-dasharray="2 2"/><polygon points="18.8,9.2 15.6,15.6 9.2,18.8 12.4,12.4" fill="#EF4444"/><polygon points="14,14 15.6,15.6 9.2,18.8 12.4,12.4" fill="#3B82F6"/><circle cx="14" cy="14" r="1.5" fill="#FEF9C3"/></svg>`,
+  myPaletteArt: `<svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="mpWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F6D5A0"/><stop offset="100%" stop-color="#D49B54"/></linearGradient></defs><path d="M14 4.2C8.3 4.2 4 8.4 4 13.7c0 4.8 3.6 8.3 7.6 8.3 1.4 0 2.3-.7 2.3-1.8 0-.6-.3-1.2-.3-1.7 0-1 .8-1.7 1.9-1.7h2.4c3.3 0 6.1-2.5 6.1-5.8C24 7.1 19.6 4.2 14 4.2z" fill="url(#mpWood)" stroke="#B67B35" stroke-width="1.2"/><circle cx="9.2" cy="12" r="2.1" fill="#EF4444"/><circle cx="13.2" cy="8.5" r="2.1" fill="#F59E0B"/><circle cx="18.2" cy="9.6" r="2.1" fill="#22C55E"/><circle cx="19.5" cy="14" r="2" fill="#3B82F6"/><circle cx="10.4" cy="16.5" r="1.8" fill="#8B5CF6"/></svg>`,
+  myShieldSilver: `<svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="msSil" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E2EDF8"/><stop offset="50%" stop-color="#B9D0E8"/><stop offset="100%" stop-color="#87A6C8"/></linearGradient></defs><path d="M14 3.5L22.5 6.8V13.8C22.5 19 18.8 22.8 14 24.5C9.2 22.8 5.5 19 5.5 13.8V6.8L14 3.5z" fill="url(#msSil)" stroke="#6483A8" stroke-width="1.3"/><path d="M14 5.8L20.3 8.3V13.6C20.3 17.5 17.6 20.5 14 22V5.8z" fill="#FFFFFF" opacity="0.38"/></svg>`,
+};
+
+const HERO_BANNER_MAP = {
+  home: 'banner_arara_1to1.png',
+  plan: 'banner_plan_arara.png',
+  compare: 'banner_compare_arara.png',
+  my: 'banner_my_arara.png',
 };
 
 /**
- * 1:1 Signature Explorer Arara Sky Skyline Banner (Used across ALL pages per user instruction!)
- * - When `searchId` is present: uses `banner_arara_1to1.png` with the real interactive white pill Search Bar inside the bottom of the banner!
- * - When `searchId` is omitted: uses `banner_arara_compact.png` showing the exact same beloved Explorer Arara parrot holding PASSPORT against Eiffel Tower / Pisa / clouds!
+ * 1:1 Signature Arara Storybook Watercolor Hero Banner
+ * Supports page-specific character illustrations: 'home' | 'plan' | 'compare' | 'my'
  */
 export function renderSkyHeroBanner({
   titleHtml,
@@ -42,13 +57,17 @@ export function renderSkyHeroBanner({
   searchSubmitAction = '',
   backAction = '',
   compact = false,
+  variant = 'home',
+  searchBtnVariant = 'solid',
 }) {
   const hasSearch = Boolean(searchId);
-  const bgFile = hasSearch ? 'banner_arara_1to1.png' : 'banner_arara_compact.png';
+  const bgFile = hasSearch ? (HERO_BANNER_MAP[variant] || 'banner_arara_1to1.png') : 'banner_arara_compact.png';
+  const variantCls = variant ? `hero-${variant}` : 'hero-home';
+  const goBtnCls = searchBtnVariant === 'outline' ? 'sky-search-go is-outline' : 'sky-search-go';
 
   return `
     <section
-      class="sky-hero ${hasSearch ? 'has-search' : 'is-compact'} ${compact && !hasSearch ? 'is-compact' : ''}"
+      class="sky-hero ${variantCls} ${hasSearch ? 'has-search' : 'is-compact'} ${compact && !hasSearch ? 'is-compact' : ''}"
       style="background-image: url('./src/assets/arara/${bgFile}?v=${ASSET_VER}');"
     >
       <div class="sky-hero-body">
@@ -77,8 +96,8 @@ export function renderSkyHeroBanner({
             placeholder="${esc(searchPlaceholder)}"
             autocomplete="off"
           />
-          <button type="button" class="sky-search-go" ${searchSubmitAction ? `data-search-go="${esc(searchSubmitAction)}"` : ''} aria-label="立即搜索">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+          <button type="button" class="${goBtnCls}" ${searchSubmitAction ? `data-search-go="${esc(searchSubmitAction)}"` : ''} aria-label="立即搜索">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
           </button>
         </div>
       `
@@ -88,105 +107,26 @@ export function renderSkyHeroBanner({
   `;
 }
 
+const BENTO_ART_FILES = {
+  passport: 'bento_map.png',
+  map: 'bento_map.png',
+  residency: 'bento_residency.png',
+  tax: 'bento_tax.png',
+  lifestyle: 'bento_lifestyle.png',
+  business: 'bento_business.png',
+  risk: 'bento_risk.png',
+  combo: 'bento_combo.png',
+  'plan-combo': 'bento_combo.png',
+};
+
 export function renderBentoIconSvg(kind) {
-  switch (kind) {
-    case 'passport':
-      return `
-        <svg viewBox="0 0 64 64" width="56" height="56" class="bento-map-svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="biPass" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#2894FF"/><stop offset="100%" stop-color="#0B5ED7"/>
-            </linearGradient>
-          </defs>
-          <!-- Animated radar sonar ring behind globe/passport -->
-          <circle class="bento-radar-ping" cx="34" cy="32" r="21" fill="none" stroke="#1992FF" stroke-width="2" />
-          <g transform="rotate(-8 32 32)">
-            <rect x="15" y="10" width="34" height="44" rx="7" fill="#93C5FD" transform="translate(3,-2)"/>
-            <rect x="13" y="11" width="34" height="44" rx="7" fill="url(#biPass)"/>
-            <rect x="13" y="11" width="5" height="44" rx="2.5" fill="#084298" opacity="0.45"/>
-            <circle cx="31" cy="30" r="9.5" fill="none" stroke="#E0F2FE" stroke-width="1.8"/>
-            <ellipse cx="31" cy="30" rx="4.6" ry="9.5" fill="none" stroke="#E0F2FE" stroke-width="1.5"/>
-            <line x1="21.5" y1="30" x2="40.5" y2="30" stroke="#E0F2FE" stroke-width="1.5"/>
-            <rect x="25" y="44" width="12" height="3" rx="1.5" fill="#93C5FD"/>
-          </g>
-          <!-- Orbiting mini plane -->
-          <g class="bento-orbit-plane">
-            <path d="M48,14 L56,11 L52,18 L50,16 Z" fill="#F59E0B" stroke="#FFFFFF" stroke-width="0.8"/>
-          </g>
-        </svg>
-      `;
-    case 'residency':
-      return `
-        <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
-          <defs>
-            <linearGradient id="biHome" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#22C55E"/><stop offset="100%" stop-color="#0F9D58"/>
-            </linearGradient>
-          </defs>
-          <rect x="41" y="15" width="6" height="13" rx="2" fill="#15803D"/>
-          <path d="M14,30 L32,14 L50,30 V51 A4,4 0 0,1 46,55 H18 A4,4 0 0,1 14,51 Z" fill="url(#biHome)"/>
-          <path d="M8,31 L32,10 L56,31" fill="none" stroke="#15803D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="27" y="37" width="10" height="18" rx="3" fill="#BBF7D0"/>
-        </svg>
-      `;
-    case 'tax':
-      return `
-        <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
-          <defs>
-            <linearGradient id="biTax" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#9B7BFF"/><stop offset="100%" stop-color="#6D4AFF"/>
-            </linearGradient>
-          </defs>
-          <polygon points="32,10 10,23 54,23" fill="url(#biTax)"/>
-          <rect x="12" y="23" width="40" height="4.5" rx="2" fill="#5B37E8"/>
-          <rect x="16" y="28" width="6" height="19" rx="2" fill="#8B68FF"/>
-          <rect x="29" y="28" width="6" height="19" rx="2" fill="#8B68FF"/>
-          <rect x="42" y="28" width="6" height="19" rx="2" fill="#8B68FF"/>
-          <rect x="10" y="48" width="44" height="6" rx="3" fill="url(#biTax)"/>
-        </svg>
-      `;
-    case 'lifestyle':
-      return `
-        <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
-          <circle cx="45" cy="18" r="7.5" fill="#FBBF24" opacity="0.85"/>
-          <ellipse cx="32" cy="52" rx="20" ry="5.5" fill="#FCD34D"/>
-          <path d="M29,51 Q31,36 26,24" fill="none" stroke="#D97706" stroke-width="5" stroke-linecap="round"/>
-          <path d="M26,24 Q14,20 10,28 Q19,26 26,26 Z" fill="#F59E0B"/>
-          <path d="M26,23 Q18,11 26,9 Q28,16 27,23 Z" fill="#FBBF24"/>
-          <path d="M27,24 Q39,14 44,22 Q35,22 27,25 Z" fill="#F59E0B"/>
-          <path d="M27,25 Q40,26 41,34 Q33,30 26,26 Z" fill="#D97706"/>
-        </svg>
-      `;
-    case 'business':
-      return `
-        <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
-          <defs>
-            <linearGradient id="biBiz" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#14B8A6"/><stop offset="100%" stop-color="#0F766E"/>
-            </linearGradient>
-          </defs>
-          <path d="M24,20 V15 A3,3 0 0,1 27,12 H37 A3,3 0 0,1 40,15 V20" fill="none" stroke="#0F766E" stroke-width="4.2"/>
-          <rect x="10" y="19" width="44" height="33" rx="7" fill="url(#biBiz)"/>
-          <path d="M10,32 Q32,38 54,32" fill="none" stroke="#0D5E57" stroke-width="2.4"/>
-          <rect x="28" y="30" width="8" height="7" rx="2" fill="#99F6E4"/>
-        </svg>
-      `;
-    case 'risk':
-      return `
-        <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
-          <defs>
-            <linearGradient id="biRisk" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#BE123C"/>
-            </linearGradient>
-          </defs>
-          <path d="M32,8 L51,15 V30 C51,43 42,52 32,56 C22,52 13,43 13,30 V15 Z" fill="url(#biRisk)"/>
-          <rect x="29.5" y="20" width="5" height="16" rx="2.5" fill="#FFFFFF"/>
-          <circle cx="32" cy="43" r="3" fill="#FFFFFF"/>
-        </svg>
-      `;
-    default:
-      return '';
+  const file = BENTO_ART_FILES[kind];
+  if (file) {
+    const isFeatured = kind === 'passport' || kind === 'map';
+    const cls = isFeatured ? 'bento-art-img is-featured' : 'bento-art-img';
+    return `<img class="${cls}" src="./src/assets/arara/${file}?v=${ASSET_VER}" alt="" loading="eager" decoding="async" />`;
   }
+  return '';
 }
 
 export function renderScenicLandmarkSvg(code, variant = 'wide') {

@@ -68,7 +68,7 @@ function renderQuickSearchDropdown(state) {
     return `
       <div class="quick-search-results">
         <div style="padding:8px 10px;font-size:12.5px;color:#5B718F;font-weight:700;">
-          未在 50 核心国情库中找到“${esc(state.nationalSearch)}”，可前往「探索 → 护照智能」查询 199 区域全索引。
+          未在 50 核心国情库中找到“${esc(state.nationalSearch)}”，可前往「首页 → 护照地图」查询 199 区域全索引。
         </div>
       </div>
     `;

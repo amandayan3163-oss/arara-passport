@@ -1614,7 +1614,828 @@ button { cursor: pointer; border: none; background: none; color: inherit; paddin
 }
 .rl-card:hover { transform: translate3d(0, -2px, 0); border-color: #93C5FD; }
 
+/* ==========================================================================
+   v4.3.0 HIGH-FIDELITY 4-PAGE STORYBOOK REDESIGN
+   1:1 Match for Home (首页), Plan (规划), Compare (比较), My (我的)
+   ========================================================================== */
+
+/* --- 1. Page-Specific Hero Banner Variants & Search Button --- */
+.sky-hero.hero-plan {
+  background-color: #E7F0E6;
+  border-color: #D5E2D4;
+  background-size: cover;
+  background-position: right center;
+}
+.sky-hero.hero-compare {
+  background-color: #E3F6F5;
+  border-color: #C9EAE8;
+  background-size: cover;
+  background-position: right center;
+}
+.sky-hero.hero-my {
+  background-color: #FDECE4;
+  border-color: #F5D7CB;
+  background-size: cover;
+  background-position: right center;
+}
+.sky-hero.hero-my .sky-hero-title {
+  color: #4D2A1F;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.sky-hero.hero-my .sky-hero-sub {
+  color: #7D5B50;
+}
+.sky-hero .sky-back-btn {
+  width: 31px;
+  height: 31px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #D7E5F2;
+  color: #334E68;
+  box-shadow: 0 2px 8px rgba(15, 31, 56, 0.08);
+}
+.sky-search-go.is-outline {
+  background: #F1F8FF;
+  color: #1A74E8;
+  border: 1.5px solid #B7D8FA;
+  box-shadow: none;
+}
+.sky-search-go.is-outline:hover {
+  background: #E2F1FF;
+}
+
+/* --- 2. Home Page: White Featured "护照地图" Card & Watercolor Bento Grid --- */
+.bento-card.bento-map-hero.is-featured {
+  grid-column: 1 / -1;
+  background: #FFFFFF;
+  border: 1px solid #DFEBF8;
+  box-shadow: 0 6px 20px rgba(18, 72, 138, 0.06);
+  padding: 15px 14px;
+  gap: 12px;
+  overflow: hidden;
+}
+.bento-card.bento-map-hero.is-featured::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 30%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(219, 238, 255, 0.55), transparent);
+  pointer-events: none;
+  animation: cardSheen 5s ease-in-out infinite;
+}
+.bento-featured-title {
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  color: #0F1F38 !important;
+  margin-bottom: 5px !important;
+}
+.map-featured-pill-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #E8EFF7 0%, #EEF4FA 100%);
+  color: #334E68;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  max-width: 100%;
+}
+.map-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2BC0C8;
+  box-shadow: 0 0 0 3px rgba(43, 192, 200, 0.22);
+  flex-shrink: 0;
+  animation: livePulseDot 1.8s ease-in-out infinite;
+}
+.bento-featured-desc {
+  font-size: 12px !important;
+  color: #4A607A !important;
+  line-height: 1.42 !important;
+  opacity: 1 !important;
+}
+
+.bento-art-img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 6px rgba(15, 31, 56, 0.12));
+  transition: transform 0.24s var(--ease-spring);
+}
+.bento-art-img.is-featured {
+  width: 68px;
+  height: 68px;
+}
+.bento-card:hover .bento-art-img {
+  transform: translate3d(0, -3px, 0) scale3d(1.06, 1.06, 1);
+}
+
+.bento-6-grid .bento-card:not(.is-featured) {
+  padding: 13px 10px 13px 9px;
+  gap: 7px;
+  min-height: 104px;
+  align-items: center;
+}
+.bento-6-grid .bento-card:not(.is-featured) .bento-copy strong {
+  font-size: 15.5px;
+  margin-bottom: 3px;
+}
+.bento-6-grid .bento-card:not(.is-featured) .bento-copy span {
+  font-size: 11.2px;
+  line-height: 1.35;
+  color: #3A506B;
+}
+
+.bento-go.bento-go-outline {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1.5px solid #B6D7FB;
+  color: #1C75E8;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: none;
+}
+.bento-map-hero .bento-go.bento-go-outline {
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+  align-self: center;
+  background: #F4F9FF !important;
+  border-color: #B9D8FA;
+  color: #1C75E8;
+}
+.bento-residency .bento-go.bento-go-outline { border-color: #A7DFBA; color: #1E9247; }
+.bento-tax .bento-go.bento-go-outline { border-color: #C7B9FA; color: #754CEB; }
+.bento-lifestyle .bento-go.bento-go-outline { border-color: #F2CE8F; color: #C97A10; }
+.bento-business .bento-go.bento-go-outline { border-color: #9EDDD6; color: #0F8A7E; }
+.bento-risk .bento-go.bento-go-outline { border-color: #F5B4C1; color: #D4284D; }
+.bento-passport .bento-go.bento-go-outline { border-color: #A8D2FB; color: #1877E8; }
+
+.bento-residency { background: linear-gradient(145deg, #E3F9EB 0%, #EFFDF4 100%); border-color: #C4EED2; }
+.bento-tax { background: linear-gradient(145deg, #EFEAFF 0%, #F7F4FF 100%); border-color: #DDD2FF; }
+.bento-lifestyle { background: linear-gradient(145deg, #FFF3D8 0%, #FFF9EB 100%); border-color: #F9E0B2; }
+.bento-business { background: linear-gradient(145deg, #E0F7F4 0%, #EFFDFB 100%); border-color: #BEECE6; }
+.bento-risk { background: linear-gradient(145deg, #FFE6EB 0%, #FFF2F5 100%); border-color: #FCCAD5; }
+.bento-passport { background: linear-gradient(145deg, #E2F1FF 0%, #F1F8FF 100%); border-color: #C5E2FE; }
+
+/* --- 3. Plan Page: High-Fidelity 3-Column Identity Comparison Cards --- */
+.plan-trio-col {
+  padding: 12px 7px 9px;
+  gap: 7px;
+  border-radius: 18px;
+}
+.plan-trio-col.tint-blue {
+  background: linear-gradient(180deg, #EBF5FF 0%, #F5FAFF 100%);
+  border: 1px solid #CFE3FA;
+}
+.plan-trio-col.tint-lavender {
+  background: linear-gradient(180deg, #F0EBFF 0%, #F7F4FF 100%);
+  border: 1px solid #DDD3FC;
+}
+.plan-trio-col.tint-peach {
+  background: linear-gradient(180deg, #FFF1DA 0%, #FFF9EE 100%);
+  border: 1px solid #F7DFB6;
+}
+.ptrio-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 2px;
+  cursor: pointer;
+}
+.ptrio-names {
+  min-width: 0;
+  text-align: left;
+}
+.ptrio-zh {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #0F1F38;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ptrio-en {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #5E738E;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ptrio-tier-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.8px;
+  font-weight: 800;
+  color: #415A77;
+  padding: 1px 2px 2px;
+}
+.ptrio-box {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  border-radius: 13px;
+  padding: 8px 8px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: 0 2px 8px rgba(15, 31, 56, 0.035);
+}
+.ptrio-mob-box { cursor: pointer; }
+.ptrio-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5px;
+  line-height: 1;
+}
+.ptrio-mob-big {
+  font-size: clamp(13.5px, 3.3vw, 15.5px);
+  font-weight: 900;
+  color: #0F1F38;
+  line-height: 1.15;
+}
+.ptrio-mob-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  color: #6B7F99;
+}
+.ptrio-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #162B49;
+}
+.ptrio-bar-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #E7EEF6;
+  overflow: hidden;
+}
+.ptrio-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: left center;
+  animation: barGrowX 0.55s var(--ease-spring) both;
+}
+.ptrio-dot-track {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  display: flex;
+  align-items: center;
+}
+.ptrio-dot-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  border-radius: 999px;
+  background: #E2EAF3;
+}
+.ptrio-dot-fill {
+  position: relative;
+  z-index: 1;
+  height: 3.5px;
+  border-radius: 999px;
+}
+.ptrio-dot-knob {
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2.5px solid #F58220;
+  transform: translate3d(-50%, 0, 0);
+  box-shadow: 0 1px 4px rgba(15, 31, 56, 0.16);
+}
+.ptrio-cap {
+  font-size: 10.2px;
+  font-weight: 700;
+  color: #60758F;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ptrio-score-box {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 6px;
+  cursor: pointer;
+}
+.ptrio-donut {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ptrio-donut svg {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+.ptrio-donut-num {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 900;
+  color: #162B49;
+}
+.ptrio-score-copy {
+  min-width: 0;
+  flex: 1;
+}
+.ptrio-score-val {
+  font-size: 13px;
+  font-weight: 900;
+  color: #0F1F38;
+  line-height: 1.15;
+}
+.ptrio-score-val small {
+  font-size: 10px;
+  font-weight: 600;
+  color: #7B8FA8;
+}
+.ptrio-score-tag {
+  font-size: 9.8px;
+  font-weight: 700;
+  color: #5E738E;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+/* --- 4. Compare Page: Realistic Glowing Passport Slots & Clean Color-Coded Weight Lab --- */
+.pslot-card {
+  background: #FFFFFF;
+  border: 1px solid #E3EDF8;
+  border-radius: 16px;
+  padding: 13px 6px 11px;
+  box-shadow: 0 4px 14px rgba(18, 72, 138, 0.055);
+  overflow: hidden;
+}
+.pslot-card.glow-red {
+  background: linear-gradient(180deg, #FDE8E8 0%, #FFFFFF 52%);
+  border-color: #F6D5D5;
+}
+.pslot-card.glow-burgundy {
+  background: linear-gradient(180deg, #F8E5EC 0%, #FFFFFF 52%);
+  border-color: #EED1DC;
+}
+.pslot-card.glow-navy {
+  background: linear-gradient(180deg, #E3F0FF 0%, #FFFFFF 52%);
+  border-color: #CFE2F8;
+}
+.pslot-card.glow-green {
+  background: linear-gradient(180deg, #E2F7EC 0%, #FFFFFF 52%);
+  border-color: #C7EBD8;
+}
+.pslot-body {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.pslot-remove {
+  top: 5px;
+  right: 5px;
+  width: 21px;
+  height: 21px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #475E7B;
+  border: 1px solid #E2ECF6;
+  box-shadow: 0 2px 6px rgba(15, 31, 56, 0.12);
+}
+.pslot-add {
+  background: #F8FBFF;
+  border: 1.5px dashed #B5C9DF;
+  border-radius: 16px;
+  color: #2B6CB0;
+}
+.pslot-add-plus {
+  width: 36px;
+  height: 36px;
+  background: #E8F2FF;
+  color: #1A74E8;
+  font-size: 20px;
+}
+.pslot-add-lbl {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1A74E8;
+}
+
+/* Enhanced Photorealistic Leather Passport Book */
+.passport-book {
+  width: 58px;
+  height: 80px;
+  border-radius: 4px 8px 8px 4px;
+  padding: 7px 5px 6px 8px;
+  position: relative;
+  box-shadow:
+    inset 6px 0 0 rgba(0, 0, 0, 0.28),
+    inset 7px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(253, 230, 138, 0.28),
+    0 8px 16px rgba(15, 31, 56, 0.24),
+    0 2px 4px rgba(15, 31, 56, 0.16);
+}
+.passport-book::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.16) 100%);
+  pointer-events: none;
+}
+.passport-book .pb-top {
+  font-size: 6.8px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: #F7DD8B;
+}
+
+/* Clean White Weight Lab Card */
+.weight-lab-card.is-clean {
+  background: #FFFFFF;
+  border: 1px solid #DFECF9;
+  box-shadow: 0 5px 18px rgba(18, 72, 138, 0.05);
+  padding: 15px 14px 14px;
+}
+.weight-lab-card.is-clean::after {
+  display: none;
+}
+.wl-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #EAF3FF;
+  color: #1A74E8;
+  font-size: 11px;
+  font-weight: 800;
+  margin-left: 4px;
+}
+.wl-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1D82F5;
+  display: inline-block;
+  animation: livePulseDot 1.6s ease-in-out infinite;
+}
+.wl-reset-btn {
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1.2px solid #D5E2F0;
+  color: #334E68;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.wl-reset-btn:hover {
+  background: #F4F9FF;
+  border-color: #93C5FD;
+  color: #1379F0;
+}
+
+/* 4 Pastel Color-Coded Preset Chips */
+.weight-lab-card.is-clean .weight-preset-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.weight-lab-card.is-clean .wp-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 13px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #1E324B;
+}
+.wp-chip .wp-ico { font-size: 13px; line-height: 1; }
+.wp-chip.tone-blue { background: #EEF6FF; border: 1.5px solid #B5D7FC; }
+.wp-chip.tone-green { background: #EAF9F0; border: 1.5px solid #BCE9CD; }
+.wp-chip.tone-sky { background: #EFF7FF; border: 1.5px solid #CFE3FA; }
+.wp-chip.tone-amber { background: #FFF8E3; border: 1.5px solid #F6E0A8; }
+.weight-lab-card.is-clean .wp-chip.active {
+  background: #E6F2FF;
+  border: 1.8px solid #3B8FF6;
+  color: #0D55BD;
+  box-shadow: 0 3px 10px rgba(25, 130, 245, 0.14);
+}
+.weight-lab-card.is-clean .wp-chip.tone-green.active {
+  background: #DCF6E6;
+  border-color: #22A947;
+  color: #146B30;
+}
+.weight-lab-card.is-clean .wp-chip.tone-amber.active {
+  background: #FFF1C9;
+  border-color: #E59A17;
+  color: #8F4E00;
+}
+
+.weight-lab-card.is-clean .weight-proportion-bar {
+  height: 9px;
+  background: transparent;
+  gap: 3px;
+  margin-bottom: 12px;
+}
+.weight-lab-card.is-clean .wp-seg {
+  border-radius: 999px;
+}
+
+/* Single-Column Spacious Color-Matched Slider Cards */
+.weight-lab-card.is-clean .weight-sliders-grid {
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+.weight-lab-card.is-clean .ws-item {
+  background: #FBFDFF;
+  border: 1px solid #E3EDF8;
+  border-radius: 15px;
+  padding: 11px 13px 12px;
+  box-shadow: 0 2px 8px rgba(18, 72, 138, 0.03);
+}
+.weight-lab-card.is-clean .ws-row {
+  margin-bottom: 9px;
+}
+.ws-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: #162B49;
+}
+.weight-lab-card.is-clean .ws-pct {
+  padding: 2px 10px;
+  font-size: 12px;
+  min-width: 44px;
+  text-align: center;
+}
+
+/* Custom Cross-Browser Color-Matched Thick Sliders */
+.weight-lab-card.is-clean .ws-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  outline: none;
+  background: linear-gradient(
+    to right,
+    var(--slider-color, #1992FF) 0%,
+    var(--slider-color, #1992FF) var(--slider-val, 40%),
+    #E6EEF7 var(--slider-val, 40%),
+    #E6EEF7 100%
+  );
+}
+.weight-lab-card.is-clean .ws-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--slider-color, #1992FF);
+  border: 4px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(15, 31, 56, 0.24), 0 0 0 1px rgba(15, 31, 56, 0.06);
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-spring);
+}
+.weight-lab-card.is-clean .ws-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+.weight-lab-card.is-clean .ws-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--slider-color, #1992FF);
+  border: 4px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(15, 31, 56, 0.24);
+  cursor: pointer;
+}
+
+/* --- 5. My Page: Spacious Favorites & Saved Combos Cards --- */
+.my-seg-card .seg-tab {
+  gap: 5px;
+  padding: 9px 4px;
+}
+.my-seg-card .seg-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.my-head-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+.my-head-ico svg { width: 20px; height: 20px; }
+
+.fav-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fav-item-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: #F8FAFD;
+  border: 1px solid #E6EEF8;
+  transition: transform 0.16s var(--ease-spring), background 0.15s ease, border-color 0.15s ease;
+}
+.fav-item-card:hover {
+  background: #F0F7FF;
+  border-color: #C7E0FB;
+  transform: translate3d(2px, 0, 0);
+}
+.fav-item-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.fav-flag-frame {
+  width: 40px;
+  height: 28px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid #E6EEF8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(15, 31, 56, 0.06);
+}
+.fav-item-copy {
+  flex: 1;
+  min-width: 0;
+}
+.fav-item-title {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #13253E;
+  line-height: 1.3;
+}
+.fav-item-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6B7F99;
+  margin-top: 2px;
+}
+.fav-combo-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.fav-load-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #E8F2FF;
+  border: 1px solid #C5DFFB;
+  color: #1373EB;
+  font-size: 12.5px;
+  font-weight: 800;
+  transition: background 0.15s ease, transform 0.14s var(--ease-spring);
+}
+.fav-load-btn:hover {
+  background: #D5E9FF;
+  transform: translate3d(0, -1px, 0);
+}
+.fav-clean-x {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: transparent;
+  color: #536882;
+  font-size: 18px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.fav-clean-x:hover {
+  background: #FFE5EA;
+  color: #E11D48;
+}
+
+/* --- 6. Mobile 390px Precision Refinements (Zero Clipping / Zero Occlusion) --- */
+.pslot-remove {
+  z-index: 6;
+  top: 4px;
+  right: 4px;
+}
+.pslot-body .passport-book {
+  margin-top: 5px;
+}
+.section-link {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.section-title {
+  white-space: nowrap;
+}
+.bento-6-grid .bento-card:not(.is-featured) {
+  padding: 13px 10px 15px 9px;
+  gap: 8px;
+  align-items: center;
+}
+.bento-6-grid .bento-card:not(.is-featured) .bento-copy {
+  padding-right: 4px;
+}
+.bento-6-grid .bento-card:not(.is-featured) .bento-copy strong {
+  white-space: nowrap;
+}
+.bento-6-grid .bento-card:not(.is-featured) .bento-go.bento-go-outline {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+@media (max-width: 430px) {
+  .sky-hero-text { max-width: 65%; }
+  .sky-hero-sub { font-size: 11px; white-space: nowrap; }
+  .sky-search-pill { padding: 4px 5px 4px 12px; gap: 6px; }
+  .sky-search-pill input { font-size: 12.2px; }
+  .sky-search-go { width: 32px; height: 32px; }
+
+  .section-title { font-size: 14.2px; }
+  .section-sub { font-size: 10.8px; margin-left: 2px; }
+  .section-link { font-size: 11.5px; }
+
+  .bento-art-img { width: 50px; height: 50px; }
+  .bento-art-img.is-featured { width: 64px; height: 64px; }
+  .bento-6-grid .bento-card:not(.is-featured) { min-height: 98px; padding: 11px 8px 13px 7px; gap: 7px; }
+  .bento-6-grid .bento-card:not(.is-featured) .bento-copy strong { font-size: 14.5px; }
+  .bento-6-grid .bento-card:not(.is-featured) .bento-copy span { font-size: 10.8px; padding-right: 18px; }
+
+  .home-trio-grid { gap: 7px; }
+  .plan-trio-col { padding: 10px 5px 8px; gap: 6px; }
+  .ptrio-head { gap: 5px; }
+  .ptrio-zh { font-size: 13.5px; }
+  .ptrio-en { font-size: 9.5px; }
+  .ptrio-tier-line { font-size: 9.5px; gap: 2.5px; white-space: nowrap; letter-spacing: -0.2px; }
+  .ptrio-tier-line svg { width: 12px; height: 13px; flex-shrink: 0; }
+  .ptrio-box { padding: 7px 6px; gap: 4px; }
+  .ptrio-mob-big { font-size: 13px; }
+  .ptrio-mob-foot { font-size: 9.2px; }
+  .ptrio-lbl { font-size: 10.8px; gap: 3px; }
+  .ptrio-cap { font-size: 9.6px; }
+  .ptrio-score-box { gap: 4px; padding: 6px 5px; }
+  .ptrio-donut, .ptrio-donut svg { width: 30px; height: 30px; }
+  .ptrio-donut-num { font-size: 9.8px; }
+  .ptrio-score-val { font-size: 12px; }
+  .ptrio-score-val small { font-size: 9px; }
+  .ptrio-score-tag { font-size: 8.8px; letter-spacing: -0.25px; }
+
+  .passport-book { width: 52px; height: 72px; padding: 6px 4px 5px 7px; }
+  .passport-book .pb-crest svg { width: 24px; height: 24px; }
+  .pslot-card { padding: 11px 4px 9px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.04s !important; animation-iteration-count: 1 !important; transition-duration: 0.04s !important; }
-  .bento-card.bento-passport.is-featured::after, .weight-lab-card::after { display: none !important; }
+  .bento-card.bento-passport.is-featured::after, .bento-card.bento-map-hero.is-featured::after, .weight-lab-card::after { display: none !important; }
 }

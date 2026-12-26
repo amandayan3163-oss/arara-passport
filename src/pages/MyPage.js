@@ -5,7 +5,7 @@
 
 import { esc } from '../components/PassportBook.js';
 import { renderFlagSvg } from '../components/FlagIcon.js';
-import { renderSkyHeroBanner } from '../components/AraraVisuals.js';
+import { UI_ICONS, renderSkyHeroBanner } from '../components/AraraVisuals.js';
 import { buildExternalPortalUrl } from '../services/storage.js';
 
 const QUIZ_QUESTIONS = [
@@ -65,45 +65,45 @@ function computeQuizRecommendations(state) {
 }
 
 function renderFavsSection(state) {
-  const favCountries = (state.bookmarks || ['CN', 'PT', 'SG'])
+  const favCountries = (state.bookmarks || ['CN', 'SG', 'AE', 'JP'])
     .map((c) => state.rankedMap[c])
     .filter(Boolean);
   const saved = state.savedCombos || [];
 
   return `
-    <section class="white-card">
+    <section class="white-card my-section-card">
       <div class="section-head">
-        <span class="section-title">🔖 收藏的国家与地区 (${favCountries.length})</span>
+        <span class="section-title"><span class="my-head-ico">${UI_ICONS.myRibbonRed}</span>收藏的国家与地区 (${favCountries.length})</span>
         <button type="button" class="section-link" data-open-picker="bookmark">+ 添加收藏</button>
       </div>
 
       ${
         favCountries.length
           ? `
-          <div class="two-col-grid">
+          <div class="fav-list-stack">
             ${favCountries
               .map(
                 ({ country, metrics }) => `
-                <div class="qs-row" style="background:#F6FAFF;border:1px solid #E1EEFC;">
-                  <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;" data-open-country="${esc(country.code)}">
-                    ${renderFlagSvg(country.code, 'sm')}
-                    <div style="min-width:0;">
-                      <strong style="font-size:13.5px;">${esc(country.nameZh)} (${esc(country.code)})</strong>
-                      <div style="font-size:11px;color:#5B718F;">综合 ${metrics.overall} · 五维 ${metrics.compare5D.total} · 免签 ${metrics.mobilityTotal}</div>
+                <div class="fav-item-card">
+                  <div class="fav-item-main" data-open-country="${esc(country.code)}" role="button" tabindex="0">
+                    <span class="fav-flag-frame">${renderFlagSvg(country.code, 'md')}</span>
+                    <div class="fav-item-copy">
+                      <strong class="fav-item-title">${esc(country.nameZh)} (${esc(country.code)})</strong>
+                      <div class="fav-item-sub">综合 ${metrics.overall} · 五维 ${metrics.compare5D.total} · 免签 ${metrics.mobilityTotal}</div>
                     </div>
                   </div>
-                  <button type="button" class="close-x" style="width:24px;height:24px;font-size:12px;" data-toggle-bookmark="${esc(country.code)}" title="取消收藏">×</button>
+                  <button type="button" class="fav-clean-x" data-toggle-bookmark="${esc(country.code)}" title="取消收藏" aria-label="取消收藏 ${esc(country.nameZh)}">×</button>
                 </div>
               `
               )
               .join('')}
           </div>
         `
-          : `<div style="font-size:12.5px;color:#5B718F;text-align:center;padding:12px;">暂无收藏国家，可在国家详情页点击「收藏」保存。</div>`
+          : `<div style="font-size:12.5px;color:#5B718F;text-align:center;padding:14px;">暂无收藏国家，可在国家详情页点击「收藏」保存。</div>`
       }
     </section>
 
-    <section class="white-card">
+    <section class="white-card my-section-card">
       <div class="section-head">
         <span class="section-title">⭐ 保存的对比与叠加组合 (${saved.length})</span>
         <button type="button" class="section-link" data-nav="compare">前往对比台 →</button>
@@ -112,18 +112,18 @@ function renderFavsSection(state) {
       ${
         saved.length
           ? `
-          <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="fav-list-stack">
             ${saved
               .map(
                 (item) => `
-                <div class="qs-row" style="background:#F6FAFF;border:1px solid #E1EEFC;">
-                  <div style="flex:1;min-width:0;" data-load-saved-combo="${esc(item.id)}">
-                    <strong style="font-size:13.5px;">${esc(item.title)}</strong>
-                    <div style="font-size:11px;color:#5B718F;">包含：${esc(item.codes.join(' / '))} · 保存于 ${esc(item.createdAt)}</div>
+                <div class="fav-item-card">
+                  <div class="fav-item-copy" style="cursor:pointer;" data-load-saved-combo="${esc(item.id)}">
+                    <strong class="fav-item-title">${esc(item.title)}</strong>
+                    <div class="fav-item-sub">包含：${esc(item.codes.join(' / '))} · 保存于 ${esc(item.createdAt)}</div>
                   </div>
-                  <div style="display:flex;gap:6px;align-items:center;">
-                    <button type="button" class="btn btn-soft btn-sm" data-load-saved-combo="${esc(item.id)}">载入</button>
-                    <button type="button" class="close-x" style="width:24px;height:24px;font-size:12px;" data-delete-saved-combo="${esc(item.id)}">×</button>
+                  <div class="fav-combo-actions">
+                    <button type="button" class="fav-load-btn" data-load-saved-combo="${esc(item.id)}">载入</button>
+                    <button type="button" class="fav-clean-x" data-delete-saved-combo="${esc(item.id)}" aria-label="删除组合">×</button>
                   </div>
                 </div>
               `
@@ -131,7 +131,7 @@ function renderFavsSection(state) {
               .join('')}
           </div>
         `
-          : `<div style="font-size:12.5px;color:#5B718F;text-align:center;padding:12px;">在「比较」或「身份」页点击「保存组合」即可在此快速复盘。</div>`
+          : `<div style="font-size:12.5px;color:#5B718F;text-align:center;padding:14px;">在「比较」或「规划」页点击「保存组合」即可在此快速复盘。</div>`
       }
     </section>
   `;
@@ -270,7 +270,7 @@ function renderPrivacySection(state) {
     <section class="white-card">
       <div class="section-head">
         <span class="section-title">📊 数据真实性台账与隔离说明</span>
-        <span class="prov-badge prov-VERIFIED">v4.0.0</span>
+        <span class="prov-badge prov-VERIFIED">v4.3.0</span>
       </div>
       <div style="font-size:12.5px;color:#2C415E;line-height:1.6;">
         <p style="margin:0 0 8px;">
@@ -303,6 +303,7 @@ export function renderMyPage(state) {
 
   return `
     ${renderSkyHeroBanner({
+      variant: 'my',
       titleHtml: '我的身份<br/>与偏好档案',
       subtitle: '收藏夹 · 测验 · 海报 · 隐私管理',
       searchId: 'my-search-input',
@@ -327,18 +328,18 @@ export function renderMyPage(state) {
         : ''
     }
 
-    <div class="seg-4-card">
+    <div class="seg-4-card my-seg-card" role="tablist" aria-label="我的档案导航">
       <button type="button" class="seg-tab ${sub === 'favs' ? 'active' : ''}" data-my-sub="favs">
-        <span class="seg-ico">🔖</span><span>我的收藏</span>
+        <span class="seg-ico">${UI_ICONS.myRibbonRed}</span><span>我的收藏</span>
       </button>
       <button type="button" class="seg-tab ${sub === 'quiz' ? 'active' : ''}" data-my-sub="quiz">
-        <span class="seg-ico">🧭</span><span>偏好测验</span>
+        <span class="seg-ico">${UI_ICONS.myCompassGold}</span><span>偏好测验</span>
       </button>
       <button type="button" class="seg-tab ${sub === 'poster' ? 'active' : ''}" data-my-sub="poster">
-        <span class="seg-ico">🎨</span><span>分享海报</span>
+        <span class="seg-ico">${UI_ICONS.myPaletteArt}</span><span>分享海报</span>
       </button>
       <button type="button" class="seg-tab ${sub === 'privacy' ? 'active' : ''}" data-my-sub="privacy">
-        <span class="seg-ico">🛡️</span><span>数据隐私</span>
+        <span class="seg-ico">${UI_ICONS.myShieldSilver}</span><span>数据隐私</span>
       </button>
     </div>
 
