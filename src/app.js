@@ -1123,7 +1123,7 @@ async function bootstrap() {
   });
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register(`./sw.js?v=${ASSET_VER}`).catch(() => {});
+    navigator.serviceWorker.register(`./sw.js?v=${ASSET_VER}`, { updateViaCache: 'none' }).catch(() => {});
   }
 }
 

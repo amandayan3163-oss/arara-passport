@@ -1,29 +1,29 @@
 /**
- * Arara Passport v4.3.3 — Scoped Service Worker
+ * Arara Passport v4.3.4 — Scoped Service Worker
  * STRICT ISOLATION: Only manages caches starting with `arara-passport-` (never touches `portuguese-250`).
  */
 
 const CACHE_PREFIX = 'arara-passport-';
-const CACHE_NAME = 'arara-passport-v4.3.3';
+const CACHE_NAME = 'arara-passport-v4.3.4';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './src/styles/arara-passport.css?v=4.3.3',
-  './src/app.js?v=4.3.3',
-  './src/assets/arara/arara_logo_hd.png?v=4.3.3',
-  './src/assets/arara/banner_arara_1to1.png?v=4.3.3',
-  './src/assets/arara/banner_arara_compact.png?v=4.3.3',
-  './src/assets/arara/banner_plan_arara.png?v=4.3.3',
-  './src/assets/arara/banner_compare_arara.png?v=4.3.3',
-  './src/assets/arara/banner_my_arara.png?v=4.3.3',
-  './src/assets/arara/banner_earth_1to1.png?v=4.3.3',
-  './src/assets/arara/bento_map.png?v=4.3.3',
-  './src/assets/arara/bento_residency.png?v=4.3.3',
-  './src/assets/arara/bento_tax.png?v=4.3.3',
-  './src/assets/arara/bento_lifestyle.png?v=4.3.3',
-  './src/assets/arara/bento_business.png?v=4.3.3',
-  './src/assets/arara/bento_risk.png?v=4.3.3',
-  './src/assets/arara/bento_combo.png?v=4.3.3',
+  './src/styles/arara-passport.css?v=4.3.4',
+  './src/app.js?v=4.3.4',
+  './src/assets/arara/arara_logo_hd.png?v=4.3.4',
+  './src/assets/arara/banner_arara_1to1.png?v=4.3.4',
+  './src/assets/arara/banner_arara_compact.png?v=4.3.4',
+  './src/assets/arara/banner_plan_arara.png?v=4.3.4',
+  './src/assets/arara/banner_compare_arara.png?v=4.3.4',
+  './src/assets/arara/banner_my_arara.png?v=4.3.4',
+  './src/assets/arara/banner_earth_1to1.png?v=4.3.4',
+  './src/assets/arara/bento_map.png?v=4.3.4',
+  './src/assets/arara/bento_residency.png?v=4.3.4',
+  './src/assets/arara/bento_tax.png?v=4.3.4',
+  './src/assets/arara/bento_lifestyle.png?v=4.3.4',
+  './src/assets/arara/bento_business.png?v=4.3.4',
+  './src/assets/arara/bento_risk.png?v=4.3.4',
+  './src/assets/arara/bento_combo.png?v=4.3.4',
 ];
 
 self.addEventListener('install', (event) => {
@@ -53,8 +53,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isCodeOrData =
+    req.mode === 'navigate' ||
+    /\.(js|css|html|json|webmanifest)$/i.test(url.pathname);
+
   event.respondWith(
-    fetch(req)
+    fetch(req, isCodeOrData ? { cache: 'no-cache' } : undefined)
       .then((res) => {
         if (res && res.status === 200) {
           const clone = res.clone();

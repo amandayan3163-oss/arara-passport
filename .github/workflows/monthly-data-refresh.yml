@@ -1,0 +1,38 @@
+name: Monthly Data Refresh
+
+on:
+  schedule:
+    # Runs at 02:00 UTC on the 1st of every month
+    - cron: '0 2 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Refresh FX snapshot & validate all 13 data shards
+        run: python3 scripts/monthly_refresh.py
+
+      - name: Commit and push monthly data update
+        run: |
+          if git diff --quiet; then
+            echo "No data changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          MONTH=$(date -u +%Y-%m)
+          git add data/fx_fallback.json data/scores/meta.json
+          git commit -m "chore(data): monthly automated FX & snapshot refresh (${MONTH})"
+          git push
