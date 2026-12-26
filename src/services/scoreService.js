@@ -6,7 +6,7 @@
  *   China (CN) exact calibration: 14 + 17 + 13 + 13 + 18 = 75 / 100
  */
 
-export const ASSET_VER = '4.3.2';
+export const ASSET_VER = '4.3.3';
 
 export const REGION_LABELS = {
   all: '全部大洲',

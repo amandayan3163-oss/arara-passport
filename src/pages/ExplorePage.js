@@ -33,12 +33,14 @@ const SECONDARY_BENTO_MODULES = [
 
 const STATIC_NEWS_FALLBACK = [
   {
+    country: 'CN',
     icon: '🌐',
     title: '全球流动性与免签互免协定持续扩容',
     desc: '多国推进电子旅行授权 (eTA) 与互免签证便利化，跨国商务与旅居通达效率稳步提升。',
     date: '2026-12-24',
   },
   {
+    country: 'PT',
     icon: '🏡',
     title: '欧洲与亚太数字游民及高才居留政策年度盘点',
     desc: '葡萄牙 IFICI 科研优惠、西班牙游民居留、新加坡 ONE Pass 与日本高度人才通道维持高关注度。',
@@ -127,6 +129,7 @@ export function renderExplorePage(state) {
   const riskShard = state.shards.risk;
   const newsItems = riskShard?.timeline
     ? riskShard.timeline.slice(0, 2).map((t) => ({
+        country: t.country,
         icon: '🌐',
         title: `${state.profilesMap[t.country]?.nameZh || t.country} · ${t.tag || '全球动态'}`,
         desc: t.event || t.title || '',
@@ -253,7 +256,7 @@ export function renderExplorePage(state) {
         .map(
           (n) => `
           <div class="news-row" data-go-explore-sub="risk">
-            <div class="news-thumb" aria-hidden="true">${n.icon}</div>
+            <div class="news-thumb ${n.country ? 'is-flag' : ''}" aria-hidden="true">${n.country ? renderFlagSvg(n.country, 'lg') : n.icon}</div>
             <div class="news-body">
               <div class="news-title-line">
                 <strong>${esc(n.title)}</strong>

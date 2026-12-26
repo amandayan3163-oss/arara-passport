@@ -781,6 +781,20 @@ button { cursor: pointer; border: none; background: none; color: inherit; paddin
   font-size: 22px;
   flex-shrink: 0;
 }
+.news-thumb.is-flag {
+  width: 58px;
+  height: 42px;
+  background: #FFFFFF;
+  border: 1px solid #DCEBFA;
+  box-shadow: 0 2px 8px rgba(15, 31, 56, 0.08);
+  padding: 3px;
+}
+.news-thumb.is-flag .flag-svg-wrap,
+.news-thumb.is-flag .flag-svg-wrap svg {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 7px !important;
+}
 .news-body { flex: 1; min-width: 0; }
 .news-title-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .news-title-line strong { font-size: 13px; font-weight: 800; color: var(--ink-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
