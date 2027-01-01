@@ -1,6 +1,6 @@
 {
   "version": "3.0.0",
-  "snapshotDate": "2026-12-26",
+  "snapshotDate": "2027-01-01",
   "dataSourceNote": "ARARA GLOBAL 2.0 分片静态快照：50 核心国完成多维核验（VERIFIED / SECONDARY），其余 149 个联合国成员/地区诚实标注 UNVERIFIED，绝不编造虚假签证或打分。",
   "statusBadges": {
     "VERIFIED": {
@@ -263,5 +263,5 @@
     "demographics": "人口结构与族裔构成标签均援引各国官方统计局/人口普查公开分类，仅用于客观呈现多元社会与语言文化背景。",
     "privacy": "LGPD / GDPR 隐私声明：本静态应用默认不收集、不上传个人敏感数据至远程服务器；所有偏好、收藏与模拟参数均仅存于你本机浏览器 localStorage（arara_passport_* 前缀），可随时在「档案与隐私」页一键彻底清除。"
   },
-  "lastAutoSyncAt": "2026-12-26T02:36:30Z"
+  "lastAutoSyncAt": "2027-01-01T02:47:03Z"
 }
